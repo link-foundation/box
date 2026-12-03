@@ -2,7 +2,7 @@
 
 **Issue:** [#7 - Investigate why docker image build has stuck and what we can do to avoid such problems in the future](https://github.com/link-foundation/box/issues/7)
 
-**GitHub Actions Run:** [#21002878662](https://github.com/link-foundation/box/actions/runs/21002878662/job/60377477070)
+**GitHub Actions Run:** `21002878662`, job `60377477070` ([recorded timeline](timeline.md))
 
 **Date of Incident:** 2026-01-14
 

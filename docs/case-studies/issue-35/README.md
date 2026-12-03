@@ -205,13 +205,8 @@ This run had no validation step, so it committed 0MB data to main.
 
 ## CI Logs
 
-Full CI logs are preserved in:
-- `ci-logs/measure-disk-space-failed-21489818730.log` — Failed run with sed error
-- `ci-logs/measure-disk-space-success-21481304786.log` — Earlier run with broken apt
-
-Online:
-- [GitHub Actions Run 21489818730](https://github.com/link-foundation/box/actions/runs/21489818730) — Failed measurement run
-- [GitHub Actions Run 21481304786](https://github.com/link-foundation/box/actions/runs/21481304786) — Earlier "successful" run with 0MB data
+The [log excerpts above](#evidence) capture the sed error in run `21489818730`
+and the broken apt installation in run `21481304786`.
 
 ## Conclusion
 

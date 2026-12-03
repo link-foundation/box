@@ -92,7 +92,7 @@ If FASM is not critical for the box environment, simply remove it from the insta
 - [FASMARM - ARM Cross Assembler](https://arm.flatassembler.net/)
 - [Ubuntu fasm Package](https://packages.ubuntu.com/noble/fasm)
 - [Ubuntu Launchpad - fasm](https://launchpad.net/ubuntu/+source/fasm)
-- [GitHub Actions Run #21472785075](https://github.com/link-foundation/box/actions/runs/21472785075)
+- [Log excerpt from GitHub Actions run 21472785075](#evidence-from-ci-logs)
 
 ## Architecture Analysis of All Installation Items
 

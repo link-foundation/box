@@ -49,7 +49,7 @@ sed: -e expression #1, char 20: unknown option to `s'
 
 ### Evidence from Logs
 
-From [Run 21489818730](https://github.com/link-foundation/box/actions/runs/21489818730/job/61909023165):
+From run `21489818730`, job `61909023165`:
 
 **Successful measurements before the error:**
 ```
@@ -196,8 +196,7 @@ To prevent similar issues in the future:
 
 ## CI Logs
 
-The full CI logs are available at:
-- [GitHub Actions Run 21489818730](https://github.com/link-foundation/box/actions/runs/21489818730/job/61909023165) - Complete workflow output
+The [log excerpts above](#evidence-from-logs) capture the measurement failure from run `21489818730`.
 
 ## Conclusion
 
