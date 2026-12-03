@@ -304,6 +304,28 @@ COPY . /home/box
 RUN npm install
 ```
 
+### Install npm CLIs at runtime
+
+npm 12 blocks unapproved install scripts. A global install can succeed while
+leaving a CLI unusable if its `postinstall` script sets up a native binary.
+Box ships an approval for `@anthropic-ai/claude-code` in the `box` user's
+`~/.npmrc`, which npm reads even with a custom global prefix.
+
+```bash
+npm install --global @anthropic-ai/claude-code
+claude --version
+```
+
+On older Box images or when using a different npm user config, approve the
+script for a single global install with `--allow-scripts`.
+
+```bash
+npm install --global --allow-scripts=@anthropic-ai/claude-code @anthropic-ai/claude-code
+```
+
+For other trusted CLIs, pass the package names whose scripts npm needs to run
+as a comma-separated list. This flag supplies the full list for that install.
+
 ### Build locally
 
 ```bash

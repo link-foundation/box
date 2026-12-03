@@ -95,6 +95,7 @@ check_language() {
     python)
       box python3 --version
       box pip3 --version
+      check_claude_install
       ;;
     go)
       box go version
@@ -196,6 +197,18 @@ check_cli_tools() {
   box glab --version
   box gh-setup-git-identity --version
   box glab-setup-git-identity --version
+}
+
+check_claude_install() {
+  echo "--- Claude Code global npm install (issue #137) ---"
+  # Use a fresh prefix and the image's npm policy, as a runtime consumer would.
+  # shellcheck disable=SC2016  # variables expand inside the container
+  box_sh 'set -eu
+    export NPM_CONFIG_PREFIX="$(mktemp -d)"
+    npm --version
+    npm install --global --no-fund --no-audit @anthropic-ai/claude-code@2.1.335
+    "$NPM_CONFIG_PREFIX/bin/claude" --version
+  '
 }
 
 check_attachment_validation() {
