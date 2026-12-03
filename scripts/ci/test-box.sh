@@ -206,8 +206,15 @@ check_claude_install() {
   box_sh 'set -eu
     export NPM_CONFIG_PREFIX="$(mktemp -d)"
     npm --version
-    npm install --global --no-fund --no-audit @anthropic-ai/claude-code@2.1.335
-    "$NPM_CONFIG_PREFIX/bin/claude" --version
+    test "$(npm config get dangerously-allow-all-scripts)" = false || {
+      echo "::error::npm must keep its package-specific install script policy"
+      exit 1
+    }
+    package_version=2.1.335
+    npm install --global --no-fund --no-audit "@anthropic-ai/claude-code@$package_version"
+    version="$("$NPM_CONFIG_PREFIX/bin/claude" --version)"
+    printf "%s\n" "$version"
+    test "$version" = "$package_version (Claude Code)"
   '
 }
 
