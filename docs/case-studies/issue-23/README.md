@@ -12,10 +12,10 @@ The automatic release workflow for the box Docker image fails to build and relea
 
 | Date | Event | Run ID | Result |
 |------|-------|--------|--------|
-| 2026-01-22 16:38 | Manual workflow_dispatch release | [21256601666](https://github.com/link-foundation/box/actions/runs/21256601666) | **Success** - v1.0.0 released |
-| 2026-01-23 21:30 | Push to main (after PR merge) | [21301810652](https://github.com/link-foundation/box/actions/runs/21301810652) | **Failure** - ARM64 build error |
-| 2026-01-25 17:55 | Push to main (after PR merge) | [21336989545](https://github.com/link-foundation/box/actions/runs/21336989545) | **Failure** - ARM64 build error |
-| 2026-01-29 00:55 | Push to main (PR #22 merged) | [21461368663](https://github.com/link-foundation/box/actions/runs/21461368663) | **All jobs skipped** |
+| 2026-01-22 16:38 | Manual workflow_dispatch release | `21256601666` | **Success** - v1.0.0 released |
+| 2026-01-23 21:30 | Push to main (after PR merge) | `21301810652` | **Failure** - ARM64 build error |
+| 2026-01-25 17:55 | Push to main (after PR merge) | `21336989545` | **Failure** - ARM64 build error |
+| 2026-01-29 00:55 | Push to main (PR #22 merged) | `21461368663` | **All jobs skipped** |
 
 ## Root Cause Analysis
 
@@ -52,7 +52,7 @@ When `version-bump` is skipped, the implicit `success()` check fails for all dow
 
 ### Evidence from Logs
 
-Run [21461368663](https://github.com/link-foundation/box/actions/runs/21461368663):
+Run `21461368663` (see also the [recorded run metadata](ci-runs.json)):
 
 1. **detect-changes** job ran successfully:
    - Set `should-build=true`

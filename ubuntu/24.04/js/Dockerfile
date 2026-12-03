@@ -169,6 +169,9 @@ RUN chmod +x /tmp/install.sh /tmp/common.sh && \
 USER box
 WORKDIR /home/box
 
+# A user npmrc applies even when a global install uses a custom prefix.
+COPY --chown=box:box ubuntu/24.04/js/npmrc /home/box/.npmrc
+
 ENV HOME=/home/box
 ENV NVM_DIR="/home/box/.nvm"
 ENV BUN_INSTALL="/home/box/.bun"

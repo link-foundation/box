@@ -62,7 +62,7 @@ cleanup_for_measurement() {
 
 ### Evidence from Logs
 
-From [Run 21481304786](https://github.com/link-foundation/box/actions/runs/21481304786):
+From run `21481304786`:
 
 **Step 1: Free up disk space removed critical packages:**
 ```
