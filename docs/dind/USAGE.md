@@ -92,6 +92,8 @@ The entrypoint supports these environment variables:
 | `DIND_WAIT_SECONDS` | `30` | Wait this many seconds for dockerd readiness. |
 | `DIND_SKIP_DAEMON` | `0` | Set to `1` to skip starting the nested dockerd. This is the supported Docker-outside-of-Docker (DooD) switch: mount the host socket at `/var/run/docker.sock` and the in-container CLI talks to the host daemon directly (see [Docker-outside-of-Docker (DooD)](#docker-outside-of-docker-dood)). Also used for setup/commit containers and Sysbox. |
 | `DIND_READY_FILE` | `/tmp/box-dind-ready` | Path the entrypoint writes once the inner-daemon image preload/passthrough phase finishes (DinD only). Contains `complete` when every requested image seeded, or `warnings` when some did not. Lets a host poll readiness deterministically instead of racing `docker info` (see [Knowing When the Image Cache Is Ready](#knowing-when-the-image-cache-is-ready)). |
+| `DIND_CGROUP_DELEGATION` | `auto` | On cgroup v2, move the entrypoint's processes out of the container's cgroup namespace root into `/sys/fs/cgroup/init` before dockerd starts, so nested `docker run --memory/--cpus/--pids-limit` works (see [Resource-Limited Nested Containers](#resource-limited-nested-containers-cgroup-v2)). A no-op on cgroup v1, with `--cgroupns=host`, or on a read-only cgroupfs. `off` keeps the previous layout. |
+| `DIND_CGROUP_REQUIRED_CONTROLLERS` | `cpu memory pids` | Controllers the startup cgroup preflight requires. A required controller the outer runtime does not delegate is named in a warning. This setting does not change what is enabled. |
 | `DIND_PRELOAD_TARBALL` | _(empty)_ | Space-separated `docker save` tarballs and/or directories of `*.tar` to `docker load` into the nested daemon once it is ready. |
 | `DIND_PRELOAD_IMAGES` | _(empty)_ | Space-separated image references to `docker pull` into the nested daemon once it is ready, skipping any that are already present. |
 | `DIND_HOST_PASSTHROUGH` | `public` | Copy images already present on the host into the nested daemon at startup when a host socket is mounted (see below). `public` only passes images with a RepoDigest from an allowlisted public registry; `all` passes every tagged image; `off` disables it. A quiet no-op when no host socket is mounted. |
@@ -523,10 +525,15 @@ root operations required by the DIND entrypoint:
 /usr/bin/mkdir
 /usr/bin/rm -fv /var/run/docker.pid
 /usr/bin/rm -fv /var/run/docker/containerd/containerd.pid
+/usr/local/sbin/box-dind-cgroup-setup delegate
 ```
 
 The `rm` entries match those exact arguments only; they let the entrypoint
 clear pid files inherited from a [snapshot](#resuming-a-snapshot-of-a-running-box).
+The root-owned `box-dind-cgroup-setup` helper is allowed with the `delegate`
+argument only. sudo resets the environment, so the box user cannot point it at
+another cgroup tree (see
+[Resource-Limited Nested Containers](#resource-limited-nested-containers-cgroup-v2)).
 
 Do not broaden this file into general passwordless sudo. If a derived image
 needs one additional root capability, add a separate sudoers file with the exact
@@ -600,6 +607,81 @@ CI verifies the forced `vfs` path:
 DIND_IMAGE=box-dind-js tests/dind/example-storage-driver-vfs.sh
 ```
 
+## Resource-Limited Nested Containers (cgroup v2)
+
+Nested containers can use memory, CPU and PID limits:
+
+```bash
+docker run --rm --privileged konard/box-dind bash -lc '
+  docker run --rm --memory 512m --memory-swap 512m --cpus 1 --pids-limit 256 \
+    bash:5.3.20-alpine3.24 bash -c "cat /sys/fs/cgroup/memory.max"'
+# 536870912
+```
+
+Up to 2.10.x this failed on cgroup v2 hosts with exit status 125 (issue #139):
+
+```text
+docker: Error response from daemon: failed to create task for container: ...
+runc create failed: unable to start container process: unable to apply cgroup
+configuration: cannot enter cgroupv2 "/sys/fs/cgroup/docker" with domain
+controllers -- it is in an invalid state
+```
+
+**Why.** On cgroup v2, `--privileged` gives the box a private cgroup namespace
+whose root is the box's own cgroup, and the entrypoint's processes start *in*
+that root. The kernel's
+[no internal processes](https://docs.kernel.org/admin-guide/cgroup-v2.html#no-internal-process-constraint)
+rule keeps a cgroup that holds processes from passing domain controllers such
+as `memory` to its children. When the inner dockerd (cgroupfs driver) starts a
+limited container, runc tries to enable every controller on that root. Only the
+threaded ones (`cpuset`, `cpu`, `pids`) can be enabled. A cgroup that holds
+processes and enables threaded controllers is a *thread root*, so the new
+`/sys/fs/cgroup/docker` is created `domain invalid`, and runc refuses to put a
+memory-limited container there.
+
+**Fix.** Before dockerd starts, the entrypoint runs
+`sudo box-dind-cgroup-setup delegate`. It moves the box's processes into
+`/sys/fs/cgroup/init` and enables every delegated controller on the namespace
+root, the same layout moby's `hack/dind` (used by `docker:dind`) sets up.
+`docker exec` into the box keeps working: runc places exec'd processes in
+the cgroup of the box's PID 1. The helper changes nothing on cgroup v1, with
+`--cgroupns=host`, or on a read-only cgroupfs. `-e DIND_CGROUP_DELEGATION=off`
+keeps the previous layout.
+
+**Preflight.** The startup log records what nested limits can rely on: the
+`cgroup.type`, `cgroup.controllers` and `cgroup.subtree_control` of the
+namespace root, of the `init` leaf and of the docker child, followed by the
+inner dockerd's cgroup version and driver:
+
+```text
+[dind-cgroup] delegated cgroup v2 domain: moved this container's processes to /sys/fs/cgroup/init; cgroup.subtree_control="cpuset cpu io memory hugetlb pids rdma misc"
+[dind-cgroup] namespace root /sys/fs/cgroup: cgroup.type=domain cgroup.controllers="cpuset cpu io memory hugetlb pids rdma misc" cgroup.subtree_control="cpuset cpu io memory hugetlb pids rdma misc" processes=0
+[dind-cgroup] entrypoint leaf /sys/fs/cgroup/init: cgroup.type=domain ...
+[dind-cgroup] docker child /sys/fs/cgroup/docker: not created yet (dockerd creates it for the first container)
+[dind-cgroup] nested containers can use the required controllers: cpu memory pids
+[dind-entrypoint] dockerd cgroup version and driver: 2 cgroupfs
+```
+
+The outer runtime may not delegate a controller to the box at all. For example,
+the host's cgroup above the box container may not enable `memory`. Then no
+setting inside the box can add it, and the preflight names the missing
+controller instead of leaving runc's error unexplained:
+
+```text
+[dind-cgroup] WARN: the outer runtime does not delegate these cgroup v2 controllers to this container: memory
+```
+
+Run such a box on a worker whose container cgroup enables the controller, or
+under `sysbox-runc`. Run the preflight again at any time with
+`box-dind-cgroup-setup report`.
+
+CI runs the command from the issue, with limits, both through `docker exec`
+and as a one-shot box, and checks the limits the nested container sees:
+
+```bash
+DIND_IMAGE=box-dind-js tests/dind/example-resource-limits.sh
+```
+
 ## Host Prerequisites
 
 The host kernel and Docker runtime must allow the inner daemon to create the
@@ -638,6 +720,7 @@ DIND_IMAGE=box-dind-js tests/dind/example-sudoers-extension.sh
 DIND_IMAGE=box-dind-js tests/dind/example-storage-driver-vfs.sh
 DIND_IMAGE=box-dind-js tests/dind/example-preload-images.sh
 DIND_IMAGE=box-dind-js tests/dind/example-dood-host-socket.sh
+DIND_IMAGE=box-dind-js tests/dind/example-resource-limits.sh
 ```
 
 Set `DIND_KEEP_CONTAINERS=1` while debugging to keep the temporary containers

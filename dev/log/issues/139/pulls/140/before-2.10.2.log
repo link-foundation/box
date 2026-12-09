@@ -1,0 +1,37 @@
+=== before (DIND_CGROUP_DELEGATION=off) ===
+[dind-entrypoint] Starting dockerd (storage-driver=vfs, data-root=/var/lib/docker)
+[dind-entrypoint] WARN: dockerd is using the 'vfs' storage driver, which has NO copy-on-write:
+[dind-entrypoint] WARN: every image layer is stored as a full copy, so a multi-GB image's on-disk
+[dind-entrypoint] WARN: footprint becomes the SUM of all cumulative layer sizes (many times the
+[dind-entrypoint] WARN: image size). 'docker pull'/'docker run' can then fail with 'failed to
+[dind-entrypoint] WARN: register layer: no space left on device' on a disk far larger than the image.
+[dind-entrypoint] dockerd is ready after 1s
+[dind-entrypoint] WARN: For copy-on-write here, set DIND_STORAGE_DRIVER=fuse-overlayfs (works
+[dind-entrypoint] WARN: overlay-on-overlay; /dev/fuse is present).
+Unable to find image 'bash:5.3.20-alpine3.24@sha256:589adbc588d8ef3c1ec3c68333faf4baf5dccb65d3cb50f6cf3d78cad2d6e1b0' locally
+docker.io/library/bash@sha256:589adbc588d8ef3c1ec3c68333faf4baf5dccb65d3cb50f6cf3d78cad2d6e1b0: Pulling from library/bash
+Digest: sha256:589adbc588d8ef3c1ec3c68333faf4baf5dccb65d3cb50f6cf3d78cad2d6e1b0
+Status: Downloaded newer image for bash@sha256:589adbc588d8ef3c1ec3c68333faf4baf5dccb65d3cb50f6cf3d78cad2d6e1b0
+docker: Error response from daemon: failed to create task for container: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: unable to apply cgroup configuration: cannot enter cgroupv2 "/sys/fs/cgroup/docker" with domain controllers -- it is in an invalid state
+
+Run 'docker run --help' for more information
+=== before exit status: 125 ===
+=== after (DIND_CGROUP_DELEGATION=auto) ===
+[dind-entrypoint] Starting dockerd (storage-driver=vfs, data-root=/var/lib/docker)
+[dind-entrypoint] WARN: dockerd is using the 'vfs' storage driver, which has NO copy-on-write:
+[dind-entrypoint] WARN: every image layer is stored as a full copy, so a multi-GB image's on-disk
+[dind-entrypoint] WARN: footprint becomes the SUM of all cumulative layer sizes (many times the
+[dind-entrypoint] WARN: image size). 'docker pull'/'docker run' can then fail with 'failed to
+[dind-entrypoint] WARN: register layer: no space left on device' on a disk far larger than the image.
+[dind-entrypoint] dockerd is ready after 0s
+[dind-entrypoint] WARN: For copy-on-write here, set DIND_STORAGE_DRIVER=fuse-overlayfs (works
+[dind-entrypoint] WARN: overlay-on-overlay; /dev/fuse is present).
+Unable to find image 'bash:5.3.20-alpine3.24@sha256:589adbc588d8ef3c1ec3c68333faf4baf5dccb65d3cb50f6cf3d78cad2d6e1b0' locally
+docker.io/library/bash@sha256:589adbc588d8ef3c1ec3c68333faf4baf5dccb65d3cb50f6cf3d78cad2d6e1b0: Pulling from library/bash
+Digest: sha256:589adbc588d8ef3c1ec3c68333faf4baf5dccb65d3cb50f6cf3d78cad2d6e1b0
+Status: Downloaded newer image for bash@sha256:589adbc588d8ef3c1ec3c68333faf4baf5dccb65d3cb50f6cf3d78cad2d6e1b0
+docker: Error response from daemon: failed to create task for container: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: unable to apply cgroup configuration: cannot enter cgroupv2 "/sys/fs/cgroup/docker" with domain controllers -- it is in an invalid state
+
+Run 'docker run --help' for more information
+=== after exit status: 125 ===
+RESULT: konard/box-js-dind:2.10.2 reproduces issue #139

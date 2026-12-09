@@ -1,0 +1,12 @@
+[example-resource-limits.sh] starting konard/box-js-dind:2.10.2 as lib--PID-limits
+[example-resource-limits.sh] inner dockerd is ready in lib--PID-limits after 1s
+[dind-entrypoint] Starting dockerd (storage-driver=vfs, data-root=/var/lib/docker)
+[dind-entrypoint] dockerd is ready after 1s
+[dind-entrypoint] WARN: dockerd is using the 'vfs' storage driver, which has NO copy-on-write:
+[dind-entrypoint] WARN: every image layer is stored as a full copy, so a multi-GB image's on-disk
+[dind-entrypoint] WARN: footprint becomes the SUM of all cumulative layer sizes (many times the
+[dind-entrypoint] WARN: image size). 'docker pull'/'docker run' can then fail with 'failed to
+[dind-entrypoint] WARN: register layer: no space left on device' on a disk far larger than the image.
+[dind-entrypoint] WARN: For copy-on-write here, set DIND_STORAGE_DRIVER=fuse-overlayfs (works
+[dind-entrypoint] WARN: overlay-on-overlay; /dev/fuse is present).
+[example-resource-limits.sh] ERROR: expected the entrypoint to delegate a cgroup v2 domain before starting dockerd

@@ -693,7 +693,7 @@ jobs:
 
       - name: Test documented dind examples
         if: matrix.variant == 'js'
-        timeout-minutes: 3
+        timeout-minutes: 5
         env:
           DIND_IMAGE: box-dind-js
           DIND_WAIT_SECONDS: "60"
@@ -708,6 +708,7 @@ jobs:
           tests/dind/example-storage-driver-vfs.sh
           tests/dind/example-preload-images.sh
           tests/dind/example-dood-host-socket.sh
+          tests/dind/example-resource-limits.sh
           echo "=== Documented dind examples passed ==="
 
   # --- Aggregator: single status check for branch protection ---
