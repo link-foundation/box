@@ -12,11 +12,17 @@
 # Usage: DIND_IMAGE=<box-dind image> bash experiments/reproduce-issue139-cgroup-domain-invalid.sh
 # (experiments/issue-139/build-candidate.sh builds such an image from a
 # published one.) Pass DIND_IMAGE=konard/box-dind:2.10.2 with EXPECT=fail to
-# show that the published image fails by default.
+# show that the published image fails by default. Set DIND_STORAGE_DRIVER
+# (for example vfs) where the nested storage driver cannot start, which is
+# independent of this issue.
 set -uo pipefail
 
 : "${DIND_IMAGE:?set DIND_IMAGE to a box-dind image}"
 : "${EXPECT:=fix}"
+extra=()
+if [ -n "${DIND_STORAGE_DRIVER:-}" ]; then
+  extra=(-e DIND_STORAGE_DRIVER="$DIND_STORAGE_DRIVER")
+fi
 inner='bash:5.3.20-alpine3.24@sha256:589adbc588d8ef3c1ec3c68333faf4baf5dccb65d3cb50f6cf3d78cad2d6e1b0'
 
 # shellcheck disable=SC2016 # expanded by the shell inside the box
@@ -28,7 +34,7 @@ nested='docker run --rm --network none --cap-drop ALL --security-opt no-new-priv
 run_case() {
   echo "=== $1 (DIND_CGROUP_DELEGATION=$2) ==="
   docker run --rm --privileged -e DIND_HOST_PASSTHROUGH=off -e DIND_CGROUP_DELEGATION="$2" \
-    "$DIND_IMAGE" bash -lc "$nested" nested "$inner" 2>&1
+    "${extra[@]}" "$DIND_IMAGE" bash -lc "$nested" nested "$inner" 2>&1
   local status=$?
   echo "=== $1 exit status: $status ==="
   return "$status"

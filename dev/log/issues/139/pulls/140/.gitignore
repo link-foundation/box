@@ -1,0 +1,3 @@
+# The repository root .gitignore excludes `*.log`. These are the evidence the
+# README in this folder describes, so re-include them here.
+!*.log
