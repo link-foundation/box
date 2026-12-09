@@ -29,6 +29,26 @@
 #                        running when dockerd stops. Set to "0" to omit the flag.
 #                        An existing live-restore key in /etc/docker/daemon.json
 #                        takes precedence, avoiding duplicate flag/config errors.
+#   DIND_CGROUP_DELEGATION
+#                        cgroup v2 delegation before dockerd starts (default:
+#                        "auto"). On cgroup v2 the entrypoint processes start in
+#                        the root of the container's private cgroup namespace;
+#                        while they stay there the kernel's "no internal
+#                        processes" rule stops runc from enabling memory/io for
+#                        /sys/fs/cgroup/docker, and resource-limited nested
+#                        containers (--memory, --cpus, --pids-limit) fail with
+#                        'cannot enter cgroupv2 "/sys/fs/cgroup/docker" with
+#                        domain controllers -- it is in an invalid state'. "auto"
+#                        moves them into /sys/fs/cgroup/init and enables every
+#                        available controller, as docker:dind does; it changes
+#                        nothing on cgroup v1, with --cgroupns=host, or on a
+#                        read-only cgroupfs. "off" keeps the old layout. Either
+#                        way a preflight logs cgroup.type, cgroup.controllers and
+#                        cgroup.subtree_control and names any controller the
+#                        outer runtime does not delegate. (issue #139)
+#   DIND_CGROUP_REQUIRED_CONTROLLERS
+#                        Controllers the preflight requires for nested limits
+#                        (default: "cpu memory pids"). (issue #139)
 #   DIND_LOG_FILE        Where to write dockerd logs (default: /var/log/dockerd.log)
 #   DIND_WAIT_SECONDS    How long to wait for dockerd to come up (default: 30)
 #   DIND_SKIP_DAEMON     If set to "1", do not start the nested dockerd. This is
@@ -120,6 +140,8 @@ set -eu
 DIND_STORAGE_DRIVER="${DIND_STORAGE_DRIVER:-}"
 DIND_DATA_ROOT="${DIND_DATA_ROOT:-/var/lib/docker}"
 DIND_LIVE_RESTORE="${DIND_LIVE_RESTORE:-1}"
+DIND_CGROUP_DELEGATION="${DIND_CGROUP_DELEGATION:-auto}"
+DIND_CGROUP_HELPER="${DIND_CGROUP_HELPER:-/usr/local/sbin/box-dind-cgroup-setup}"
 DIND_LOG_FILE="${DIND_LOG_FILE:-/var/log/dockerd.log}"
 DIND_WAIT_SECONDS="${DIND_WAIT_SECONDS:-30}"
 DIND_SKIP_DAEMON="${DIND_SKIP_DAEMON:-0}"
@@ -376,6 +398,47 @@ clear_stale_pid_files() {
   fi
 }
 
+# Give the nested dockerd a cgroup v2 domain it can hand domain controllers
+# (memory, io) to, then log the preflight. The root work runs in a separate
+# helper so the box user's sudoers entry stays one exact command line rather
+# than a general write to cgroupfs. The helper decides itself whether the
+# layout applies (cgroup v2, root of a private cgroup namespace, writable), so
+# the entrypoint only maps its exit status to a log line. (issue #139)
+prepare_cgroups() {
+  if [ ! -x "$DIND_CGROUP_HELPER" ]; then
+    return 0
+  fi
+
+  case "$DIND_CGROUP_DELEGATION" in
+    off | 0 | false | no)
+      log "cgroup v2 delegation disabled (DIND_CGROUP_DELEGATION=${DIND_CGROUP_DELEGATION})"
+      ;;
+    *)
+      if as_root "$DIND_CGROUP_HELPER" delegate; then
+        :
+      else
+        case "$?" in
+          3) ;; # not applicable here; the helper logged why
+          *) warn "cgroup v2 delegation did not complete; resource-limited nested containers may fail (see the preflight below)" ;;
+        esac
+      fi
+      ;;
+  esac
+
+  # Read-only, so it runs as the current user and keeps the caller's
+  # DIND_CGROUP_REQUIRED_CONTROLLERS (sudo would reset the environment).
+  "$DIND_CGROUP_HELPER" report || true
+}
+
+# Log which cgroup version and driver the nested dockerd uses, next to the
+# preflight above, so a failing limit test shows the whole picture. (issue #139)
+log_dockerd_cgroup_driver() {
+  cgroup_info="$(docker info --format '{{.CgroupVersion}} {{.CgroupDriver}}' 2>/dev/null || true)"
+  if [ -n "$cgroup_info" ]; then
+    log "dockerd cgroup version and driver: ${cgroup_info}"
+  fi
+}
+
 start_dockerd() {
   if pgrep -x dockerd >/dev/null 2>&1; then
     log "dockerd already running (pid $(pgrep -x dockerd | head -n1))"
@@ -389,6 +452,7 @@ start_dockerd() {
   fi
   prepare_log_file
   clear_stale_pid_files
+  prepare_cgroups
 
   # iptables modules and overlay mounts depend on the outer runtime. Auto mode
   # retries conservative drivers only when dockerd exits before it is ready.
@@ -403,6 +467,7 @@ start_dockerd() {
     launch_dockerd "$DIND_STORAGE_DRIVER"
 
     if wait_for_dockerd_ready "$DIND_DOCKERD_PID" "$DIND_STORAGE_DRIVER"; then
+      log_dockerd_cgroup_driver
       warn_if_vfs_storage_driver "$DIND_STORAGE_DRIVER"
       return 0
     else
