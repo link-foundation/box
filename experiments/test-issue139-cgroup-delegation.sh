@@ -122,11 +122,9 @@ run_helper "$root" "$(self_file /init)" report
 expect "report passes an empty root and notes the docker child is not created yet" 0 \
   'not created yet'
 
-set +e
-OUT="$(DIND_CGROUP_ROOT="$root" DIND_CGROUP_SELF_FILE="$(self_file /)" \
-  DIND_CGROUP_REQUIRED_CONTROLLERS="cpu rdma-x" bash "$HELPER" report 2>&1)"
-STATUS=$?
-set -e
+export DIND_CGROUP_REQUIRED_CONTROLLERS="cpu rdma-x"
+run_helper "$root" "$(self_file /)" report
+unset DIND_CGROUP_REQUIRED_CONTROLLERS
 expect "report honors DIND_CGROUP_REQUIRED_CONTROLLERS" 1 \
   'to this container: rdma-x'
 
