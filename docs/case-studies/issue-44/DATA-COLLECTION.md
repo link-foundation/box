@@ -2,18 +2,17 @@
 
 ## GitHub Actions Runs Analyzed
 
+GitHub no longer serves these runs. The IDs and observations below preserve the original comparison.
+
 ### Slow Build (Issue Case)
 - **Run ID**: 22109801787
-- **URL**: https://github.com/link-foundation/box/actions/runs/22109801787
 - **Job ID (PHP AMD64)**: 63903035885
-- **Job URL**: https://github.com/link-foundation/box/actions/runs/22109801787/job/63903035885
 - **Status**: In Progress (stuck)
 - **Started**: 2026-02-17T18:04:44Z
 - **Duration**: 2+ hours (ongoing)
 
 ### Fast Build (Reference)
 - **Run ID**: 22002755482
-- **URL**: https://github.com/link-foundation/box/actions/runs/22002755482
 - **Job ID (PHP AMD64)**: 63579321456
 - **Status**: Completed (success)
 - **Started**: 2026-02-13T21:05:16Z
