@@ -677,7 +677,8 @@ under `sysbox-runc`. Run the preflight again at any time with
 
 CI checks the memory, swap, CPU and PID values that the nested container sees
 through `docker exec` and a one-shot box. The job tests VFS on every runner and
-repeats the check with FUSE overlay when `/dev/fuse` is present.
+repeats the check with FUSE overlay and a 128 MiB scratch mount for Docker's
+data directory when `/dev/fuse` is present.
 
 ```bash
 DIND_IMAGE=box-dind-js \

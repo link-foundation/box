@@ -719,7 +719,8 @@ jobs:
           DIND_RUNTIME_FLAG='--privileged -e DIND_STORAGE_DRIVER=vfs' \
             DIND_LIMITS_EXPECT_STORAGE_DRIVER=vfs tests/dind/example-resource-limits.sh
           if [ -c /dev/fuse ]; then
-            DIND_RUNTIME_FLAG='--privileged -e DIND_STORAGE_DRIVER=fuse-overlayfs' \
+            # Give FUSE a bounded backing filesystem independent of the outer Docker driver.
+            DIND_RUNTIME_FLAG='--privileged --tmpfs /var/lib/docker:rw,size=128m -e DIND_STORAGE_DRIVER=fuse-overlayfs' \
               DIND_LIMITS_EXPECT_STORAGE_DRIVER=fuse-overlayfs tests/dind/example-resource-limits.sh
           else
             echo 'FUSE overlay check skipped because the runner has no /dev/fuse device.'
