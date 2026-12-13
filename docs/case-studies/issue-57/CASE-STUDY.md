@@ -7,7 +7,7 @@ The CI/CD "Measure Disk Space and Update README" workflow failed with **exit cod
 ## Issue Reference
 
 - **Issue**: [#57 — We have CI/CD failed](https://github.com/link-foundation/box/issues/57)
-- **Failed CI run**: https://github.com/link-foundation/box/actions/runs/22347524656/job/64665886012
+- **Failed CI run**: `22347524656`, job `64665886012`
 - **Log file**: `docs/case-studies/issue-57/ci-job-64665886012.txt`
 - **Triggered by**: Merge of PR #56 (commit `f274bfab` — "1.3.10: Fix language runtime size measurements")
 

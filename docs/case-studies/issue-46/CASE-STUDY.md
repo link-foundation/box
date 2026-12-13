@@ -2,8 +2,8 @@
 
 **Issue**: [#46 - Fix failing CI/CD run](https://github.com/link-foundation/box/issues/46)
 **CI Runs**:
-- [22261112919, Job 64399507098](https://github.com/link-foundation/box/actions/runs/22261112919/job/64399507098) — First failure: "No such file or directory"
-- [22263724056](https://github.com/link-foundation/box/actions/runs/22263724056/job/64405913545) — Second failure: "Permission denied"
+- Run `22261112919`, job `64399507098` — First failure: "No such file or directory"
+- Run `22263724056`, job `64405913545` — Second failure: "Permission denied"
 
 **Date**: 2026-02-21
 **Status**: Investigation Complete — Fix Applied (v1.3.6)

@@ -4,7 +4,6 @@
 
 ### CI Run Information
 
-- **Workflow Run URL**: https://github.com/link-foundation/box/actions/runs/22261112919/job/64399507098
 - **Run ID**: 22261112919
 - **Job ID**: 64399507098
 - **Job Name**: "Measure Component Disk Space"

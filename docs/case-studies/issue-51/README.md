@@ -1,7 +1,7 @@
 # Case Study: CI Failure — `git push` Rejected Due to Concurrent Push Race Condition
 
 **Issue**: [#51 - Fix CI/CD](https://github.com/link-foundation/box/issues/51)
-**CI Run**: [22267653514, Job 64416730310](https://github.com/link-foundation/box/actions/runs/22267653514/job/64416730310)
+**CI Run**: `22267653514`, job `64416730310`
 **Date**: 2026-02-22
 **Status**: Investigation Complete — Fix Applied
 
