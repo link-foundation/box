@@ -207,7 +207,7 @@ empty_namespace_root() {
   for _ in 1 2 3 4 5; do
     while IFS= read -r pid; do
       [ -n "$pid" ] || continue
-      printf '%s\n' "$pid" >"$CGROUP_ROOT/$LEAF/cgroup.procs" 2>/dev/null || true
+      printf '%s\n' "$pid" 2>/dev/null >"$CGROUP_ROOT/$LEAF/cgroup.procs" || true
     done <"$CGROUP_ROOT/cgroup.procs"
     [ "$(count_procs "$CGROUP_ROOT")" -eq 0 ] && return 0
   done
@@ -241,6 +241,23 @@ delegate() {
     return 3
   fi
 
+  # cgroup.type exists below the global root. Verify our PID against the mount
+  # before writing, since a private namespace can still have host cgroupfs bound
+  # over its mount and /proc/self/cgroup alone would describe the private tree.
+  local pid member=0
+  if [ -f "$CGROUP_ROOT/cgroup.type" ]; then
+    while IFS= read -r pid; do
+      if [ "$pid" = "$$" ]; then
+        member=1
+        break
+      fi
+    done 2>/dev/null <"${CGROUP_ROOT}${self%/}/cgroup.procs"
+  fi
+  if [ "$member" -eq 0 ]; then
+    log "${CGROUP_ROOT} does not match this container's cgroup namespace; leaving cgroups unchanged"
+    return 3
+  fi
+
   if ! mkdir -p "$CGROUP_ROOT/$LEAF" 2>/dev/null; then
     warn "cannot create ${CGROUP_ROOT}/${LEAF}; leaving cgroups unchanged"
     return 1
@@ -255,7 +272,7 @@ delegate() {
     subtree="$(read_cgroup_file "$CGROUP_ROOT/cgroup.subtree_control")"
     log "the namespace root is a thread root (cgroup.subtree_control=\"${subtree}\"); disabling its controllers before moving processes"
     for controller in $subtree; do
-      printf '%s\n' "-$controller" >"$CGROUP_ROOT/cgroup.subtree_control" 2>/dev/null || true
+      printf '%s\n' "-$controller" 2>/dev/null >"$CGROUP_ROOT/cgroup.subtree_control" || true
     done
   fi
 
@@ -270,7 +287,7 @@ delegate() {
   for controller in $(read_cgroup_file "$CGROUP_ROOT/cgroup.controllers"); do
     subtree="$(read_cgroup_file "$CGROUP_ROOT/cgroup.subtree_control")"
     has_word "$subtree" "$controller" && continue
-    if ! printf '%s\n' "+$controller" >"$CGROUP_ROOT/cgroup.subtree_control" 2>/dev/null; then
+    if ! printf '%s\n' "+$controller" 2>/dev/null >"$CGROUP_ROOT/cgroup.subtree_control"; then
       failed="${failed:+$failed }$controller"
     fi
   done

@@ -59,10 +59,14 @@ self_file() {
   printf '%s\n' "$WORK/self-cgroup"
 }
 
-# run_helper ROOT SELF MODE -> sets OUT and STATUS
+# run_helper ROOT SELF MODE [SELF_PROCS] -> sets OUT and STATUS
+# SELF_PROCS is the fixture file that should contain the real helper PID.
 run_helper() {
   set +e
-  OUT="$(DIND_CGROUP_ROOT="$1" DIND_CGROUP_SELF_FILE="$2" bash "$HELPER" "$3" 2>&1)"
+  OUT="$(DIND_CGROUP_ROOT="$1" DIND_CGROUP_SELF_FILE="$2" bash -c '
+    if [ -n "$1" ]; then printf "%s\n" "$$" >>"$1"; fi
+    exec bash "$2" "$3"
+  ' fixture "${4:-}" "$HELPER" "$3" 2>&1)"
   STATUS=$?
   set -e
 }
@@ -150,6 +154,24 @@ fi
 OUT="$(DIND_CGROUP_ROOT="$root" DIND_CGROUP_SELF_FILE="$WORK/empty-self" bash "$HELPER" delegate 2>&1)" && STATUS=0 || STATUS=$?
 expect "delegate refuses when its own cgroup is unknown" 3 'cannot read the cgroup v2 path'
 
+root="$(make_root mismatched-mount "$ALL" "" "1" domain)"
+run_helper "$root" "$(self_file /)" delegate
+if [ -e "$root/init" ]; then
+  not_ok "delegate refuses a cgroup mount outside its namespace" "created $root/init"
+else
+  expect "delegate refuses a cgroup mount outside its namespace" 3 \
+    'does not match this container' 'leaving cgroups unchanged'
+fi
+
+root="$(make_root global-root "$ALL" "" "1")"
+run_helper "$root" "$(self_file /)" delegate "$root/cgroup.procs"
+if [ -e "$root/init" ]; then
+  not_ok "delegate refuses the global cgroup root even when it contains its PID" "created $root/init"
+else
+  expect "delegate refuses the global cgroup root even when it contains its PID" 3 \
+    'does not match this container' 'leaving cgroups unchanged'
+fi
+
 if [ "$(id -u)" -ne 0 ]; then
   root="$(make_root read-only "$ALL" "" "1" domain)"
   chmod a-w "$root/cgroup.subtree_control"
@@ -161,17 +183,18 @@ fi
 
 # Regular files keep the PIDs in the root no matter what is written to the
 # leaf, which is exactly what a process the kernel refuses to move looks like.
-root="$(make_root stuck "$ALL" "" "1 7" domain)"
-run_helper "$root" "$(self_file /)" delegate
+root="$(make_root stuck "$ALL" "" "1" domain)"
+run_helper "$root" "$(self_file /)" delegate "$root/cgroup.procs"
 expect "delegate reports processes that cannot leave the root" 1 \
   '2 process(es) could not leave the namespace root'
 
 root="$(make_root empty "$ALL" "" "" domain)"
-run_helper "$root" "$(self_file /)" delegate
+mkdir -p "$root/init"
+run_helper "$root" "$(self_file /init)" delegate "$root/init/cgroup.procs"
 if [ ! -d "$root/init" ]; then
-  not_ok "delegate creates the leaf and enables controllers" "no $root/init" "$OUT"
+  not_ok "delegate reuses the leaf and enables controllers" "no $root/init" "$OUT"
 else
-  expect "delegate creates the leaf and enables controllers" 0 \
+  expect "delegate reuses the leaf and enables controllers" 0 \
     "moved this container's processes to $root/init"
 fi
 
@@ -180,7 +203,7 @@ fi
 root="$(make_root invalid-leaf "$ALL" "cpuset cpu pids" "" "domain threaded")"
 mkdir -p "$root/init"
 printf '%s\n' "domain invalid" >"$root/init/cgroup.type"
-run_helper "$root" "$(self_file /)" delegate
+run_helper "$root" "$(self_file /init)" delegate "$root/init/cgroup.procs"
 expect "delegate recovers a namespace root that is already a thread root" 0 \
   'is a thread root (cgroup.subtree_control="cpuset cpu pids"); disabling its controllers'
 

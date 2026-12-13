@@ -26,8 +26,10 @@ require_docker
 # limits the nested container actually sees.
 # shellcheck disable=SC2016 # expanded by the shell inside the box
 nested_script='
-  set -e
-  echo "outer-docker: $(docker info --format "{{.CgroupVersion}} {{.CgroupDriver}} {{.Driver}}")"
+  set -eu
+  docker_info="$(docker info --format "{{.CgroupVersion}} {{.CgroupDriver}} {{.Driver}}")"
+  echo "outer-docker: $docker_info"
+  echo "storage-driver=${docker_info##* }"
   for f in cgroup.type cgroup.controllers cgroup.subtree_control; do
     echo "namespace-root $f: $(cat /sys/fs/cgroup/$f 2>/dev/null || echo n/a)"
   done
@@ -35,41 +37,40 @@ nested_script='
   docker run --rm --network none --cap-drop ALL \
     --security-opt no-new-privileges --memory 512m --memory-swap 512m \
     --cpus 1 --pids-limit 256 "$1" \
-    bash -c "printf \"nested-ok\\n\"
-      if [ -f /sys/fs/cgroup/cgroup.controllers ]; then
-        echo \"memory.max=\$(cat /sys/fs/cgroup/memory.max)\"
-        if [ -f /sys/fs/cgroup/memory.swap.max ]; then
-          echo \"memory.swap.max=\$(cat /sys/fs/cgroup/memory.swap.max)\"
-        fi
-        echo \"cpu.max=\$(cat /sys/fs/cgroup/cpu.max)\"
-        echo \"pids.max=\$(cat /sys/fs/cgroup/pids.max)\"
-      fi"
+    bash -c "set -eu
+      memory=\$(cat /sys/fs/cgroup/memory.max)
+      echo \"memory.max=\$memory\"
+      if [ -f /sys/fs/cgroup/memory.swap.max ]; then
+        swap=\$(cat /sys/fs/cgroup/memory.swap.max)
+        echo \"memory.swap.max=\$swap\"
+      fi
+      cpu=\$(cat /sys/fs/cgroup/cpu.max)
+      pids=\$(cat /sys/fs/cgroup/pids.max)
+      echo \"cpu.max=\$cpu\"
+      echo \"pids.max=\$pids\"
+      printf \"nested-ok\\n\""
 '
 
 # assert_limits LABEL OUTPUT
 assert_limits() {
   local label="$1" output="$2" needle
   printf '%s\n' "$output" | sed "s/^/[${label}] /"
-  case "$output" in
-    *nested-ok*) ;;
-    *) fail "${label}: the resource-limited nested container did not run" ;;
-  esac
-  # The limits are only readable this way on cgroup v2, which is the hierarchy
-  # where the issue happens; on v1 reaching nested-ok is the whole check.
-  case "$output" in
-    *"memory.max="*)
-      set -- "memory.max=536870912" "cpu.max=100000 100000" "pids.max=256"
-      # memory.swap.max only exists where the kernel accounts swap; where it
-      # does, --memory-swap equal to --memory must leave no swap at all.
-      case "$output" in *"memory.swap.max="*) set -- "$@" "memory.swap.max=0" ;; esac
-      for needle in "$@"; do
-        case "$output" in
-          *"$needle"*) ;;
-          *) fail "${label}: expected the nested container to be limited by ${needle}" ;;
-        esac
-      done
-      ;;
-  esac
+  grep -Fxq -- 'nested-ok' <<<"$output" \
+    || fail "${label}: the resource-limited nested container did not run"
+  if [ -n "${DIND_LIMITS_EXPECT_STORAGE_DRIVER:-}" ]; then
+    grep -Fxq -- "storage-driver=${DIND_LIMITS_EXPECT_STORAGE_DRIVER}" <<<"$output" \
+      || fail "${label}: expected dockerd to use ${DIND_LIMITS_EXPECT_STORAGE_DRIVER}"
+  fi
+
+  set -- 'memory.max=536870912' 'cpu.max=100000 100000' 'pids.max=256'
+  # memory.swap.max only exists where the kernel accounts swap.
+  if grep -q '^memory\.swap\.max=' <<<"$output"; then
+    set -- "$@" 'memory.swap.max=0'
+  fi
+  for needle in "$@"; do
+    grep -Fxq -- "$needle" <<<"$output" \
+      || fail "${label}: expected the nested container to be limited by ${needle}"
+  done
 }
 
 container="${DIND_EXAMPLE_ID}-limits"
@@ -78,16 +79,16 @@ log "starting ${DIND_IMAGE} as ${container}"
 run_dind_container "$container" -e DIND_HOST_PASSTHROUGH=off
 wait_for_inner_docker "$container"
 assert_box_exec_user "$container"
+cgroup_version="$(docker exec "$container" docker info --format '{{.CgroupVersion}}')"
+[ "$cgroup_version" = 2 ] || fail "the limits test requires cgroup v2, but dockerd reported $cgroup_version"
 
-if docker exec "$container" test -f /sys/fs/cgroup/cgroup.controllers; then
-  if ! wait_for_logs "$container" "delegated cgroup v2 domain" 5; then
-    docker logs "$container" >&2 || true
-    fail "expected the entrypoint to delegate a cgroup v2 domain before starting dockerd"
-  fi
-  # The preflight names the cgroup driver too, once dockerd is ready.
-  wait_for_logs "$container" "dockerd cgroup version and driver:" 5 \
-    || fail "expected the entrypoint to log the dockerd cgroup driver"
+if ! wait_for_logs "$container" "delegated cgroup v2 domain" 5; then
+  docker logs "$container" >&2 || true
+  fail "expected the entrypoint to delegate a cgroup v2 domain before starting dockerd"
 fi
+# The preflight names the cgroup driver too, once dockerd is ready.
+wait_for_logs "$container" "dockerd cgroup version and driver: 2 " 5 \
+  || fail "expected the entrypoint to log the dockerd cgroup driver"
 
 log "running a resource-limited nested container through docker exec"
 if ! exec_output="$(docker exec "$container" bash -lc "$nested_script" nested "$DIND_LIMITS_INNER_IMAGE" 2>&1)"; then

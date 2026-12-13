@@ -618,7 +618,7 @@ docker run --rm --privileged konard/box-dind bash -lc '
 # 536870912
 ```
 
-Up to 2.10.x this failed on cgroup v2 hosts with exit status 125 (issue #139):
+On affected cgroup v2 workers, earlier Box images failed with exit status 125 (issue #139):
 
 ```text
 docker: Error response from daemon: failed to create task for container: ...
@@ -627,9 +627,9 @@ configuration: cannot enter cgroupv2 "/sys/fs/cgroup/docker" with domain
 controllers -- it is in an invalid state
 ```
 
-**Why.** On cgroup v2, `--privileged` gives the box a private cgroup namespace
-whose root is the box's own cgroup, and the entrypoint's processes start *in*
-that root. The kernel's
+**Why.** A privileged box on a cgroup v2 Docker host normally runs with a
+private cgroup namespace whose root is the box's own cgroup. The entrypoint's
+processes start in that root. The kernel's
 [no internal processes](https://docs.kernel.org/admin-guide/cgroup-v2.html#no-internal-process-constraint)
 rule keeps a cgroup that holds processes from passing domain controllers such
 as `memory` to its children. When the inner dockerd (cgroupfs driver) starts a
@@ -644,8 +644,8 @@ memory-limited container there.
 `/sys/fs/cgroup/init` and enables every delegated controller on the namespace
 root, the same layout moby's `hack/dind` (used by `docker:dind`) sets up.
 `docker exec` into the box keeps working: runc places exec'd processes in
-the cgroup of the box's PID 1. The helper changes nothing on cgroup v1, with
-`--cgroupns=host`, or on a read-only cgroupfs. `-e DIND_CGROUP_DELEGATION=off`
+the cgroup of the box's PID 1. Delegation requires a writable cgroup v2 mount
+that matches the box's private cgroup namespace. `-e DIND_CGROUP_DELEGATION=off`
 keeps the previous layout.
 
 **Preflight.** The startup log records what nested limits can rely on: the
@@ -675,11 +675,14 @@ Run such a box on a worker whose container cgroup enables the controller, or
 under `sysbox-runc`. Run the preflight again at any time with
 `box-dind-cgroup-setup report`.
 
-CI runs the command from the issue, with limits, both through `docker exec`
-and as a one-shot box, and checks the limits the nested container sees:
+CI checks the memory, swap, CPU and PID values that the nested container sees
+through `docker exec` and a one-shot box. The job tests VFS on every runner and
+repeats the check with FUSE overlay when `/dev/fuse` is present.
 
 ```bash
-DIND_IMAGE=box-dind-js tests/dind/example-resource-limits.sh
+DIND_IMAGE=box-dind-js \
+  DIND_RUNTIME_FLAG='--privileged -e DIND_STORAGE_DRIVER=vfs' \
+  DIND_LIMITS_EXPECT_STORAGE_DRIVER=vfs tests/dind/example-resource-limits.sh
 ```
 
 ## Host Prerequisites
