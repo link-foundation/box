@@ -1,7 +1,7 @@
 # Case Study: Failing CI/CD — Component Count Below Threshold (sed JSON Bug Resurfaces in Box Script)
 
 **Issue**: [#49 - Fix CI/CD](https://github.com/link-foundation/box/issues/49)
-**CI Run**: [22265618808, Job 64411353868](https://github.com/link-foundation/box/actions/runs/22265618808/job/64411353868)
+**CI Run**: `22265618808`, job `64411353868`
 **Date**: 2026-02-21
 **Status**: Investigation Complete — Fix Applied (v1.3.7)
 
@@ -261,7 +261,7 @@ Full CI logs preserved in:
 - `ci-logs/run-22265618808.log` — Full workflow log for the failing run
 
 Online:
-- [GitHub Actions Run 22265618808](https://github.com/link-foundation/box/actions/runs/22265618808/job/64411353868) — Failed measurement run
+- GitHub Actions run `22265618808`, job `64411353868` — Failed measurement run
 
 ---
 

@@ -36,14 +36,16 @@ ENV BOX_DIND_BASE_IMAGE=${BASE_IMAGE}
 COPY ubuntu/24.04/common.sh /tmp/common.sh
 COPY ubuntu/24.04/dind/install.sh /tmp/install.sh
 COPY ubuntu/24.04/dind/dind-entrypoint.sh /tmp/dind-entrypoint.sh
+COPY ubuntu/24.04/dind/dind-cgroup-setup.sh /tmp/dind-cgroup-setup.sh
 
-RUN chmod +x /tmp/install.sh /tmp/common.sh /tmp/dind-entrypoint.sh && \
+RUN chmod +x /tmp/install.sh /tmp/common.sh /tmp/dind-entrypoint.sh /tmp/dind-cgroup-setup.sh && \
     bash /tmp/install.sh && \
-    rm -f /tmp/install.sh /tmp/common.sh /tmp/dind-entrypoint.sh
+    rm -f /tmp/install.sh /tmp/common.sh /tmp/dind-entrypoint.sh /tmp/dind-cgroup-setup.sh
 
 # Sanity: docker, dockerd, buildx, compose must all be present at the paths
 # the entrypoint and sudoers contract depend on.
 RUN test -x /usr/bin/dockerd && \
+    test -x /usr/local/sbin/box-dind-cgroup-setup && \
     docker --version && \
     dockerd --version && \
     docker buildx version && \

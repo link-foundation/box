@@ -710,6 +710,22 @@ jobs:
           tests/dind/example-dood-host-socket.sh
           echo "=== Documented dind examples passed ==="
 
+      - name: Verify nested cgroup limits with VFS and FUSE overlay
+        if: matrix.variant == 'js'
+        timeout-minutes: 5
+        env:
+          DIND_IMAGE: box-dind-js
+        run: |
+          DIND_RUNTIME_FLAG='--privileged -e DIND_STORAGE_DRIVER=vfs' \
+            DIND_LIMITS_EXPECT_STORAGE_DRIVER=vfs tests/dind/example-resource-limits.sh
+          if [ -c /dev/fuse ]; then
+            # Give FUSE a bounded backing filesystem independent of the outer Docker driver.
+            DIND_RUNTIME_FLAG='--privileged --tmpfs /var/lib/docker:rw,size=128m -e DIND_STORAGE_DRIVER=fuse-overlayfs' \
+              DIND_LIMITS_EXPECT_STORAGE_DRIVER=fuse-overlayfs tests/dind/example-resource-limits.sh
+          else
+            echo 'FUSE overlay check skipped because the runner has no /dev/fuse device.'
+          fi
+
   # --- Aggregator: single status check for branch protection ---
   # GitHub branch protection rules can require this one job to pass instead of
   # listing every parallel pr-test-* job individually.

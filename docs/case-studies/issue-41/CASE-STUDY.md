@@ -164,8 +164,8 @@ Implement **Solution 1** (Free Disk Space Action) as the primary fix, with **Sol
 ## References
 
 ### Error Details
-- **Run URL**: https://github.com/link-foundation/box/actions/runs/21997899227
-- **Failed Job**: https://github.com/link-foundation/box/actions/runs/21997899227/job/63564368345
+- **Workflow run ID**: `21997899227`
+- **Failed job ID**: `63564368345`
 - **Error**: `System.IO.IOException: No space left on device`
 
 ### Related GitHub Issues

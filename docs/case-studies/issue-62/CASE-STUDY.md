@@ -4,7 +4,7 @@
 - **Issue**: https://github.com/link-foundation/box/issues/62
 - **PR**: https://github.com/link-foundation/box/pull/63
 - **Docker image**: `konard/box:1.3.13`
-- **CI run for 1.3.13**: [22596250182](https://github.com/link-foundation/box/actions/runs/22596250182)
+- **CI run for 1.3.13**: `22596250182`
 
 ---
 
@@ -30,7 +30,7 @@ The user requested:
 ### 2026-03-02T21:21:21Z — Version 1.3.13 Released
 
 - **Event**: PR #61 merged to main, adding `release-only` mode to workflow_dispatch
-- **CI Run**: [22596250182](https://github.com/link-foundation/box/actions/runs/22596250182) — SUCCESS
+- **CI Run**: `22596250182` — SUCCESS
 - Docker image `konard/box:1.3.13` published to Docker Hub and GHCR
 - All build jobs succeeded (JS, essentials, language images, full-box)
 - No CI test step ran against the full image (docker-build-test only runs on PRs)

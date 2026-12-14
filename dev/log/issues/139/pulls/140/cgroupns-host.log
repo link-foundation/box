@@ -1,0 +1,8 @@
+[dind-cgroup] this container is in cgroup '/docker/b4a713c5d8ee4cf335eb555bcc885fd958c3faafd41ac8813488f689784e46bd', not at the root of a private cgroup namespace (for example --cgroupns=host); leaving cgroups unchanged
+[dind-cgroup] cgroup v2; this process is in cgroup '/docker/b4a713c5d8ee4cf335eb555bcc885fd958c3faafd41ac8813488f689784e46bd' of its namespace
+[dind-cgroup] namespace root /sys/fs/cgroup: cgroup.type=domain cgroup.controllers="cpuset cpu io memory hugetlb pids rdma misc" cgroup.subtree_control="cpuset cpu io memory hugetlb pids rdma misc" processes=0
+[dind-cgroup] entrypoint leaf /sys/fs/cgroup/init: cgroup.type=domain cgroup.controllers="cpuset cpu io memory hugetlb pids rdma misc" cgroup.subtree_control="" processes=17
+[dind-cgroup] docker child /sys/fs/cgroup/docker: cgroup.type=domain cgroup.controllers="cpuset cpu io memory hugetlb pids rdma misc" cgroup.subtree_control="cpuset cpu io memory hugetlb pids rdma misc" processes=0
+[dind-cgroup] nested containers can use the required controllers: cpu memory pids
+0::/docker/b4a713c5d8ee4cf335eb555bcc885fd958c3faafd41ac8813488f689784e46bd
+1

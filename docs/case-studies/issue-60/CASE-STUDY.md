@@ -29,7 +29,7 @@ The user then manually triggered `workflow_dispatch` with `bump-and-release` mod
 
 - **Event**: PR #58 merged to `main`, containing the issue-57 fix
 - **Trigger**: `push` event on `main`
-- **Workflow Run**: [22445566687](https://github.com/link-foundation/box/actions/runs/22445566687) — `Build and Release Docker Image` — **FAILED**
+- **Workflow Run**: `22445566687` — `Build and Release Docker Image` — **FAILED**
 
 **What happened inside this run:**
 
@@ -69,7 +69,7 @@ This means: if the original push-triggered run fails, there is **no automatic me
 
 - **Actor**: `konard`
 - **Mode**: `bump-and-release`, `bump_type: patch`, `description: "Test patch release"`
-- **Workflow Run**: [22459099802](https://github.com/link-foundation/box/actions/runs/22459099802) — **SUCCESS**
+- **Workflow Run**: `22459099802` — **SUCCESS**
 
 **What happened:**
 - Read current version (1.3.11, from the `apply-changesets` commit)
