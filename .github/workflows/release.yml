@@ -63,7 +63,7 @@ concurrency:
   # (scripts/ci/supersede.sh).
   group: ${{ github.event_name == 'pull_request' && format('{0}-pr-{1}-run-{2}', github.workflow, github.event.pull_request.number, github.run_id) || format('{0}-{1}-{2}', github.workflow, github.ref, inputs.release_mode == 'build-only' && 'test' || 'publish') }}
   # A newer commit must not cancel a partially published release.
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: false
 
 # Least-privilege default. Every job that needs more declares it itself
 # (contents: write for the version/release jobs, packages: write for the image
