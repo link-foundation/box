@@ -337,8 +337,8 @@ wf_check() {
 # shared group the newer run is `pending` and cannot cancel its predecessor.
 wf_check "pull_request runs get a per-run concurrency group" \
   "grep -q 'pr-{1}-run-{2}' '$WF'"
-wf_check "non-PR runs keep the one-run-per-ref group" \
-  "grep -q \"format('{0}-{1}', github.workflow, github.ref)\" '$WF'"
+wf_check "manual checks cannot supersede a release on the same ref" \
+  "grep -q \"format('{0}-{1}-{2}', github.workflow, github.ref, inputs.release_mode == 'build-only' && 'test' || 'publish')\" '$WF'"
 CANCEL_WF="$(wf_for cancel-superseded)"
 ok "cancel-superseded job is defined (in $(basename "$CANCEL_WF"))"
 wf_check "cancel-superseded calls the script" \

@@ -137,6 +137,7 @@ jobs:
     permissions:
       contents: read
       packages: write
+      id-token: write
     outputs:
       built: ${{ steps.result.outputs.built }}
 
@@ -198,7 +199,7 @@ jobs:
       - name: "Check Docker Hub login (issue #82)"
         if: steps.dockerhub-login.outcome != 'success'
         run: |
-          echo "::warning title=Docker Hub login failed::Docker Hub login failed (outcome=${{ steps.dockerhub-login.outcome }}). The DOCKERHUB_TOKEN repository secret is most likely expired or revoked. See docs/case-studies/issue-82/CASE-STUDY.md for the rotation runbook. The job will continue and push to GHCR; guarded Docker Hub publish steps will be skipped, while unguarded Docker Hub push attempts may fail without failing the job."
+          echo "::warning title=Docker Hub login failed::Docker Hub login failed (outcome=${{ steps.dockerhub-login.outcome }}). Check the login response and the token or OIDC setup in docs/RELEASING.md. Docker Hub mirroring will be skipped."
 
       - name: Determine JS base image
         id: js-base
@@ -294,6 +295,7 @@ jobs:
     permissions:
       contents: read
       packages: write
+      id-token: write
     outputs:
       built: ${{ steps.result.outputs.built }}
 
@@ -353,7 +355,7 @@ jobs:
       - name: "Check Docker Hub login (issue #82)"
         if: steps.dockerhub-login.outcome != 'success'
         run: |
-          echo "::warning title=Docker Hub login failed::Docker Hub login failed (outcome=${{ steps.dockerhub-login.outcome }}). The DOCKERHUB_TOKEN repository secret is most likely expired or revoked. See docs/case-studies/issue-82/CASE-STUDY.md for the rotation runbook. The job will continue and push to GHCR; guarded Docker Hub publish steps will be skipped, while unguarded Docker Hub push attempts may fail without failing the job."
+          echo "::warning title=Docker Hub login failed::Docker Hub login failed (outcome=${{ steps.dockerhub-login.outcome }}). Check the login response and the token or OIDC setup in docs/RELEASING.md. Docker Hub mirroring will be skipped."
 
       - name: Determine JS base image
         id: js-base
@@ -430,6 +432,7 @@ jobs:
     permissions:
       contents: read
       packages: write
+      id-token: write
 
     steps:
       - name: Checkout repository
@@ -470,7 +473,7 @@ jobs:
       - name: "Check Docker Hub login (issue #82)"
         if: steps.dockerhub-login.outcome != 'success'
         run: |
-          echo "::warning title=Docker Hub login failed::Docker Hub login failed (outcome=${{ steps.dockerhub-login.outcome }}). The DOCKERHUB_TOKEN repository secret is most likely expired or revoked. See docs/case-studies/issue-82/CASE-STUDY.md for the rotation runbook. The job will continue and push to GHCR; guarded Docker Hub publish steps will be skipped, while unguarded Docker Hub push attempts may fail without failing the job."
+          echo "::warning title=Docker Hub login failed::Docker Hub login failed (outcome=${{ steps.dockerhub-login.outcome }}). Check the login response and the token or OIDC setup in docs/RELEASING.md. Docker Hub mirroring will be skipped."
 
       - name: Create and push essentials multi-arch manifests (GHCR)
         run: |

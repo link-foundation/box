@@ -7,8 +7,7 @@
 #
 # That wiring cannot be tested by running the pipeline on a pull request: the
 # build jobs only run on a push to main or a manual dispatch, and the preflight
-# runs in report mode on a pull request precisely so a PR is never blocked by a
-# release credential. A job that quietly loses its `needs: [preflight]` would
+# uses live credentials only for releases. A job that quietly loses its `needs: [preflight]` would
 # therefore be found by the next release, which is the failure mode this whole
 # issue is about. So it is asserted structurally, from the parsed YAML.
 #
@@ -81,9 +80,31 @@ check("the preflight runs preflight-credentials.sh in release mode") do
   [run_blocks.include?("preflight-credentials.sh --mode release"), run_blocks]
 end
 
-check("and in report mode for a pull request, which tests code rather than releasing") do
-  [run_blocks.include?("preflight-credentials.sh --mode report") &&
-     run_blocks.include?("pull_request"), run_blocks]
+check("only publishing events get a live write probe") do
+  condition = preflight.fetch("if", "")
+  [condition.include?("github.event_name == 'push'") &&
+   condition.include?("github.event_name == 'workflow_dispatch'") &&
+   condition.include?("inputs.release_mode == 'bump-and-release'") &&
+   condition.include?("inputs.release_mode == 'release-only'") &&
+   !condition.include?("pull_request"), condition]
+end
+
+check("manual build-only dispatch reaches the non-publishing test matrix") do
+  condition = jobs.fetch("pr-tests").fetch("if")
+  [condition.include?("inputs.release_mode == 'build-only'") &&
+   condition.include?("github.event_name == 'workflow_dispatch'"), condition]
+end
+
+test_jobs = YAML.load_file(".github/workflows/pr-tests.yml", aliases: true).fetch("jobs")
+test_jobs.each do |name, job|
+  check("#{name} accepts the caller's manual builds") do
+    condition = job.fetch("if", "")
+    [!condition.include?("github.event_name == 'pull_request'"), condition]
+  end
+end
+check("a selected matrix cannot report success with missing tiers") do
+  aggregate = test_jobs.fetch("docker-build-test").fetch("steps").last.fetch("run")
+  [!aggregate.include?("success|skipped"), aggregate]
 end
 
 check("the preflight passes both registries' credentials, or it would check nothing") do
@@ -129,6 +150,14 @@ end
 
 FAMILIES.each do |file|
   doc = YAML.load_file(file, aliases: true)
+  caller = jobs.fetch(File.basename(file, ".yml").delete_prefix("release-"))
+  check("#{file} can mint OIDC tokens through the caller and every login job") do
+    publish = doc.fetch("jobs").values.select do |job|
+      Array(job["steps"]).any? { |step| step["uses"] == "./.github/actions/dockerhub-login" }
+    end
+    [publish.size == 3 && [caller, *publish].all? { |job| job.dig("permissions", "id-token") == "write" },
+     "missing id-token: write"]
+  end
   logins = docker_hub_login_steps(doc).select { |s| s.key?("uses") }
 
   check("#{File.basename(file)} has Docker Hub logins to check") do

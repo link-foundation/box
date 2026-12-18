@@ -115,8 +115,7 @@ jobs:
     if: |
       !cancelled() &&
       (inputs.version-check-result == 'success' || inputs.version-check-result == 'skipped') &&
-      (inputs.changeset-check-result == 'success' || inputs.changeset-check-result == 'skipped') &&
-      github.event_name == 'pull_request'
+      (inputs.changeset-check-result == 'success' || inputs.changeset-check-result == 'skipped')
     # The guard below cancels this run when its commit is superseded, which
     # needs write access to the Actions API (issue #112 follow-up).
     permissions:
@@ -153,6 +152,12 @@ jobs:
       - name: Simulate a fresh merge with the base branch
         uses: ./.github/actions/simulate-fresh-merge
 
+      - name: Check release preflight without publishing credentials
+        run: |
+          bash experiments/test-issue117-registry-probe.sh
+          bash experiments/test-issue117-preflight.sh
+          bash experiments/test-issue117-preflight-gating.sh
+
       - name: Version resolvers and one-version-per-language invariant
         run: bash experiments/version-policy-unit-test.sh
 
@@ -184,10 +189,10 @@ jobs:
     needs: [pr-test-version-policy]
     if: |
       !cancelled() &&
+      needs.pr-test-version-policy.result == 'success' &&
       inputs.detect-changes-result == 'success' &&
       (inputs.version-check-result == 'success' || inputs.version-check-result == 'skipped') &&
       (inputs.changeset-check-result == 'success' || inputs.changeset-check-result == 'skipped') &&
-      github.event_name == 'pull_request' &&
       fromJSON(inputs.changes)['should-build'] == 'true'
     # The guard below cancels this run when its commit is superseded, which
     # needs write access to the Actions API (issue #112 follow-up).
@@ -262,7 +267,6 @@ jobs:
     if: |
       !cancelled() &&
       needs.pr-test-js.result == 'success' &&
-      github.event_name == 'pull_request' &&
       fromJSON(inputs.changes)['should-build'] == 'true'
     # The guard below cancels this run when its commit is superseded, which
     # needs write access to the Actions API (issue #112 follow-up).
@@ -330,7 +334,6 @@ jobs:
     if: |
       !cancelled() &&
       needs.pr-test-essentials.result == 'success' &&
-      github.event_name == 'pull_request' &&
       fromJSON(inputs.changes)['should-build'] == 'true'
     strategy:
       fail-fast: false
@@ -414,7 +417,6 @@ jobs:
     if: |
       !cancelled() &&
       needs.pr-test-language.result == 'success' &&
-      github.event_name == 'pull_request' &&
       fromJSON(inputs.changes)['should-build'] == 'true'
     # The guard below cancels this run when its commit is superseded, which
     # needs write access to the Actions API (issue #112 follow-up).
@@ -534,7 +536,6 @@ jobs:
     if: |
       !cancelled() &&
       needs.pr-test-essentials.result == 'success' &&
-      github.event_name == 'pull_request' &&
       fromJSON(inputs.changes)['should-build'] == 'true'
     strategy:
       fail-fast: false
@@ -736,7 +737,6 @@ jobs:
     needs: [pr-test-version-policy, pr-test-js, pr-test-essentials, pr-test-language, pr-test-full, pr-test-dind]
     if: |
       !cancelled() &&
-      github.event_name == 'pull_request' &&
       fromJSON(inputs.changes)['should-build'] == 'true'
     steps:
       - name: Aggregate pr-test results
@@ -758,7 +758,7 @@ jobs:
             "${{ needs.pr-test-full.result }}" \
             "${{ needs.pr-test-dind.result }}"; do
             case "$r" in
-              success|skipped) ;;
+              success) ;;
               *) fail=1 ;;
             esac
           done

@@ -185,6 +185,9 @@ git_quiet checkout main
 git_quiet merge --no-ff prhead -m "Merge pull request"
 EVENT=pull_request assert_repo_build false "PR trailing .gitkeep skips build (per-commit diff)"
 
+PR_DRAFT=true EVENT=pull_request PR_ACTION=synchronize assert_repo_build false "draft synchronization stays lightweight"
+EVENT=pull_request PR_ACTION=ready_for_review assert_repo_build true "ready review checks earlier image changes too"
+
 # --- PR whose latest commit changes an image => should build. ---
 setup_repo pr-trailing-code
 git_quiet checkout -b prhead
@@ -195,6 +198,7 @@ git_quiet add -A && git_quiet commit -m "real image change as latest commit"
 git_quiet checkout main
 git_quiet merge --no-ff prhead -m "Merge pull request"
 EVENT=pull_request assert_repo_build true "PR trailing image change builds"
+PR_DRAFT=true EVENT=pull_request assert_repo_build false "draft image change waits for ready review"
 
 # --- push event spanning code + trivial commits => whole range builds. ---
 setup_repo push-range
