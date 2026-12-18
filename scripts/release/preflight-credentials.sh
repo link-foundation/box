@@ -39,7 +39,7 @@
 #
 # Modes:
 #   release  a required registry that cannot be written to is a hard failure
-#   report   the same checks, reported as warnings, exit 0 - for pull requests,
+#   report   the same checks, reported as notices, exit 0 - for pull requests,
 #            which test code rather than produce releases, and for forks, whose
 #            runs legitimately have no publishing secrets at all
 #
@@ -81,7 +81,11 @@ MODE="${PREFLIGHT_MODE:-release}"
 while [ $# -gt 0 ]; do
   case "$1" in
     --mode)
-      MODE="${2:-}"
+      if [ "$#" -lt 2 ]; then
+        echo "preflight-credentials.sh: --mode requires an argument" >&2
+        exit 2
+      fi
+      MODE="$2"
       shift 2
       ;;
     -h | --help)
@@ -108,6 +112,14 @@ DOCKERHUB_REGISTRY="${DOCKERHUB_REGISTRY:-docker.io}"
 DOCKERHUB_REQUIRED="${DOCKERHUB_REQUIRED:-1}"
 ALLOW_PRIVATE_GHCR="${ALLOW_PRIVATE_GHCR:-0}"
 
+case "$DOCKERHUB_REQUIRED" in
+  0 | 1) ;;
+  *)
+    echo "::error title=Release preflight::DOCKERHUB_REQUIRED must be 0 or 1" >&2
+    exit 2
+    ;;
+esac
+
 for var in GHCR_IMAGE_NAME DOCKERHUB_IMAGE_NAME; do
   if [ -z "${!var:-}" ]; then
     echo "::error title=Release preflight::${var} is required" >&2
@@ -122,18 +134,17 @@ SUMMARY=""
 
 # annotate LEVEL TITLE MESSAGE - one GitHub annotation, and one summary row.
 #
-# In report mode an error becomes a warning: a pull request that cannot publish
-# is not a broken pull request. The count it increments changes with it, so the
-# exit status follows the annotation rather than being decided separately.
+# Report the same publication verdict in both modes. Only the annotation
+# severity and exit status depend on whether this run will publish.
 annotate() {
   local level="$1" title="$2" message="$3"
-  if [ "$level" = "error" ] && [ "$MODE" = "report" ]; then
-    level="warning"
-  fi
   case "$level" in
     error) FAILURES=$((FAILURES + 1)) ;;
     warning) WARNINGS=$((WARNINGS + 1)) ;;
   esac
+  if [ "$MODE" = "report" ]; then
+    level="notice"
+  fi
   printf '::%s title=%s::%s\n' "$level" "$title" "$message"
 }
 
@@ -186,7 +197,15 @@ PY
 # Hub mirror when a maintainer has deliberately turned it off.
 check_push() {
   local label="$1" registry="$2" repository="$3" username="$4" secret="$5" required="$6"
-  local level="error"
+  local level="error" remedy
+  if [ "$label" = "GHCR" ]; then
+    remedy="Check GITHUB_TOKEN packages: write permission and package access."
+  elif [ -n "${DOCKERHUB_OIDC_CONNECTIONID:-}" ]; then
+    remedy="Check the Docker Hub OIDC connection, organization and id-token: write permission."
+  else
+    remedy="Create a Read & Write Docker Hub personal access token for DOCKERHUB_USERNAME and replace the DOCKERHUB_TOKEN Actions secret."
+  fi
+  remedy+=" See docs/RELEASING.md and re-run the release."
   [ "$required" = "1" ] || level="warning"
 
   # Raw xtrace cannot be used in a function whose positional parameters hold
@@ -212,7 +231,7 @@ check_push() {
   if [ -z "$username" ] || [ -z "$secret" ]; then
     row "$label" "$registry/$repository" "not configured" "no username/token in the environment"
     annotate "$level" "${label} credential missing" \
-      "No credential is configured for ${registry}. This run cannot publish ${repository}, so building it would produce nothing releasable."
+      "No credential is configured for ${registry}. $remedy"
     return 0
   fi
 
@@ -230,16 +249,16 @@ check_push() {
     invalid-credentials)
       row "$label" "$registry/$repository" "rejected" "$detail"
       annotate "$level" "${label} credential rejected" \
-        "${registry} rejected the credential. ${detail} Rotate it before re-running: see the 'Releasing' section of README.md."
+        "${detail} ${remedy}"
       ;;
     insufficient-scope)
       row "$label" "$registry/$repository" "no write access" "$detail"
       annotate "$level" "${label} credential cannot write" \
-        "${registry} accepted the credential but refuses to write ${repository}. ${detail}"
+        "${detail} ${remedy}"
       ;;
     missing-credentials)
       row "$label" "$registry/$repository" "not configured" "$detail"
-      annotate "$level" "${label} credential missing" "$detail"
+      annotate "$level" "${label} credential missing" "$detail $remedy"
       ;;
     *)
       # Not the same as a failure, and not the same as a pass. A registry that
@@ -336,7 +355,9 @@ if [ -n "${GITHUB_OUTPUT:-}" ]; then
 fi
 
 echo ""
-if [ "$FAILURES" -gt 0 ]; then
+if [ "$MODE" = "report" ]; then
+  echo "==> Report only: ${FAILURES} release blocker(s), ${WARNINGS} warning(s)."
+elif [ "$FAILURES" -gt 0 ]; then
   echo "==> ${FAILURES} blocking problem(s), ${WARNINGS} warning(s)."
   echo "==> Stopping here rather than building images this run cannot publish."
   exit 1

@@ -16,7 +16,7 @@
 # What it asserts:
 #   Part 1  misconfiguration exits 2, and is never confused with a bad token
 #   Part 2  release mode fails on anything that is not a proven write
-#   Part 3  report mode warns instead, and never claims it verified anything
+#   Part 3  report mode informs instead, and never claims it verified anything
 #   Part 4  an optional Docker Hub mirror is not probed at all
 #   Part 5  a private or unreachable GHCR package blocks the release
 #   Part 6  a credential left by `docker login` (OIDC) is checked like a PAT
@@ -156,6 +156,20 @@ echo "=== Part 1: misconfiguration is not the same as a bad credential ==="
 
 fixtures "${HAPPY[@]}"
 
+run_preflight DOCKERHUB_REQUIRED=typo
+if [ "$STATUS" -eq 2 ] && contains "DOCKERHUB_REQUIRED" && [ ! -s "$STUB_LOG" ]; then
+  pass "a malformed setting cannot silently disable the required mirror"
+else
+  fail "validate DOCKERHUB_REQUIRED before probing"
+fi
+
+run_preflight -- --mode
+if [ "$STATUS" -eq 2 ]; then
+  pass "a missing mode argument exits 2"
+else
+  fail "a missing mode argument must not loop"
+fi
+
 run_preflight -- --mode nonsense
 if [ "$STATUS" -eq 2 ]; then
   pass "an unknown --mode exits 2, not 1"
@@ -211,6 +225,20 @@ if contains "::error title=Docker Hub credential rejected::"; then
 else
   fail "and annotates it as an error, naming the registry" "$OUT"
 fi
+if contains "DOCKERHUB_TOKEN" && contains "Read & Write" && contains "docs/RELEASING.md"; then
+  pass "the rejection names the secret, minimum scope and rotation instructions"
+else
+  fail "the Docker Hub error must tell the operator how to recover"
+fi
+
+run_preflight GITHUB_OUTPUT="$WORK/report" -- --mode report
+if [ "$STATUS" -eq 0 ] && grep -qx 'ok=false' "$WORK/report" && grep -qx 'failures=1' "$WORK/report"; then
+  pass "report mode preserves a refused write even when the other registry works"
+else
+  fail "report mode must not signal verified publication after a refusal" "$(cat "$WORK/report")"
+fi
+run_preflight
+
 if contains "Stopping here rather than building images this run cannot publish"; then
   pass "and says why it is stopping"
 else
@@ -259,7 +287,7 @@ else
 fi
 
 echo ""
-echo "=== Part 3: report mode warns, and never overstates what it checked ==="
+echo "=== Part 3: report mode informs, and never overstates what it checked ==="
 
 fixtures \
   "push ghcr.io/link-foundation/box invalid-credentials rejected" \
@@ -278,10 +306,10 @@ if ! contains "::error"; then
 else
   fail "report mode emits no error annotations" "$OUT"
 fi
-if [ "$(printf '%s' "$OUT" | grep -c '::warning')" -eq 4 ]; then
-  pass "report mode emits one warning per problem it found (4)"
+if [ "$(printf '%s' "$OUT" | grep -c '::notice')" -eq 4 ]; then
+  pass "report mode emits one notice per problem it found (4)"
 else
-  fail "report mode emits one warning per problem it found (4)" "$OUT"
+  fail "report mode emits one notice per problem it found (4)" "$OUT"
 fi
 if contains "Nothing was verified"; then
   pass "and does not report 'accepted a write' when it verified nothing"
