@@ -133,13 +133,18 @@ registry_probe_http() {
   # token, and raw xtrace also expands REGISTRY_PROBE_PASSWORD while building
   # the curl config.  Method and URL identify the failing request without
   # exposing either credential (issue #125).
-  registry_probe_trace "${method} ${url}"
+  local target="$url"
+  [ "$method" != DELETE ] || target="upload session"
+  registry_probe_trace "${method} ${target}"
 
   local headers_file
   headers_file="$(mktemp)"
 
-  local -a args=(--silent --show-error --location --max-time "$REGISTRY_PROBE_TIMEOUT"
+  local -a args=(-q --globoff --silent --show-error --max-time "$REGISTRY_PROBE_TIMEOUT"
     --request "$method" --dump-header "$headers_file" --write-out '\n%{http_code}')
+  # Blob downloads may redirect to storage. A redirect on a write must
+  # never turn a login page into evidence of a successful upload.
+  [ "$method" != GET ] || args+=(--location)
   local header
   for header in "$@"; do
     args+=(--header "$header")
@@ -159,9 +164,9 @@ registry_probe_http() {
   [ -n "$config" ] && rm -f "$config"
 
   if [ "$curl_status" -ne 0 ]; then
-    registry_probe_trace "${method} ${url} -> curl exit ${curl_status}"
+    registry_probe_trace "${method} ${target} -> curl exit ${curl_status}"
   else
-    registry_probe_trace "${method} ${url} -> HTTP ${response##*$'\n'}"
+    registry_probe_trace "${method} ${target} -> HTTP ${response##*$'\n'}"
   fi
 
   # Only the last block: --location dumps one header block per hop, and the
@@ -504,7 +509,7 @@ registry_probe_platforms() {
 # upload session with no bytes and no commit creates no tag, no manifest and no
 # package version, and the DELETE below releases it immediately.
 registry_probe_push() {
-  local registry="$1" repository="$2" endpoints auth api response status body token location
+  local registry="$1" repository="$2" endpoints auth api response status body token location session
 
   REGISTRY_PROBE_STATE="unknown"
   REGISTRY_PROBE_DETAIL=""
@@ -561,16 +566,23 @@ registry_probe_push() {
   body="$(registry_probe_body "$response")"
 
   case "$status" in
-    200 | 201 | 202)
+    202)
       REGISTRY_PROBE_DETAIL="${registry}/${repository} accepted a blob upload session (HTTP ${status})"
       # Best effort: hand the session back rather than leaving it to expire.
       location="$(registry_probe_header Location "$response")"
       case "$location" in
         /*) location="${api}${location}" ;;
       esac
-      if [ -n "$location" ]; then
-        REGISTRY_PROBE_USERNAME="" REGISTRY_PROBE_PASSWORD="" \
-          registry_probe_http DELETE "$location" "Authorization: Bearer ${token}" >/dev/null
+      # Never forward a bearer token to a Location outside this upload
+      # collection. Cancellation cannot change the registry's write verdict.
+      session="${location#"$api/v2/$repository/blobs/uploads/"}"
+      if [ "$session" != "$location" ] && [[ "${session%%\?*}" =~ ^[a-zA-Z0-9_~-]+$ ]]; then
+        response="$(REGISTRY_PROBE_USERNAME="" REGISTRY_PROBE_PASSWORD="" \
+          registry_probe_http DELETE "$location" "Authorization: Bearer ${token}")"
+        status="$(registry_probe_status "$response")"
+        REGISTRY_PROBE_DETAIL+="; cancellation HTTP ${status}"
+      else
+        REGISTRY_PROBE_DETAIL+="; no safe upload URL for cancellation"
       fi
       REGISTRY_PROBE_STATE="ok"
       ;;

@@ -235,6 +235,21 @@ fixture POST 'https://ghcr.io/v2/link-foundation/box/blobs/uploads/' 403 \
   '{"errors":[{"code":"DENIED","message":"permission_denied: The token provided does not match expected scopes."}]}'
 check_push ghcr.io link-foundation/box insufficient-scope
 
+# A proxy success page or an unrelated creation is not an upload session.
+for code in 200 201; do
+  fixture POST 'https://ghcr.io/v2/link-foundation/box/blobs/uploads/' "$code" ''
+  check_push ghcr.io link-foundation/box unknown
+done
+
+fixture POST 'https://ghcr.io/v2/link-foundation/box/blobs/uploads/' 202 '' \
+  'Location: https://other.invalid/v2/link-foundation/box/blobs/uploads/session'
+check_push ghcr.io link-foundation/box ok
+if grep -q '^DELETE https://other.invalid/' <<<"$(requests)"; then
+  fail "never send a bearer token to another host for cleanup"
+else
+  pass "a foreign Location cannot receive the cleanup request"
+fi
+
 # The same request, answered by a credential that can write.
 fixture POST 'https://ghcr.io/v2/link-foundation/box/blobs/uploads/' 202 '' \
   'Location: /v2/link-foundation/box/blobs/uploads/session-1'
