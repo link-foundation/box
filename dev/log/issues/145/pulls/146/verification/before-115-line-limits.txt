@@ -1,0 +1,53 @@
+== Part 1: a file over the limit fails, with an annotation ==
+PASS: 1501 lines exits 1
+PASS: the failure names the file and the count in a GitHub annotation
+FAIL: an unterminated line bypassed the limit
+FAIL: accepted an incomplete file list
+PASS: a workflow over the limit is told to extract a reusable workflow
+
+== Part 2: the real pre-split release.yml is what this gate is for ==
+PASS: the 3135-line release.yml that motivated this gate fails it
+
+== Part 3: the warning threshold fires before the limit does ==
+PASS: 1400 lines still exits 0
+PASS: 1400 lines is annotated as a warning
+PASS: 1349 lines says nothing at all
+
+== Part 4: the exemptions are the evidence copies, and nothing else ==
+PASS: 5000 lines under dev/log/issues/115/pulls/116/logs is exempt
+PASS: 5000 lines under docs/case-studies/issue-108/data is exempt
+PASS: 5000 lines under docs/case-studies/issue-90/templates is exempt
+PASS: 5000 lines under docs/case-studies/issue-23 is exempt
+PASS: a case study we wrote ourselves is still checked
+
+== Part 5: only tracked, only text we maintain ==
+PASS: an untracked file cannot fail the gate
+PASS: generated and data formats are out of scope
+PASS: all nine maintained extensions are checked
+
+== Part 6: the gate cannot pass by examining nothing (RC-16) ==
+PASS: a checkout with no matching file is an error, not a pass
+PASS: running outside a git repository is an error, not a pass
+PASS: an unknown option is a usage error
+
+== Part 7: the thresholds are configurable, and verbose is off by default ==
+PASS: LIMIT lowers the bar
+PASS: WARN_THRESHOLD warns without failing
+PASS: no shell trace by default
+PASS: BOX_VERBOSE=1 traces every command
+PASS: --list prints exactly the files that would be checked
+
+== Part 8: the gate runs in CI ==
+PASS: a workflow calls the gate (file-sizes.yml )
+
+== The --list-inputs contract ==
+PASS: --list-inputs exits 0
+PASS: --list-inputs names 354 input(s)
+PASS: every line is a repository-relative path that exists
+PASS: and names each of them once
+PASS: and names README.md, which this gate demonstrably reads
+PASS: and excludes dev/log, as the sweep itself does
+PASS: and gives the same answer from a subdirectory, being about the repository
+
+passed: 31
+failed: 2

@@ -1,0 +1,6 @@
+  PASS: fixture
+Docker Hub:
+  PASS: Docker Hub accepted a blob-upload write for test/image (202; upload session cancelled)
+
+Release preflight: 2 verified, 0 failed, 0 unknown
+exit=0

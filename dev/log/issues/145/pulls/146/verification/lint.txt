@@ -1,0 +1,35 @@
++ actionlint
+++ git diff --name-only origin/main -- '*.sh'
++ shellcheck -S warning experiments/test-issue115-line-limits.sh experiments/test-issue117-preflight.sh experiments/test-issue117-registry-probe.sh experiments/test-issue119-check-publication.sh experiments/test-issue119-platform-coverage.sh experiments/test-issue123-overrun-not-supersede.sh experiments/test-issue125-verbose-secret-redaction.sh experiments/test-issue145-checks.sh experiments/test-issue145-release-range.sh scripts/ci/check-file-line-limits.sh scripts/ci/detect-changes.sh scripts/ci/read-job-cancel-in-progress.sh scripts/release/build-release-notes.sh scripts/release/check-publication.sh scripts/release/preflight-credentials.sh scripts/release/registry-probe.sh
+++ git diff --name-only origin/main -- '*.sh'
++ shfmt -i 2 -ci -bn -d experiments/test-issue115-line-limits.sh experiments/test-issue117-preflight.sh experiments/test-issue117-registry-probe.sh experiments/test-issue119-check-publication.sh experiments/test-issue119-platform-coverage.sh experiments/test-issue123-overrun-not-supersede.sh experiments/test-issue125-verbose-secret-redaction.sh experiments/test-issue145-checks.sh experiments/test-issue145-release-range.sh scripts/ci/check-file-line-limits.sh scripts/ci/detect-changes.sh scripts/ci/read-job-cancel-in-progress.sh scripts/release/build-release-notes.sh scripts/release/check-publication.sh scripts/release/preflight-credentials.sh scripts/release/registry-probe.sh
++ bash scripts/ci/check-file-line-limits.sh
+
+Checked 354 tracked files against a 1500-line limit (warning at 1350).
+All checked files are within the limit.
++ bash scripts/ci/check-heredoc-vars.sh
+check-heredoc-vars.sh: OK — no variable leaks out of a quoted heredoc (235 file(s) checked).
+  15 heredoc(s) suppressed with '# heredoc-vars: ignore':
+  experiments/test-issue115-heredoc-unbound-vars.sh (15)
++ node scripts/ci/check-workflow-path-coverage.mjs
+check-workflow-path-coverage.mjs: 49 script(s) across 15 workflow(s); every file each one reads can start a run that runs it.
++ node scripts/ci/check-checkout-credentials.mjs
+check-checkout-credentials.mjs: 55 checkout step(s) across 19 file(s); each one states what happens to the job token, and it matches what its job does.
++ node scripts/ci/check-timeout-budgets.mjs .github/workflows/dockerfiles.yml .github/workflows/docs.yml .github/workflows/file-sizes.yml .github/workflows/links.yml .github/workflows/measure-disk-space.yml .github/workflows/pr-tests.yml .github/workflows/release-dind.yml .github/workflows/release-essentials.yml .github/workflows/release-full.yml .github/workflows/release-js.yml .github/workflows/release-languages.yml .github/workflows/release.yml .github/workflows/scripts.yml .github/workflows/security.yml .github/workflows/workflows.yml
+Every budget in 15 workflow(s) fits inside its job cap (limit 70% of timeout-minutes).
++ node scripts/ci/check-status-gate-covers-all-jobs.mjs .github/workflows/dockerfiles.yml .github/workflows/docs.yml .github/workflows/file-sizes.yml .github/workflows/links.yml .github/workflows/measure-disk-space.yml .github/workflows/pr-tests.yml .github/workflows/release-dind.yml .github/workflows/release-essentials.yml .github/workflows/release-full.yml .github/workflows/release-js.yml .github/workflows/release-languages.yml .github/workflows/release.yml .github/workflows/scripts.yml .github/workflows/security.yml .github/workflows/workflows.yml
+.github/workflows/dockerfiles.yml: pipeline-status covers all 1 other job(s).
+.github/workflows/docs.yml: pipeline-status covers all 1 other job(s).
+.github/workflows/file-sizes.yml: pipeline-status covers all 1 other job(s).
+.github/workflows/links.yml: pipeline-status covers all 1 other job(s).
+.github/workflows/measure-disk-space.yml: pipeline-status covers all 2 other job(s).
+.github/workflows/pr-tests.yml: no gate needed; a workflow_call file reports through the job that calls it.
+.github/workflows/release-dind.yml: status covers all 3 other job(s).
+.github/workflows/release-essentials.yml: status covers all 3 other job(s).
+.github/workflows/release-full.yml: status covers all 3 other job(s).
+.github/workflows/release-js.yml: status covers all 3 other job(s).
+.github/workflows/release-languages.yml: status covers all 3 other job(s).
+.github/workflows/release.yml: pipeline-status covers all 14 other job(s).
+.github/workflows/scripts.yml: pipeline-status covers all 7 other job(s).
+.github/workflows/security.yml: pipeline-status covers all 2 other job(s).
+.github/workflows/workflows.yml: pipeline-status covers all 2 other job(s).

@@ -1,0 +1,3 @@
+Checking .github/workflows/dockerfiles.yml
+      group: check-${{ github.workflow }}-${{ github.ref }}-hadolint
+Missing isolated groups in .github/workflows/dockerfiles.yml

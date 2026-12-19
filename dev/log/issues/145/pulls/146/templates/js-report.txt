@@ -1,0 +1,17 @@
+While checking link-foundation/box#145 I found a remaining case after #334. In scripts/preflight-credentials.sh at ad2664e, safe_upload_url resolves a relative Location against the registry root. [OCI permits relative upload locations](https://github.com/opencontainers/distribution-spec/blob/main/spec.md#post-then-put). [RFC 9110 §10.2.2](https://www.rfc-editor.org/rfc/rfc9110.html#section-10.2.2) resolves them against the request URI.
+
+## Offline reproduction
+
+From the repository root in Bash, with Node available, run
+
+```bash
+source <(sed -n '/^safe_upload_url()/,/^}/p' scripts/preflight-credentials.sh)
+for location in 'id.part?state=opaque' '/v2/test/image/blobs/uploads/id.part?state=opaque'; do
+  DOCKER_REGISTRY=https://registry-1.docker.io safe_upload_url test/image "$location"
+  echo " exit=$?"
+done
+```
+
+The first exits 1 and the second exits 0. Both refer to the same session opened by POST /v2/test/image/blobs/uploads/. Cleanup skips the first, even though a safe cancellation URL exists. The write verdict remains valid.
+
+As a workaround, configure the registry to return a root-relative or absolute same-origin Location, or allow the empty session to expire. Construct the collection URL with its trailing slash first, then resolve with new URL(location, collection). Retain origin, path, session ID and credential checks, preserve the query, and add both inputs and an off-origin rejection to the fixtures.

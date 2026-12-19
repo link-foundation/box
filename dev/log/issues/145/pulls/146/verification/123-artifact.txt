@@ -1,0 +1,42 @@
+=== Part 1: every upload in the tree is fail-closed ===
+PASS: found 19 tracked workflow/action file(s) to scan
+PASS: the scanner finds 3 upload-artifact step(s)
+PASS: the scanner sees the 'Upload suite logs' step
+PASS: the scanner sees the 'Upload measurement artifacts' step
+PASS: .github/workflows/measure-disk-space.yml / measure-disk-space / Upload measurement artifacts: if-no-files-found is 'error'
+PASS: .github/workflows/measure-disk-space.yml / measure-disk-space / Upload measurement artifacts: gated on a producing step (steps.measure.outcome)
+PASS: .github/workflows/measure-disk-space.yml / measure-disk-space / Upload measurement artifacts: does not rely on '!= '\''skipped'\'''
+PASS: .github/workflows/measure-disk-space.yml / measure-disk-space / Upload measurement artifacts: accepts both outcomes a step that ran can have
+PASS: .github/workflows/measure-disk-space.yml / measure-disk-space / Upload measurement artifacts: 'measure' is a step id declared in job 'measure-disk-space'
+PASS: .github/workflows/measure-disk-space.yml / measure-disk-space / Upload measurement artifacts: still skips a cancelled job
+PASS: .github/workflows/scripts.yml / experiments / Upload suite logs: if-no-files-found is 'error'
+PASS: .github/workflows/scripts.yml / experiments / Upload suite logs: gated on a producing step (steps.suites.outcome)
+PASS: .github/workflows/scripts.yml / experiments / Upload suite logs: does not rely on '!= '\''skipped'\'''
+PASS: .github/workflows/scripts.yml / experiments / Upload suite logs: accepts both outcomes a step that ran can have
+PASS: .github/workflows/scripts.yml / experiments / Upload suite logs: 'suites' is a step id declared in job 'experiments'
+PASS: .github/workflows/scripts.yml / experiments / Upload suite logs: still skips a cancelled job
+PASS: .github/workflows/security.yml / codeql / Preserve CodeQL evidence: if-no-files-found is 'error'
+PASS: .github/workflows/security.yml / codeql / Preserve CodeQL evidence: gated on a producing step (steps.analyze.outcome)
+PASS: .github/workflows/security.yml / codeql / Preserve CodeQL evidence: does not rely on '!= '\''skipped'\'''
+PASS: .github/workflows/security.yml / codeql / Preserve CodeQL evidence: accepts both outcomes a step that ran can have
+PASS: .github/workflows/security.yml / codeql / Preserve CodeQL evidence: 'analyze' is a step id declared in job 'codeql'
+PASS: .github/workflows/security.yml / codeql / Preserve CodeQL evidence: still skips a cancelled job
+
+=== Part 2: the mutation controls ===
+PASS: the pre-fix shape reports if-no-files-found: warn
+PASS: an omitted if-no-files-found is reported as absent
+PASS: the negative form is reported as written
+PASS: a condition naming an undeclared step id is caught by the cross-check
+PASS: the shipped shape reports if-no-files-found: error
+
+=== Part 3: the premise - once the producing step has run, there are files ===
+PASS: a failing suite makes the producing step fail (exit 1)
+PASS: the producing step created the directory the upload names
+PASS: one log per suite, for the passing and the failing one alike (2)
+PASS: the failing suite's own output is in the artifact path
+PASS: tee creates measurement.log even when the measurement fails immediately
+PASS: .github/workflows/measure-disk-space.yml still pipes the measurement through tee
+PASS: .github/workflows/measure-disk-space.yml still declares id: measure on the measuring step
+PASS: .github/workflows/scripts.yml declares id: suites on the suite-running step
+
+=== 35 passed, 0 failed ===

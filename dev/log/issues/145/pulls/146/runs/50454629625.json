@@ -1,0 +1,1 @@
+{"conclusion":"failure","created_at":"2026-12-19T06:30:03Z","event":"push","head_sha":"1dad5ee359d8b0e5361c8747c4dd5f7f6d1d14d3","name":"Merge pull request #144 from link-foundation/issue-141-d120c54349a9\n\nIsolate downstream Ubuntu package installs from optional APT mirrors (issue #141)","path":".github/workflows/release.yml","updated_at":"2026-12-19T06:30:46Z"}

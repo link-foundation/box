@@ -1,0 +1,23 @@
+== Part 1: the manifest is built with a tool that accepts index sources ==
+PASS: assembling from mirrored (index) tags succeeds
+PASS: 'docker manifest create' - which refuses an index source - is not used
+PASS: the run 34056619231 failure ('is a manifest list') does not reproduce
+
+== Part 2: the plain manifests of GHCR are consumable too ==
+PASS: one imagetools create per tag, from the per-architecture sources
+PASS: every architecture is a source of the published tag
+
+== Part 3: publishing verifies the architectures it published ==
+PASS: the published manifest is read back
+
+== Part 4: a manifest that came out single-arch is a failure ==
+PASS: a tag that ends up carrying one architecture exits 1
+PASS: the missing architecture is named
+PASS: MANIFEST_REQUIRED=0 degrades the same finding to a summary warning
+
+== Part 5: verification reads the registry, not the local tool's word ==
+PASS: the tag that was published is the tag that is read back
+PASS: MANIFEST_VERIFY=0 skips the read-back, and nothing else does
+
+passed: 11
+failed: 0

@@ -1,0 +1,4 @@
+id.part?state=opaque
+ exit=1
+/v2/test/image/blobs/uploads/id.part?state=opaque
+https://registry-1.docker.io/v2/test/image/blobs/uploads/id.part?state=opaque exit=0

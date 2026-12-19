@@ -1,0 +1,11 @@
+An additional offline reproduction of the cleanup verdict at d22a817, found during link-foundation/box#145. This case has a direct 202 and a valid relative Location. The script passes that reference to curl verbatim, ignores a failed DELETE and reports cancellation.
+
+```bash
+export PREFLIGHT_MODE=release DOCKERHUB_IMAGE=test/image DOCKERHUB_USERNAME=test DOCKERHUB_TOKEN=fixture
+curl() { case "$*" in *"POST"*) printf 'HTTP/2 202\r\nLocation: id.part?state=opaque\r\n\r\n';; *"DELETE"*) return 3;; *) printf '{"token":"fixture"}\n200';; esac; }
+export -f curl
+sed -E 's/^check_pypi$/ok "fixture"/' scripts/preflight-credentials.sh | bash
+echo "exit=$?"
+```
+
+It prints "upload session cancelled" and exits 0. The write is verified, cancellation is unconfirmed. Until corrected, let the empty session expire and treat the cleanup message as unreliable. Resolve Location against the POST URL including its trailing slash, check the origin and image upload path before attaching credentials, and report cleanup separately using curl's exit status and final HTTP status. Keep session URLs and bearer tokens out of diagnostics. See [RFC 9110 §10.2.2](https://www.rfc-editor.org/rfc/rfc9110.html#section-10.2.2).
