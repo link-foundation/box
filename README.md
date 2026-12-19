@@ -390,39 +390,39 @@ The container runs as the `box` user with home directory at `/home/box`. All lan
 <!-- COMPONENT_SIZES_START -->
 ## Component Sizes
 
-_Last updated: 2026-12-19T06:55:19Z_
+_Last updated: 2026-12-19T12:53:27Z_
 
-**Total installation size: 13210.0 MB**
+**Total installation size: 13209.0 MB**
 
 | Component | Category | Size (MB) |
 |-----------|----------|-----------|
-| Swift 6.x | Runtime | 3717.94 |
-| Lean (via elan) | Runtime | 3547.93 |
-| Opam + Rocq/Coq | Runtime | 1033.06 |
-| PHP (via Homebrew) | Runtime | 965.5 |
+| Swift 6.x | Runtime | 3717.91 |
+| Lean (via elan) | Runtime | 3547.91 |
+| Opam + Rocq/Coq | Runtime | 1030.98 |
+| PHP (via Homebrew) | Runtime | 965.48 |
 | Rust (via rustup) | Runtime | 674.35 |
-| .NET SDK 10.0 | Runtime | 636.82 |
-| SDKMAN + Java 25 | Runtime | 465.39 |
-| Pyenv + Python (latest) | Runtime | 437.86 |
-| Perlbrew + Perl (latest) | Runtime | 372.04 |
-| NVM + Node.js 26 | Runtime | 314.01 |
-| Go (latest) | Runtime | 296.24 |
+| .NET SDK 10.0 | Runtime | 636.81 |
+| SDKMAN + Java 25 | Runtime | 465.37 |
+| Pyenv + Python (latest) | Runtime | 437.81 |
+| Perlbrew + Perl (latest) | Runtime | 372.03 |
+| NVM + Node.js 26 | Runtime | 314.0 |
+| Go (latest) | Runtime | 296.26 |
 | Kotlin (via SDKMAN) | Runtime | 191.1 |
 | rbenv + Ruby (latest) | Runtime | 175.43 |
-| Bun | Runtime | 159.21 |
-| R Language | Runtime | 131.69 |
-| Deno | Runtime | 100.5 |
-| C/C++ Tools (CMake, Clang, LLVM, LLD) | Build Tools | 58.83 |
+| Bun | Runtime | 159.22 |
+| R Language | Runtime | 131.67 |
+| Deno | Runtime | 100.51 |
+| C/C++ Tools (CMake, Clang, LLVM, LLD) | Build Tools | 58.81 |
 | Assembly Tools (NASM, FASM) | Build Tools | 3.92 |
-| GitLab CLI | Development Tools | 29.2 |
-| gh-setup-git-identity | Development Tools | 6.21 |
+| GitLab CLI | Development Tools | 29.19 |
+| gh-setup-git-identity | Development Tools | 6.23 |
 | glab-setup-git-identity | Development Tools | 4.42 |
 | GitHub CLI | Development Tools | 0.41 |
-| Homebrew | Package Manager | 222.77 |
-| Python Build Dependencies | Dependencies | 46.63 |
-| Bubblewrap | Dependencies | 0.19 |
+| Homebrew | Package Manager | 222.16 |
+| Python Build Dependencies | Dependencies | 48.61 |
+| Bubblewrap | Dependencies | 0.2 |
 | Ruby Build Dependencies | Dependencies | 0.0 |
-| Essential Tools | System | 1.78 |
+| Essential Tools | System | 1.79 |
 
 _Note: Sizes are measured after cleanup and may vary based on system state and package versions._
 
