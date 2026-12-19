@@ -7,7 +7,7 @@
 #            (<language> is any directory under ubuntu/24.04/ that ships a
 #             single runtime: python, go, rust, java, kotlin, ruby, php, perl,
 #             swift, lean, rocq, ...)
-#            attachments checks file/MIME detection alone, including DinD
+#            attachments checks file/MIME detection and Ubuntu APT, including DinD
 #            images without starting their Docker daemon.
 #   IMAGE    any image reference docker can run - a locally built tag in the
 #            pre-merge jobs, a pushed registry reference in the release job.
@@ -164,6 +164,7 @@ check_language() {
       ;;
     r)
       box Rscript --version
+      check_ubuntu_apt
       ;;
     cpp)
       box gcc --version
@@ -189,6 +190,18 @@ check_language() {
       fail "unknown language: $1"
       ;;
   esac
+}
+
+check_ubuntu_apt() {
+  # Exercise the shipped helper as a downstream Dockerfile would. A broken
+  # optional list would fail both commands if APT tried to read it.
+  CHECKS_RUN=$((CHECKS_RUN + 1))
+  docker run --rm --network none --user root --entrypoint bash "$IMAGE" -ec '
+    source /usr/local/share/box/common.sh
+    echo invalid >/etc/apt/sources.list.d/broken.list
+    apt_get_ubuntu --print-uris update | grep InRelease
+    apt_get_ubuntu -s install apt
+  '
 }
 
 check_cli_tools() {
@@ -284,8 +297,7 @@ check_full_box_invariants() {
     fi
   fi
 
-  # common.sh is mounted rather than baked in, so this asserts the invariant as
-  # the working tree defines it today, not as the image defined it at build time.
+  # Use the working tree version of the invariant even for an older image.
   CHECKS_RUN=$((CHECKS_RUN + 1))
   docker run --rm -v "$REPO_ROOT/ubuntu/24.04/common.sh:/tmp/common.sh:ro" \
     "$IMAGE" bash -c '. /tmp/common.sh && assert_single_runtime_versions'
@@ -373,6 +385,7 @@ case "$PROFILE" in
 
   attachments)
     check_attachment_validation
+    check_ubuntu_apt
     ;;
 
   *)
