@@ -185,8 +185,20 @@ git_quiet checkout main
 git_quiet merge --no-ff prhead -m "Merge pull request"
 EVENT=pull_request assert_repo_build false "PR trailing .gitkeep skips build (per-commit diff)"
 
+EVENT=pull_request PR_ACTION=opened assert_repo_build true "opening a multi-commit PR includes the first change"
+EVENT=pull_request PR_ACTION=reopened assert_repo_build true "reopening a PR includes the first change"
+EVENT=pull_request PR_ACTION=synchronize PUSH_BEFORE_SHA="$(git -C "$REPO" rev-parse HEAD^1)" assert_repo_build true "one push of two commits includes the image edit"
+EVENT=pull_request PR_ACTION=synchronize PUSH_BEFORE_SHA="$(git -C "$REPO" rev-parse HEAD^2^)" assert_repo_build false "a separate docs push stays lightweight"
+EVENT=pull_request PR_ACTION=synchronize PUSH_BEFORE_SHA=unavailable assert_repo_build true "unavailable push base checks the full PR"
 PR_DRAFT=true EVENT=pull_request PR_ACTION=synchronize assert_repo_build false "draft synchronization stays lightweight"
 EVENT=pull_request PR_ACTION=ready_for_review assert_repo_build true "ready review checks earlier image changes too"
+
+setup_repo quoted-script
+BEFORE="$(git -C "$REPO" rev-parse HEAD)"
+mkdir -p "$REPO/scripts"
+echo example >"$REPO/scripts/é.sh"
+git_quiet add -A && git_quiet commit -m "Git-quoted path"
+EVENT=push PUSH_BEFORE_SHA="$BEFORE" assert_repo_build true "Git-quoted script path triggers builds"
 
 # --- PR whose latest commit changes an image => should build. ---
 setup_repo pr-trailing-code

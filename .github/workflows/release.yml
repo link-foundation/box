@@ -486,7 +486,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           # Full history so detect-changes.sh can resolve the synthetic merge
-          # commit's parents (HEAD^2^..HEAD^2 per-commit PR diff — issue #108).
+          # commit's parents (previous head to HEAD^2 on sync — issue #108).
           fetch-depth: 0
           ref: ${{ github.sha }}
           # `git fetch origin main` below is an anonymous read of a public
@@ -511,17 +511,10 @@ jobs:
 
       # Single source of truth for change detection (issue #108).
       #
-      # The crux of the fix: for pull_request events this script diffs only the
-      # PR head's latest commit on synchronize (ready_for_review uses the full PR)
-      # (HEAD^2^..HEAD^2 against the synthetic merge
-      # commit), not the whole-PR diff against the base SHA. A trivial
-      # synchronize commit (.gitkeep, docs, Markdown) therefore skips the
-      # expensive build/test matrix even when earlier commits on the same PR
-      # changed image source — those were already tested when pushed. For push
-      # events it includes changes since the last successful release so the
-      # release build is never skipped. The classification logic lives in
-      # scripts/ci/detect-changes.sh and is unit-tested by
-      # experiments/test-issue108-detect-changes.sh.
+      # Synchronization covers the entire push to the PR head, including
+      # multi-commit pushes. Open, reopen and ready cover the merge preview.
+      # Main includes changes since the last successful release. See the
+      # issue 108 and 145 change detection fixtures.
       - name: Detect changes
         id: detect
         env:

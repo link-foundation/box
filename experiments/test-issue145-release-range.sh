@@ -40,8 +40,15 @@ check_range() {
 }
 check_range "$(git rev-parse HEAD)"$'\n'"$green" true "$green"
 check_range "$before" false "$before"
-check_range outage false "$before"
-check_range "" false "$before"
+# Neither an empty response nor an outage proves that the last push shipped.
+for history in outage "" malformed; do
+  : >"$GITHUB_OUTPUT"
+  HISTORY="$history" bash "$detect" >"$work/log"
+  grep -E '^(js|compare-base)=' "$GITHUB_OUTPUT"
+  grep -qx 'js=true' "$GITHUB_OUTPUT"
+  grep -qx 'should-build=true' "$GITHUB_OUTPUT"
+  if grep -q '^compare-base=' "$GITHUB_OUTPUT"; then exit 1; fi
+done
 git mv ubuntu/24.04/js/Dockerfile archived
 git commit -qm rename
 check_range "$before" true "$before"
