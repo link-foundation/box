@@ -601,8 +601,17 @@ registry_probe_push() {
       REGISTRY_PROBE_STATE="ok"
       ;;
     401)
-      REGISTRY_PROBE_DETAIL="${registry} rejected the push-scoped token for ${repository} (HTTP 401)"
-      REGISTRY_PROBE_STATE="invalid-credentials"
+      # The token service can issue a pull-only token for a push request.
+      # Honor the registry challenge before suggesting credential rotation.
+      local challenge
+      challenge="$(registry_probe_header WWW-Authenticate "$response")"
+      if [[ "$challenge" =~ (^|[[:space:],])error[[:space:]]*=[[:space:]]*\"?insufficient_scope\"?([[:space:],]|$) ]]; then
+        REGISTRY_PROBE_DETAIL="${registry} denied push scope on ${repository} (HTTP 401)"
+        REGISTRY_PROBE_STATE="insufficient-scope"
+      else
+        REGISTRY_PROBE_DETAIL="${registry} rejected the push-scoped token for ${repository} (HTTP 401)"
+        REGISTRY_PROBE_STATE="invalid-credentials"
+      fi
       ;;
     403)
       REGISTRY_PROBE_DETAIL="${registry} authenticated the credential but denied write on ${repository} (HTTP 403)"

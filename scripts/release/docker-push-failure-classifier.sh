@@ -42,7 +42,6 @@ DOCKER_PUSH_NON_RETRYABLE_PATTERNS=(
   'requested access to the resource is denied'
   'insufficient_scope'
   'repository name not known to registry'
-  'failed to fetch oauth token'
 )
 
 # is_non_retryable_push_failure OUTPUT
@@ -60,6 +59,20 @@ is_non_retryable_push_failure() {
       *"$pattern"*) return 0 ;;
     esac
   done
+
+  # BuildKit wraps *every* token-service error with this prefix. Keep
+  # the historical bare rejection permanent, but let transport failures
+  # and retryable HTTP responses use the caller's bounded retry loop.
+  if [[ "$lower" == *"failed to fetch oauth token"* ]]; then
+    local cause="${lower##*failed to fetch oauth token}"
+    if [[ "$cause" =~ (^|[^0-9])(408|429|5[0-9][0-9])([^0-9]|$) ]]; then
+      return 1
+    fi
+    case "$cause" in
+      *timeout* | *"timed out"* | *eof* | *"connection reset"* | *"connection refused"* | *"no such host"* | *toomanyrequests*) return 1 ;;
+    esac
+    return 0
+  fi
   return 1
 }
 
@@ -83,12 +96,10 @@ That is a permanent condition, so it was not retried.
 Registry: ${registry}
 
 SOLUTION:
-  1. If this is docker.io, the DOCKERHUB_TOKEN repository secret has most
-     likely expired. Create a new access token with Read & Write scope in
-     Docker Hub under Account settings -> Personal access tokens, then update
-     the DOCKERHUB_TOKEN secret in Settings -> Secrets and variables ->
-     Actions. The runbook, including the trusted-publishing path that needs
-     no token at all, is in docs/RELEASING.md.
+  1. For docker.io check repository access and push scope. For an expired
+     token create a Read & Write PAT and update DOCKERHUB_TOKEN in Actions
+     (repository override or organization secret). For trusted publishing
+     check the OIDC connection instead. See docs/RELEASING.md.
   2. If this is ghcr.io, check that the job requests
      'permissions: packages: write' and that the package's visibility allows
      this repository to push to it.

@@ -80,8 +80,13 @@ rather than falling through to a login that cannot work.
    and open *Account settings -> Personal access tokens -> Generate new token*
    (the direct URL is behind the login wall, so it is not linked here; see
    [Docker's access token documentation](https://docs.docker.com/security/for-developers/access-tokens/)).
-2. Update the `DOCKERHUB_TOKEN` secret under
-   *Settings → Secrets and variables → Actions*.
+2. Check both the repository and organization under
+   *Settings → Secrets and variables → Actions*. A repository secret
+   [takes precedence](https://docs.github.com/en/actions/reference/security/secrets)
+   over an organization secret of the same name. Update the effective
+   `DOCKERHUB_TOKEN`. If it is shared, coordinate rotation with the
+   organization owner or use a repository override for Box. Confirm the
+   account matches `DOCKERHUB_USERNAME` and has access to each target.
 3. Re-run **all jobs** of the failed push on the current `main` if it is still
    the latest revision. This applies the pending changesets after preflight
    succeeds. A `release-only` dispatch would republish the old version.
@@ -89,9 +94,13 @@ rather than falling through to a login that cannot work.
 4. Schedule rotation before the next expiry. Docker requires a new token to
    change an existing token’s expiration date.
 
-Docker Hub access tokens expire. Nothing in GitHub Actions warns you when one
-does; the login step reports `outcome=failure` and, before this change,
-everything downstream carried on.
+A token exchange reporting an expired PAT requires rotation. A registry
+challenge naming `insufficient_scope` after token exchange calls for a
+permission check. BuildKit also prefixes temporary failures with
+`failed to fetch oauth token`. Check the underlying HTTP status or network
+error before rotating anything. Release preflight only reads Docker config
+after a successful trusted publishing login in that job. Local probes can
+still use a previous `docker login`.
 
 ## Making the GHCR packages public
 

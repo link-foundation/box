@@ -253,7 +253,7 @@ if contains "::error title=Docker Hub credential rejected::"; then
 else
   fail "and annotates it as an error, naming the registry" "$OUT"
 fi
-if contains "DOCKERHUB_TOKEN" && contains "Read & Write" && contains "docs/RELEASING.md"; then
+if contains "DOCKERHUB_TOKEN" && contains "Read & Write" && contains "organization" && contains "all jobs" && contains "docs/RELEASING.md"; then
   pass "the rejection names the secret, minimum scope and rotation instructions"
 else
   fail "the Docker Hub error must tell the operator how to recover"
@@ -458,6 +458,17 @@ if ! contains "oidc-short-lived"; then
 else
   fail "and the secret is never echoed into the log" "$OUT"
 fi
+
+for outcome in failure skipped success; do
+  run_preflight DOCKERHUB_TOKEN= DOCKER_CONFIG="$WORK/docker-config" DOCKERHUB_LOGIN_OUTCOME="$outcome"
+  if [ "$outcome" = success ] && [ "$STATUS" -eq 0 ] && log_has "push docker.io/konard/box user=[konard]"; then
+    pass "the workflow may probe the current successful login"
+  elif [ "$outcome" != success ] && [ "$STATUS" -eq 1 ] && ! log_has "push docker.io/"; then
+    pass "a $outcome login cannot reuse a stale Docker credential"
+  else
+    fail "unexpected credential selection after login outcome $outcome"
+  fi
+done
 
 mkdir -p "$WORK/other-config"
 cat >"$WORK/other-config/config.json" <<'JSON'

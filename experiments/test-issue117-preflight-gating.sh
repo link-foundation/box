@@ -115,6 +115,12 @@ check("the preflight passes both registries' credentials, or it would check noth
 end
 
 puts ""
+check("the workflow tells preflight whether this job logged in") do
+  step = steps.find { |item| item["id"] == "preflight" }
+  outcome = step.dig("env", "DOCKERHUB_LOGIN_OUTCOME")
+  [outcome.to_s.include?("steps.dockerhub-login.outcome"), outcome]
+end
+
 puts "=== Part 2: everything expensive is behind it ==="
 
 # js/essentials/languages/full/dind burn about forty runner jobs between them;

@@ -248,6 +248,11 @@ else
   fail "redact the rest of the 401 response"
 fi
 
+fixture GET "${DH_TOKEN}&scope=repository:konard/box:pull,push" 200 '{"token":"fixture"}'
+fixture POST 'https://registry-1.docker.io/v2/konard/box/blobs/uploads/' 401 \
+  '{"errors":[{"code":"UNAUTHORIZED"}]}' 'Www-Authenticate: Bearer realm="https://auth.docker.io/token",error="insufficient_scope"'
+check_push docker.io konard/box insufficient-scope
+
 # ghcr.io answers 200 with base64 of the credential for any scope, so the token
 # request proves nothing and the blob upload session is the real check. This
 # fixture is the transcript recorded in
