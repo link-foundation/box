@@ -1,0 +1,44 @@
+=== Part 1: pure classification (CHANGED_FILES_OVERRIDE) ===
+  ok: .gitkeep only (should-build=false)
+  ok: README.md only (should-build=false)
+  ok: docs-only changes (should-build=false)
+  ok: experiments/examples only (should-build=false)
+  ok: changeset only (should-build=false)
+  ok: Dockerfile (should-build=true)
+  ok: scripts/ change (should-build=true)
+  ok: js image change (should-build=true)
+  ok: rust image change (should-build=true)
+  ok: dind image change (should-build=true)
+  ok: dind CI test change (should-build=true)
+  ok: workflow change (should-build=true)
+  ok: VERSION change (should-build=true)
+  ok: docs/dind/ does not set dind=true (dind=false)
+  ok: go flag set for go image change (go=true)
+  ok: mixed .gitkeep + js change (should-build=true)
+  ok: workflow_dispatch always builds (should-build=true)
+
+=== Part 2: git range resolution (synthetic merge commit) ===
+  ok: PR trailing .gitkeep skips build (per-commit diff) (should-build=false)
+  ok: draft synchronization stays lightweight (should-build=false)
+  ok: ready review checks earlier image changes too (should-build=true)
+  ok: PR trailing image change builds (should-build=true)
+  ok: draft image change waits for ready review (should-build=false)
+  ok: push range with image change builds (should-build=true)
+  ok: push range docs-only skips build (should-build=false)
+
+=== Part 2b: histories the script cannot diff (issue #115) ===
+  ok: workflow_dispatch on a root commit still decides (should-build=true)
+  ok: root commit classifies every tracked file rather than dying (ubuntu=true)
+  ok: the fixture clone is shallow (HEAD~1 unreachable)
+  ok: workflow_dispatch survives a shallow checkout (should-build=true)
+  ok: a shallow push event builds rather than exiting 128 (should-build=true)
+
+=== Part 3: release.yml is wired to the script (regression guard) ===
+  ok: detect-changes job runs the script
+  ok: checkout uses full history (fetch-depth: 0)
+  ok: should-build output wired to steps.detect
+  ok: old whole-PR base.sha diff removed
+  ok: docs/dind no longer triggers the dind build
+
+=== Summary: 34 passed, 0 failed ===
+All issue #108 detect-changes assertions passed.

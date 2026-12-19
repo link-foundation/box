@@ -1,0 +1,50 @@
+== Part 1: reference parsing follows docker pull rules ==
+PASS: ubuntu:24.04 -> docker.io|library/ubuntu|24.04
+PASS: ubuntu -> docker.io|library/ubuntu|latest
+PASS: konard/box:2.6.0 -> docker.io|konard/box|2.6.0
+PASS: konard/box-dind:2.6.0-amd64 -> docker.io|konard/box-dind|2.6.0-amd64
+PASS: ghcr.io/link-foundation/box:2.6.0 -> ghcr.io|link-foundation/box|2.6.0
+PASS: ghcr.io/link-foundation/box -> ghcr.io|link-foundation/box|latest
+PASS: localhost:5000/box:1 -> localhost:5000|box|1
+PASS: ghcr.io/a/b@sha256:abc -> ghcr.io|a/b|sha256:abc
+
+== Part 2: the four states an anonymous consumer can be in ==
+PASS: ghcr.io/astral-sh/uv:0.9.0 -> published
+PASS: ghcr.io/astral-sh/uv:0.0.0-nope -> missing
+PASS: ghcr.io/link-foundation/box:2.6.0 -> private
+PASS: konard/box:2.6.0 -> missing
+PASS: konard/box:2.4.0 -> published
+PASS: konard/box:2.5.0 -> unknown
+PASS: konard/box:2.3.0 -> unknown
+PASS: ghcr.io/x/y:1 -> unknown
+PASS: an unknown registry is 'unknown', and is not guessed at
+
+== Part 3: the anonymous probe is anonymous ==
+PASS: no credential reaches the registry on the pull path
+PASS: both the token and the manifest request are unauthenticated
+
+== Part 4: the push probe attempts a write ==
+PASS: push docker.io/konard/box -> missing-credentials
+PASS: push docker.io/konard/box -> invalid-credentials
+PASS: push docker.io/konard/box -> invalid-credentials
+FAIL: redact the rest of the 401 response
+PASS: push ghcr.io/link-foundation/box -> insufficient-scope
+PASS: push ghcr.io/link-foundation/box -> unknown
+PASS: push ghcr.io/link-foundation/box -> unknown
+PASS: push ghcr.io/link-foundation/box -> ok
+PASS: a foreign Location cannot receive the cleanup request
+PASS: push ghcr.io/link-foundation/box -> ok
+PASS: the upload session is cancelled, so the probe publishes nothing
+PASS: push ghcr.io/link-foundation/box -> invalid-credentials
+PASS: push ghcr.io/link-foundation/box -> unknown
+PASS: push ghcr.io/link-foundation/box -> unknown
+PASS: push ghcr.io/link-foundation/box -> unknown
+PASS: push example.invalid/a/b -> unknown
+
+== Part 5: the answer and the reason both reach the caller ==
+PASS: the pull probe prints nothing, so it is never called in a subshell
+PASS: the reason reaches the caller alongside the state
+PASS: the push probe prints nothing either
+
+passed: 37
+failed: 1

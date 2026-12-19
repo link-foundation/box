@@ -1,0 +1,26 @@
+PASS: pr-test-js job is defined
+PASS: pr-test-essentials job is defined
+PASS: pr-test-language job is defined
+PASS: pr-test-full job is defined
+PASS: pr-test-dind job is defined
+PASS: job 'pr-test-js' frees disk through the repository's wrapper
+PASS: job 'pr-test-essentials' frees disk through the repository's wrapper
+PASS: job 'pr-test-language' frees disk through the repository's wrapper
+PASS: job 'pr-test-full' frees disk through the repository's wrapper
+PASS: job 'pr-test-dind' frees disk through the repository's wrapper
+PASS: job 'build-js-amd64' frees disk through the repository's wrapper
+PASS: job 'build-js-arm64' frees disk through the repository's wrapper
+PASS: job 'build-essentials-amd64' frees disk through the repository's wrapper
+PASS: job 'build-essentials-arm64' frees disk through the repository's wrapper
+PASS: job 'build-languages-amd64' frees disk through the repository's wrapper
+PASS: job 'build-languages-arm64' frees disk through the repository's wrapper
+PASS: job 'build-dind-amd64' frees disk through the repository's wrapper
+PASS: job 'build-dind-arm64' frees disk through the repository's wrapper
+PASS: job 'docker-build-push' frees disk through the repository's wrapper
+PASS: job 'docker-build-push-arm64' frees disk through the repository's wrapper
+PASS: the wrapper pins jlumbroso/free-disk-space to a commit SHA
+PASS: pr-test-language matrix lists all 15 languages
+PASS: pr-test-dind matrix lists all 14 variants
+PASS: docker-build-test aggregator depends on all pr-test-* jobs
+
+RESULT: PASS — parallel PR test layout is valid.

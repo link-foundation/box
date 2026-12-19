@@ -1,0 +1,89 @@
+=== Part 1: scripts/ci/supersede.sh against a stubbed GitHub API ===
+  FAIL: full review does not cancel itself — expected [], got [1004]
+--- cancel-older ---
+  FAIL: cancels exactly the live runs of earlier commits — expected [1001 1002], got [1001 1002 1008]
+  FAIL: missing summary line in output: [supersede] run 1008 (commit aaaaaaa, in_progress) is behind ddddddd: cancelling
+[supersede] cancel requested for run 1008
+[supersede] run 1001 (commit aaaaaaa, in_progress) is behind ddddddd: cancelling
+[supersede] cancel requested for run 1001
+[supersede] run 1002 (commit bbbbbbb, queued) is behind ddddddd: cancelling
+[supersede] cancel requested for run 1002
+[supersede] run 1008 has stopped
+[supersede] run 1001 has stopped
+[supersede] run 1002 has stopped
+[supersede] cancelled 3 superseded run(s)
+  ok: a finished run is left alone
+  ok: the run never cancels itself in cancel-older
+  ok: a NEWER run is left alone
+  ok: an older run for the SAME commit is left alone
+  ok: a same-branch run from a different fork is left alone
+  FAIL: run 1008 must NOT be cancelled
+  ok: nothing to cancel when this is the only run
+  ok: says so when there is nothing to cancel
+  ok: an unreachable API is not fatal (fails open)
+  ok: an unreachable API cancels nothing
+  ok: a read-only fork token is not fatal (fails open)
+  ok: a run that stops on its own is not force-cancelled
+  ok: a graceful cancel that works needs no force
+  FAIL: a run that ignores the cancel is force-cancelled — expected [1001 1002], got [1001 1002 1008]
+  FAIL: the graceful cancel is still tried first — expected [1001 1002], got [1001 1002 1008]
+  ok: logs the escalation to force-cancel
+--- stop-if-superseded ---
+  ok: does not cancel while its commit is still the head
+  ok: logs that the commit is current
+  ok: cancels its OWN run once the head moved on
+  ok: logs the commit it was superseded by
+  ok: force-cancels its own run when the cancel is ignored
+  ok: an unreachable API lets the job proceed (fails open)
+  ok: an unreachable API cancels nothing
+  ok: a payload without a head is not fatal (fails open)
+  ok: a payload without a head cancels nothing
+--- watch ---
+  ok: polls without cancelling while the commit is still the head
+  ok: watch gives up at SUPERSEDE_WATCH_MAX_SECONDS
+  ok: cancels the whole run as soon as the head moves on
+  ok: watch logs the superseding commit
+  ok: watch escalates to force-cancel too
+  ok: an unreachable API keeps the job running (fails open)
+  ok: an unreachable API cancels nothing
+--- events other than pull_request ---
+  ok: cancel-older is a no-op on push
+  ok: cancel-older cancels nothing on push
+  ok: stop-if-superseded is a no-op on push
+  ok: stop-if-superseded cancels nothing on push
+  ok: watch is a no-op on push
+  ok: watch cancels nothing on push
+  ok: an unknown mode is a usage error
+
+=== Part 2: release workflow wiring ===
+  ok: pull_request runs get a per-run concurrency group
+  FAIL: manual checks cannot supersede a release on the same ref
+  ok: cancel-superseded job is defined (in release.yml)
+  ok: cancel-superseded calls the script
+  ok: cancel-superseded has no needs (it must start immediately)
+  ok: pr-test-version-policy guards against a superseded commit
+  ok: pr-test-version-policy may cancel its run (actions: write)
+  ok: pr-test-version-policy keeps watching for superseding commits
+  ok: pr-test-version-policy checks before it spends anything (guard is the first step after checkout)
+  ok: pr-test-js guards against a superseded commit
+  ok: pr-test-js may cancel its run (actions: write)
+  ok: pr-test-js keeps watching for superseding commits
+  ok: pr-test-js checks before it spends anything (guard is the first step after checkout)
+  ok: pr-test-essentials guards against a superseded commit
+  ok: pr-test-essentials may cancel its run (actions: write)
+  ok: pr-test-essentials keeps watching for superseding commits
+  ok: pr-test-essentials checks before it spends anything (guard is the first step after checkout)
+  ok: pr-test-language guards against a superseded commit
+  ok: pr-test-language may cancel its run (actions: write)
+  ok: pr-test-language keeps watching for superseding commits
+  ok: pr-test-language checks before it spends anything (guard is the first step after checkout)
+  ok: pr-test-full guards against a superseded commit
+  ok: pr-test-full may cancel its run (actions: write)
+  ok: pr-test-full keeps watching for superseding commits
+  ok: pr-test-full checks before it spends anything (guard is the first step after checkout)
+  ok: pr-test-dind guards against a superseded commit
+  ok: pr-test-dind may cancel its run (actions: write)
+  ok: pr-test-dind keeps watching for superseding commits
+  ok: pr-test-dind checks before it spends anything (guard is the first step after checkout)
+
+=== 64 passed, 7 failed ===

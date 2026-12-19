@@ -1,0 +1,23 @@
+In `scripts/preflight-credentials.sh`, the Docker Hub write probe takes the first header's status and first Location from curl's entire header dump. An HTTP proxy can prepend its own 200. This makes the probe report UNKNOWN for both a successful write and denied access.
+
+## Reproduce offline
+Run in Bash from the template root. This replaces the other publisher check with a verified fixture.
+
+```bash
+export PREFLIGHT_MODE=release DOCKERHUB_IMAGE=test/image DOCKERHUB_USERNAME=test DOCKERHUB_TOKEN=fixture
+curl() { case "$*" in *"POST"*) printf 'HTTP/1.1 200 Connection established\r\n\r\nHTTP/2 %s\r\n\r\n' "$final";; *) printf '{"token":"fixture"}\n200';; esac; }
+export -f curl
+for final in 202 403; do
+  export final
+  sed -E 's/^check_(npm|pypi)$/ok "fixture"/' scripts/preflight-credentials.sh | bash
+  echo "exit=$?"
+done
+```
+
+Both print "Docker Hub answered 200". Expect verified write on 202 (cleanup unconfirmed here) and refused on 403.
+
+Use a runner without this extra header block as a workaround. Read status and Location from the final HTTP response block together, reset Location per response, and keep both cases as fixtures.
+
+The fixture exits 1 even on 202, blocking a valid release.
+
+Compared at ad2664ed711fbdbbb777242bd347ea339188bafc during link-foundation/box#142.

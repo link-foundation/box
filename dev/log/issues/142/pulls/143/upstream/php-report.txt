@@ -1,0 +1,17 @@
+## Reproduce offline
+Run from the template root with PHP and sed. Inject deterministic results just before the existing verdict logic.
+
+```bash
+sed '/^if (\$results ===/i $results = [new PreflightCheck("a", "verified", "ok"), new PreflightCheck("b", "unknown", "timeout")];' scripts/preflight-credentials.php | sed "s@__DIR__@getcwd().'/scripts'@g" | env -u GITHUB_REPOSITORY PREFLIGHT_MODE=release php
+echo "exit=$?"
+```
+
+Observed `::error::b: timeout`, 1 verified, 0 refused, 1 undetermined and exit 0. The final condition checks only refusals or zero verified checks. Require every configured target to verify in release mode by adding `$unknown > 0` to that condition. Keep report mode nonblocking and cover mixed results in a test. Until then, check the undetermined count manually and retry before publishing.
+
+## Release credentials on non-publishing runs
+
+In `.github/workflows/release.yml`, inspect `release-preflight` on a same-repo `pull_request` with successful prerequisites. To reproduce without live credentials, run `sed -n '/^  release-preflight:/,/^  [a-z].*:/p' .github/workflows/release.yml` and evaluate the guard and PREFLIGHT_MODE with that event. The job still runs the credential-bearing probe in report mode. PR results can then depend on registry conditions unrelated to the change, and the check gets unnecessary privileges.
+
+As a workaround, restrict the job to main pushes in downstream copies. Gate the entire credentialed job on trusted default-branch publication events including supported manual releases. Use offline fixtures on PRs, and require successful live checks before publishing. See link-foundation/js-ai-driven-development-pipeline-template#314.
+
+Compared at 13d0284c110d151ca8565ebd31b0c8e6865f1268 during link-foundation/box#142.

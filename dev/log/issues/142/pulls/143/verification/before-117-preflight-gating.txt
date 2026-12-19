@@ -1,0 +1,132 @@
+=== Part 1: the preflight job ===
+PASS: release.yml defines a preflight job
+PASS: the preflight waits for nothing (it is the first thing the run does)
+PASS: the preflight requests packages: write, so it probes with the scope the builds push with
+PASS: the preflight runs preflight-credentials.sh in release mode
+FAIL: only publishing events get a live write probe
+      ${{ !cancelled() }}
+FAIL: manual build-only dispatch reaches the non-publishing test matrix
+      ${{ !cancelled() && github.event_name == 'pull_request' }}
+FAIL: pr-test-version-policy accepts the caller's manual builds
+      !cancelled() &&
+(inputs.version-check-result == 'success' || inputs.version-check-result == 'skipped') &&
+(inputs.changeset-check-result == 'success' || inputs.changeset-check-result == 'skipped') &&
+github.event_name == 'pull_request'
+FAIL: pr-test-js accepts the caller's manual builds
+      !cancelled() &&
+inputs.detect-changes-result == 'success' &&
+(inputs.version-check-result == 'success' || inputs.version-check-result == 'skipped') &&
+(inputs.changeset-check-result == 'success' || inputs.changeset-check-result == 'skipped') &&
+github.event_name == 'pull_request' &&
+fromJSON(inputs.changes)['should-build'] == 'true'
+FAIL: pr-test-essentials accepts the caller's manual builds
+      !cancelled() &&
+needs.pr-test-js.result == 'success' &&
+github.event_name == 'pull_request' &&
+fromJSON(inputs.changes)['should-build'] == 'true'
+FAIL: pr-test-language accepts the caller's manual builds
+      !cancelled() &&
+needs.pr-test-essentials.result == 'success' &&
+github.event_name == 'pull_request' &&
+fromJSON(inputs.changes)['should-build'] == 'true'
+FAIL: pr-test-full accepts the caller's manual builds
+      !cancelled() &&
+needs.pr-test-language.result == 'success' &&
+github.event_name == 'pull_request' &&
+fromJSON(inputs.changes)['should-build'] == 'true'
+FAIL: pr-test-dind accepts the caller's manual builds
+      !cancelled() &&
+needs.pr-test-essentials.result == 'success' &&
+github.event_name == 'pull_request' &&
+fromJSON(inputs.changes)['should-build'] == 'true'
+FAIL: docker-build-test accepts the caller's manual builds
+      !cancelled() &&
+github.event_name == 'pull_request' &&
+fromJSON(inputs.changes)['should-build'] == 'true'
+FAIL: a selected matrix cannot report success with missing tiers
+      set -e
+echo "pr-test-version-policy: ${{ needs.pr-test-version-policy.result }}"
+echo "pr-test-js:         ${{ needs.pr-test-js.result }}"
+echo "pr-test-essentials: ${{ needs.pr-test-essentials.result }}"
+echo "pr-test-language:   ${{ needs.pr-test-language.result }}"
+echo "pr-test-full:       ${{ needs.pr-test-full.result }}"
+echo "pr-test-dind:       ${{ needs.pr-test-dind.result }}"
+
+fail=0
+for r in \
+  "${{ needs.pr-test-version-policy.result }}" \
+  "${{ needs.pr-test-js.result }}" \
+  "${{ needs.pr-test-essentials.result }}" \
+  "${{ needs.pr-test-language.result }}" \
+  "${{ needs.pr-test-full.result }}" \
+  "${{ needs.pr-test-dind.result }}"; do
+  case "$r" in
+    success|skipped) ;;
+    *) fail=1 ;;
+  esac
+done
+if [ "$fail" -ne 0 ]; then
+  echo "::error::One or more pr-test jobs did not succeed."
+  exit 1
+fi
+echo "All pr-test jobs succeeded."
+PASS: the preflight passes both registries' credentials, or it would check nothing
+
+=== Part 2: everything expensive is behind it ===
+PASS: js needs the preflight
+PASS: js runs only when the preflight succeeded
+PASS: essentials needs the preflight
+PASS: essentials runs only when the preflight succeeded
+PASS: languages needs the preflight
+PASS: languages runs only when the preflight succeeded
+PASS: full needs the preflight
+PASS: full runs only when the preflight succeeded
+PASS: dind needs the preflight
+PASS: dind runs only when the preflight succeeded
+PASS: create-release needs the preflight
+PASS: create-release runs only when the preflight succeeded
+PASS: apply-changesets needs the preflight
+PASS: apply-changesets runs only when the preflight succeeded
+PASS: version-bump needs the preflight
+PASS: version-bump runs only when the preflight succeeded
+
+=== Part 3: one Docker Hub login, with a path that needs no stored token ===
+FAIL: .github/workflows/release-js.yml can mint OIDC tokens through the caller and every login job
+      missing id-token: write
+PASS: release-js.yml has Docker Hub logins to check
+PASS: release-js.yml logs in to Docker Hub only through the shared action
+PASS: release-js.yml passes the OIDC connection id through, so setting one variable is enough
+PASS: release-js.yml still tolerates a Docker Hub login failure (issue #82)
+FAIL: .github/workflows/release-essentials.yml can mint OIDC tokens through the caller and every login job
+      missing id-token: write
+PASS: release-essentials.yml has Docker Hub logins to check
+PASS: release-essentials.yml logs in to Docker Hub only through the shared action
+PASS: release-essentials.yml passes the OIDC connection id through, so setting one variable is enough
+PASS: release-essentials.yml still tolerates a Docker Hub login failure (issue #82)
+FAIL: .github/workflows/release-languages.yml can mint OIDC tokens through the caller and every login job
+      missing id-token: write
+PASS: release-languages.yml has Docker Hub logins to check
+PASS: release-languages.yml logs in to Docker Hub only through the shared action
+PASS: release-languages.yml passes the OIDC connection id through, so setting one variable is enough
+PASS: release-languages.yml still tolerates a Docker Hub login failure (issue #82)
+FAIL: .github/workflows/release-full.yml can mint OIDC tokens through the caller and every login job
+      missing id-token: write
+PASS: release-full.yml has Docker Hub logins to check
+PASS: release-full.yml logs in to Docker Hub only through the shared action
+PASS: release-full.yml passes the OIDC connection id through, so setting one variable is enough
+PASS: release-full.yml still tolerates a Docker Hub login failure (issue #82)
+FAIL: .github/workflows/release-dind.yml can mint OIDC tokens through the caller and every login job
+      missing id-token: write
+PASS: release-dind.yml has Docker Hub logins to check
+PASS: release-dind.yml logs in to Docker Hub only through the shared action
+PASS: release-dind.yml passes the OIDC connection id through, so setting one variable is enough
+PASS: release-dind.yml still tolerates a Docker Hub login failure (issue #82)
+PASS: the action logs in with OIDC when a connection id is configured
+PASS: the action falls back to the personal access token
+PASS: a job with no credential at all fails the login instead of skipping it
+PASS: the OIDC path refuses to run in a job that cannot mint a token
+
+==========================================
+Passed: 45
+Failed: 15
+==========================================

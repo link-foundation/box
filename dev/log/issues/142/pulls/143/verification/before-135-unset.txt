@@ -1,0 +1,5 @@
+Measurement workflow ordering, output isolation, and publication guard passed.
+All Rocq installers use the published opam package.
+Measurement validator accepts finite data and rejects non-finite or all-zero results.
+Rocq installers reject missing provers and accept a working Coq fallback.
+/tmp/tmp.XQMjVc2rDL/functions.sh: line 7: BOX_VERBOSE: unbound variable

@@ -1,0 +1,6 @@
+Release preflight (mode: release) for link-foundation/example-package-name...
+[verified] a: ok
+[unknown] b: timeout
+::error::b: timeout
+Preflight finished: 1 verified, 0 refused, 1 undetermined.
+exit=0
