@@ -490,6 +490,8 @@ jobs:
         run: bash scripts/ci/ensure-swap.sh
 
       - name: Build full chain (JS -> essentials -> languages -> full)
+        env:
+          BUILD_CHAIN_PARALLEL: '1'
         run: |
           set -e
           # Keep sampling memory, disk and the biggest processes into this
@@ -627,6 +629,7 @@ jobs:
       - name: Build base box for dind variant
         env:
           VARIANT: ${{ matrix.variant }}
+          BUILD_CHAIN_PARALLEL: '1'
           BUDGET_SECONDS: ${{ matrix.variant == 'full' && 3000 || 1350 }}
         run: |
           set -e

@@ -1,0 +1,13 @@
+Set up job	2026-12-19T10:09:16Z	2026-12-19T10:09:17Z	success
+Checkout repository	2026-12-19T10:09:17Z	2026-12-19T10:09:21Z	success
+Stop if a newer commit superseded this run	2026-12-19T10:09:21Z	2026-12-19T10:09:21Z	success
+Simulate a fresh merge with the base branch	2026-12-19T10:09:21Z	2026-12-19T10:09:22Z	success
+Free disk space	2026-12-19T10:09:22Z	2026-12-19T10:14:00Z	success
+Trade idle disk for swap the full-box export can grow into	2026-12-19T10:14:00Z	2026-12-19T10:14:00Z	success
+Build base box for dind variant	2026-12-19T10:14:00Z	2026-12-19T10:51:55Z	success
+Build dind-box variant	2026-12-19T10:51:55Z	2026-12-19T10:52:59Z	success
+Test dind-box variant	2026-12-19T10:52:59Z	2026-12-19T10:53:02Z	success
+Test documented dind examples	2026-12-19T10:53:02Z	2026-12-19T10:53:02Z	skipped
+Verify nested cgroup limits with VFS and FUSE overlay	2026-12-19T10:53:02Z	2026-12-19T10:53:02Z	skipped
+Post Checkout repository	2026-12-19T10:53:02Z	2026-12-19T10:53:02Z	success
+Complete job	2026-12-19T10:53:02Z	2026-12-19T10:53:03Z	success

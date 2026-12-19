@@ -52,3 +52,9 @@ Across the nine runs, 28 jobs passed, 12 were skipped, two failed. The only anno
 ## PR test feedback
 
 [Scripts 50471678992](runs/50471678992.log.gz) at 7e18b11 failed lines 2054 and 2056. The new security artifact upload used only `!cancelled()`, which also allowed an upload after skipped analysis. The existing 123-artifact-upload-fail-closed regression reproduced both failures locally. Commit 1e2759a checks for an actual success or failure of the analysis step before collection and records its outcome. All 35 assertions passed in [the rerun](verification/123-artifact.txt).
+
+## Warning during full review at ad6cc9a
+
+Among 97 checks, the final check-run annotations contained two notices (the draft build decision and Links report) and one warning. In [DinD full](https://github.com/link-foundation/box/actions/runs/50473056212/job/155741447281), the [job log](runs/50473056212-job-155741447281.log.gz) shows a real 70% budget warning at line 7980. Line 7993 records a successful 2,270-second chain with 730 seconds left. The [step times](runs/50473056212-job-155741447281.tsv) also show successful DinD build and smoke tests.
+
+All 11 independent language layers were built in sequence. The Rocq layer alone took about 698 seconds from lines 6743 to 7003, including compiling OCaml and the standard library. The final export then took 317 seconds and used almost all available RAM. Both the full and DinD full jobs now start Rocq after Essentials and build the other languages one at a time alongside it. They join before the memory-intensive export and propagate failures from either build. Local calls still default to serial. No timeouts or alert thresholds changed. The [offline regression](verification/145-parallel-chain.txt) reproduces the [original lack of overlap](verification/before-145-parallel-chain.txt) and tests both failure paths.
