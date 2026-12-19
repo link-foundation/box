@@ -1,0 +1,28 @@
+== Part 1: a resolvable tag is not a published tag ==
+PASS: a release that carries both architectures everywhere passes
+PASS: an amd64-only konard/box:latest fails the run, where v2.7.0 was green
+PASS: the annotation names the missing architecture, not just the reference
+PASS: a single-architecture GHCR tag fails, and is reported as its own fault
+PASS: an empty Docker Hub mirror is still only a warning
+
+== Part 2: 'I could not look' is not 'it is single-arch' ==
+PASS: a published reference with no measurable platforms warns instead of failing
+PASS: a required mirror needs verified architectures
+PASS: GHCR needs verified architectures
+PASS: a private release is still reported as private, not as single-architecture
+
+== Part 3: losing an architecture is a regression, even if nobody expected it ==
+PASS: a tag that lost an architecture since the previous release fails the run
+PASS: an unpublished previous release is not used as a baseline
+PASS: without PREVIOUS_VERSION the previous release is never probed
+
+== Part 4: it checks the tag that broke, and reports what it found ==
+PASS: checked ghcr.io/link-foundation/box:latest
+PASS: checked konard/box:latest
+PASS: checked ghcr.io/link-foundation/box-dind:2.7.0
+PASS: checked konard/box-dind:2.7.0
+PASS: the step summary records the platforms, so the evidence outlives the run
+PASS: an empty EXPECTED_PLATFORMS disables the coverage gate deliberately
+
+passed: 18
+failed: 0

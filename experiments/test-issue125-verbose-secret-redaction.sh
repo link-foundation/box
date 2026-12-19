@@ -81,7 +81,7 @@ assert_hidden "registry probe" "${probe_secret}" "${probe_output}"
 # with an offline stub that returns successful states without inspecting or
 # printing either credential.
 mkdir -p "${work}/preflight"
-cp scripts/release/preflight-credentials.sh "${work}/preflight/"
+cp scripts/release/{preflight-credentials,image-inventory}.sh "${work}/preflight/"
 cat >"${work}/preflight/registry-probe.sh" <<'STUB'
 REGISTRY_PROBE_STATE=''
 REGISTRY_PROBE_DETAIL=''
@@ -92,12 +92,26 @@ registry_probe_push() {
   REGISTRY_PROBE_REPOSITORY="$2"
 }
 registry_probe_pull() {
+  REGISTRY_PROBE_TOKEN=anonymous-fixture-125
   REGISTRY_PROBE_STATE='published'
   REGISTRY_PROBE_DETAIL='stub serves anonymously'
   REGISTRY_PROBE_REPOSITORY="${1#*/}"
   REGISTRY_PROBE_REPOSITORY="${REGISTRY_PROBE_REPOSITORY%%:*}"
 }
+registry_probe_platforms() {
+  registry_probe_pull "$1"
+  REGISTRY_PROBE_PLATFORMS="linux/amd64 linux/arm64"
+}
+registry_probe_missing_platforms() { :; }
 STUB
+
+for caller in build-release-notes check-publication; do
+  cp "scripts/release/$caller.sh" "${work}/preflight/"
+  output="$(BOX_VERBOSE=1 VERIFY_IMAGES=1 VERSION=1.0.0 REPO=example/box \
+    GHCR_IMAGE=ghcr.io/example/box DOCKERHUB_IMAGE=example/box \
+    bash "${work}/preflight/$caller.sh" 2>&1 >/dev/null)" || fail "$caller failed"
+  assert_hidden "$caller" anonymous-fixture-125 "$output"
+done
 
 preflight_secret='private-preflight-value-125'
 preflight_output="$(

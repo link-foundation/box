@@ -21,8 +21,8 @@
 #    intensive calculations. If we are missing any credentials needed to produce
 #    any of the planned releases, we should fail immediately."
 #
-# So this runs first, and the whole build graph is gated on it. It costs two
-# HTTP requests per registry and answers the only question that matters:
+# So this runs first, and the whole build graph is gated on it. It checks the base
+# targets first, then verifies each separately permissioned package:
 # **can we publish?**
 #
 # What it does not do: gate on an image *push* once building has started. That
@@ -75,6 +75,9 @@ preflight_trace() {
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=./registry-probe.sh
 source "${SCRIPT_DIR}/registry-probe.sh"
+
+# shellcheck source=./image-inventory.sh
+source "${SCRIPT_DIR}/image-inventory.sh" || exit 2
 
 MODE="${PREFLIGHT_MODE:-release}"
 
@@ -238,6 +241,7 @@ check_push() {
   REGISTRY_PROBE_USERNAME="$username" REGISTRY_PROBE_PASSWORD="$secret" \
     registry_probe_push "$registry" "$repository"
   local state="$REGISTRY_PROBE_STATE" detail="$REGISTRY_PROBE_DETAIL"
+  remedy="Target: ${registry}/${repository}. $remedy"
   preflight_trace "${label}: ${registry}/${repository} -> ${state}"
 
   case "$state" in
@@ -314,23 +318,37 @@ check_public() {
 echo "=== Release preflight (${MODE} mode) ==="
 echo ""
 
-check_push "GHCR" "$GHCR_REGISTRY" "$GHCR_IMAGE_NAME" \
-  "${GHCR_USERNAME:-${GITHUB_ACTOR:-${GHCR_IMAGE_NAME%%/*}}}" "${GITHUB_TOKEN:-}" 1
+check_writes() {
+  local suffix="$1"
+  check_push "GHCR" "$GHCR_REGISTRY" "$GHCR_IMAGE_NAME$suffix" \
+    "${GHCR_USERNAME:-${GITHUB_ACTOR:-${GHCR_IMAGE_NAME%%/*}}}" "${GITHUB_TOKEN:-}" 1
+  if [ "$DOCKERHUB_REQUIRED" = "1" ]; then
+    check_push "Docker Hub" "$DOCKERHUB_REGISTRY" "$DOCKERHUB_IMAGE_NAME$suffix" \
+      "${DOCKERHUB_USERNAME:-}" "${DOCKERHUB_TOKEN:-}" 1
+  fi
+}
 
-if [ "$DOCKERHUB_REQUIRED" = "1" ]; then
-  check_push "Docker Hub" "$DOCKERHUB_REGISTRY" "$DOCKERHUB_IMAGE_NAME" \
-    "${DOCKERHUB_USERNAME:-}" "${DOCKERHUB_TOKEN:-}" 1
-else
+if [ "$DOCKERHUB_REQUIRED" = "0" ]; then
   echo "==> Docker Hub: DOCKERHUB_REQUIRED=0, mirroring is optional for this run"
   row "Docker Hub" "$DOCKERHUB_REGISTRY/$DOCKERHUB_IMAGE_NAME" "not required" "DOCKERHUB_REQUIRED=0"
 fi
 
-# The two package names every family ends up under. The per-language packages
-# share their visibility setting with nothing, but they are created by the same
-# token in the same run: a credential that can write box can write box-python,
-# and a visibility problem shows up on these two first.
+# Avoid repeating a known authentication failure across the whole inventory.
+# Once the baseline succeeds, each package can still have its own permissions.
+check_writes ""
 check_public "${GHCR_REGISTRY}/${GHCR_IMAGE_NAME}:latest"
 check_public "${GHCR_REGISTRY}/${GHCR_IMAGE_NAME}-dind:latest"
+if [ "$FAILURES" -eq 0 ]; then
+  while IFS= read -r suffix; do
+    [ -n "$suffix" ] || continue
+    check_writes "$suffix"
+    if [ "$suffix" != "-dind" ]; then
+      check_public "${GHCR_REGISTRY}/${GHCR_IMAGE_NAME}${suffix}:latest"
+    fi
+  done < <(image_inventory_suffixes)
+else
+  echo "==> Baseline failed. Remaining package permissions have not been verified."
+fi
 
 echo ""
 echo "| Target | Reference | State | Detail |"
@@ -373,5 +391,5 @@ if [ "$WRITABLE" -eq 0 ]; then
   exit 0
 fi
 
-echo "==> ${WRITABLE} registry credential(s) accepted a write, ${WARNINGS} warning(s)."
+echo "==> ${WRITABLE} repository write(s) verified, ${WARNINGS} warning(s)."
 exit 0

@@ -193,6 +193,20 @@ else
   sed 's/^/      /' "$OUT" >&2
 fi
 
+run DOCKERHUB_REQUIRED=1
+if [ "$STATUS" -eq 1 ] && grep -q '::error title=Platform coverage unknown' "$OUT"; then
+  pass "a required mirror needs verified architectures"
+else
+  fail "required mirror verification passed without platform evidence"
+fi
+fixtures "ghcr.io/link-foundation/box:latest|published|-" "*|published|$BOTH"
+run
+if [ "$STATUS" -eq 1 ] && grep -q '::error title=Platform coverage unknown' "$OUT"; then
+  pass "GHCR needs verified architectures"
+else
+  fail "GHCR verification passed without platform evidence"
+fi
+
 # ...and a private or missing reference is not asked about coverage at all: it
 # has a state of its own, and the older annotations still own it.
 fixtures "*|private|-"

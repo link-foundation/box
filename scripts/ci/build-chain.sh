@@ -40,6 +40,8 @@
 #   BUILD_CHAIN_DOCKER   docker command to use (default: docker). The seam the
 #                        offline test in experiments/ substitutes a recorder
 #                        for; nothing in CI sets it.
+#   BUILD_CHAIN_PARALLEL=1  Overlap Rocq with other full-box language builds
+#                           (default: serial).
 #   BOX_VERBOSE=1        Trace every command this script runs
 #
 # Exit codes: 0 on success, 1 on a build failure, 2 on a usage error.
@@ -99,13 +101,32 @@ build_language() {
 }
 
 build_full() {
-  local language
+  local language languages rocq_pid="" status=0
   local -a build_args=(--build-arg ESSENTIALS_IMAGE=box-essentials)
 
-  for language in $(full_box_languages); do
-    build_language "$language"
+  # Rocq builds OCaml from source and is the longest independent branch.
+  # Run at most two Docker builds at once. The memory-intensive final
+  # export must have the runner to itself, even when a build fails.
+  languages="$(full_box_languages)"
+  if [ "${BUILD_CHAIN_PARALLEL:-0}" = 1 ] && grep -qx rocq <<<"$languages"; then
+    (build_language rocq 2>&1 | sed -u 's/^/[rocq] /') &
+    rocq_pid=$!
+  fi
+
+  for language in $languages; do
     build_args+=(--build-arg "$(echo "$language" | tr '[:lower:]' '[:upper:]')_IMAGE=box-${language}")
+    if [ "$language" = rocq ] && [ -n "$rocq_pid" ]; then
+      continue
+    fi
+    build_language "$language" || {
+      status=$?
+      break
+    }
   done
+  if [ -n "$rocq_pid" ]; then
+    wait "$rocq_pid" || return "$?"
+  fi
+  [ "$status" = 0 ] || return "$status"
 
   build "$FULL_BOX_DOCKERFILE" box-full "${build_args[@]}"
 }

@@ -344,7 +344,7 @@ jobs:
   # green. 2.5.0 and 2.6.0 exist as git history and as GHCR blobs nobody can
   # pull, and not at all on Docker Hub.
   #
-  # This costs two HTTP requests per registry and gates everything expensive.
+  # Check the base credentials before probing the remaining repositories.
   # It is not the same thing as gating the release on an image *push*, which
   # issue #115 (RC-18) removed on purpose: fail before the compute, warn after
   # it. Once the artifacts exist, a transient mirror error must never destroy
@@ -417,6 +417,7 @@ jobs:
         env:
           GHCR_REGISTRY: ${{ env.GHCR_REGISTRY }}
           GHCR_IMAGE_NAME: ${{ env.GHCR_IMAGE_NAME }}
+          BOX_VERBOSE: ${{ vars.BOX_VERBOSE || '0' }}
           GHCR_USERNAME: ${{ github.actor }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           DOCKERHUB_REGISTRY: ${{ env.DOCKERHUB_REGISTRY }}
@@ -441,10 +442,14 @@ jobs:
   detect-changes:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
     needs: [apply-changesets, version-bump]
     # Always run, but wait for version jobs if they're running
     if: ${{ !cancelled() && (needs.apply-changesets.result == 'success' || needs.apply-changesets.result == 'skipped') && (needs.version-bump.result == 'success' || needs.version-bump.result == 'skipped') }}
     outputs:
+      compare-base: ${{ steps.detect.outputs.compare-base }}
       # Legacy change detection
       docker-changed: ${{ steps.detect.outputs.docker }}
       scripts-changed: ${{ steps.detect.outputs.scripts }}
@@ -483,7 +488,7 @@ jobs:
           # Full history so detect-changes.sh can resolve the synthetic merge
           # commit's parents (HEAD^2^..HEAD^2 per-commit PR diff — issue #108).
           fetch-depth: 0
-          ref: ${{ github.ref }}
+          ref: ${{ github.sha }}
           # `git fetch origin main` below is an anonymous read of a public
           # repository; nothing in this job writes to the remote.
           persist-credentials: false
@@ -513,7 +518,7 @@ jobs:
       # synchronize commit (.gitkeep, docs, Markdown) therefore skips the
       # expensive build/test matrix even when earlier commits on the same PR
       # changed image source — those were already tested when pushed. For push
-      # events it diffs the full pushed range (github.event.before..HEAD) so the
+      # events it includes changes since the last successful release so the
       # release build is never skipped. The classification logic lives in
       # scripts/ci/detect-changes.sh and is unit-tested by
       # experiments/test-issue108-detect-changes.sh.
@@ -524,6 +529,7 @@ jobs:
           PR_ACTION: ${{ github.event.action }}
           PR_DRAFT: ${{ github.event.pull_request.draft }}
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          GH_TOKEN: ${{ github.event_name == 'push' && github.token || '' }}
           PUSH_BEFORE_SHA: ${{ github.event.before }}
         run: bash scripts/ci/detect-changes.sh
 

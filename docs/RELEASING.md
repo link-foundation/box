@@ -161,10 +161,20 @@ they are worth knowing about before changing a release workflow.
   out of the release workflows and fails if a job named for one architecture
   names a bare tag.
 
-An unreadable platform list is neither of these: it means "I could not look",
-and it is reported as a warning, never as a missing architecture.
+An unreadable platform list leaves coverage unknown. With coverage enabled,
+this fails verification for GHCR and for a required Docker Hub mirror. An
+optional mirror gets a warning. A confirmed missing architecture still fails
+for either registry.
 
 ## Checking a release by hand
+
+The probes require Bash, curl and jq. Preflight checks both base credentials
+when the mirror is required. After the baseline passes, it checks write
+permission separately for every repository in the release inventory and
+checks GHCR visibility anonymously. The same credential can have different
+access to each package. Set the Actions variable `BOX_VERBOSE=1` for preflight
+request status and upload cleanup diagnostics. It defaults to off and omits
+authorization headers and upload locations.
 
 Check published images anonymously. The separate write probe needs the
 credentials you intend to verify.

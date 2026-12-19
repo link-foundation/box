@@ -1,0 +1,4 @@
+{"annotation_level":"failure","message":"Process completed with exit code 1.","path":".github","start_line":109,"title":""}
+{"annotation_level":"failure","message":"Failing jobs: preflight","path":".github","start_line":108,"title":"Pipeline failed"}
+{"annotation_level":"failure","message":"Process completed with exit code 1.","path":".github","start_line":38,"title":""}
+{"annotation_level":"failure","message":"docker.io rejected the credential (HTTP 401): personal access token is expired Create a Read \u0026 Write Docker Hub personal access token for DOCKERHUB_USERNAME and replace the DOCKERHUB_TOKEN Actions secret. See docs/RELEASING.md and re-run the release.","path":".github","start_line":25,"title":"Docker Hub credential rejected"}

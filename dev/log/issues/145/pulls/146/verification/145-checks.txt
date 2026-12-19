@@ -1,0 +1,9 @@
+Checking .github/workflows/dockerfiles.yml
+Checking .github/workflows/docs.yml
+Checking .github/workflows/file-sizes.yml
+Checking .github/workflows/links.yml
+Checking .github/workflows/measure-disk-space.yml
+Checking .github/workflows/scripts.yml
+Checking .github/workflows/security.yml
+Checking .github/workflows/workflows.yml
+Verified cancellation policy in 8 workflows and CodeQL configuration

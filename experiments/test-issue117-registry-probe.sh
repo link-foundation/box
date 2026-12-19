@@ -128,8 +128,21 @@ check_pull() {
 
 # A public GHCR package: a token for anyone, and a manifest.
 fixture GET "${GHCR_TOKEN}&scope=repository:astral-sh/uv:pull" 200 '{"token":"t"}'
-fixture GET 'https://ghcr.io/v2/astral-sh/uv/manifests/0.9.0' 200 '{}'
+fixture GET 'https://ghcr.io/v2/astral-sh/uv/manifests/0.9.0' 200 '{"schemaVersion":2,"config":{"digest":"sha256:abc"},"layers":[]}'
 check_pull 'ghcr.io/astral-sh/uv:0.9.0' published
+
+# Neither a proxy page nor a bad token exchange proves public access.
+for invalid in '<html>Sign in</html>' '{}' '{"schemaVersion":2,"manifests":[]}' '{"schemaVersion":2,"manifests":[{}]}' \
+  '{"schemaVersion":2,"manifests":[{"digest":"sha256:abc","platform":"bogus"}]}' \
+  '{"schemaVersion":2,"manifests":[{"digest":"sha256:abc","annotations":42}]}' \
+  '{"schemaVersion":2,"config":{"digest":"sha256:abc"},"layers":[],"manifests":[{"digest":"sha256:abc"}]}'; do
+  fixture GET 'https://ghcr.io/v2/astral-sh/uv/manifests/invalid' 200 "$invalid"
+  check_pull 'ghcr.io/astral-sh/uv:invalid' unknown
+done
+fixture GET "${GHCR_TOKEN}&scope=repository:astral-sh/uv:pull" 200 '{}'
+fixture GET 'https://ghcr.io/v2/astral-sh/uv/manifests/invalid' 401 ''
+check_pull 'ghcr.io/astral-sh/uv:invalid' unknown
+fixture GET "${GHCR_TOKEN}&scope=repository:astral-sh/uv:pull" 200 '{"access_token":"t"}'
 
 # Same package, a tag that was never pushed.
 fixture GET 'https://ghcr.io/v2/astral-sh/uv/manifests/0.0.0-nope' 404 '{"errors":[{"code":"MANIFEST_UNKNOWN"}]}'
@@ -147,7 +160,7 @@ fixture GET "${DH_TOKEN}&scope=repository:konard/box:pull" 200 '{"token":"t"}'
 fixture GET "${DH_API}/v2/konard/box/manifests/2.6.0" 404 '{"errors":[{"code":"MANIFEST_UNKNOWN"}]}'
 check_pull 'konard/box:2.6.0' missing
 
-fixture GET "${DH_API}/v2/konard/box/manifests/2.4.0" 200 '{}'
+fixture GET "${DH_API}/v2/konard/box/manifests/2.4.0" 200 '{"schemaVersion":2,"config":{"digest":"sha256:abc"},"layers":[]}'
 check_pull 'konard/box:2.4.0' published
 
 # Rate limiting and 5xx are "I could not look". Reporting them as "missing"
@@ -273,6 +286,29 @@ else
   fail "the upload session is cancelled, so the probe publishes nothing" "$(requests)"
 fi
 
+# Relative upload IDs and signed queries must stay intact. Never follow
+# traversal, another collection, or a scheme-relative URL.
+collection=https://ghcr.io/v2/link-foundation/box/blobs/uploads/
+reset_requests
+fixture POST "$collection" 202 'Location: id.part?state=opaque'
+check_push ghcr.io link-foundation/box ok
+if grep -q '^DELETE ' "$REQUESTS_LOG"; then
+  fail "a line in a response body cannot supply the upload Location"
+fi
+for location in 'id.part?state=opaque' '/v2/link-foundation/box/blobs/uploads/id.part?state=opaque' "${collection}id.part?state=opaque" '..' '../other' '%2e%2e' '//other.invalid/u' '/v2/other/blobs/uploads/id'; do
+  reset_requests
+  fixture POST "$collection" 202 '' "Location: $location"
+  fixture DELETE "${collection}id.part?state=opaque" 204 ''
+  check_push ghcr.io link-foundation/box ok
+  if [[ "$location" == *opaque ]]; then
+    if ! grep -Fq "DELETE ${collection}id.part?state=opaque " "$REQUESTS_LOG"; then
+      fail "cancel safe upload $location"
+    fi
+  elif grep -q '^DELETE ' "$REQUESTS_LOG"; then
+    fail "unsafe upload cleanup $location"
+  fi
+done
+
 # A 401 on the write is a rejected credential; a 403 is a credential without
 # the scope. Collapsing them would send someone to rotate a working token.
 fixture POST 'https://ghcr.io/v2/link-foundation/box/blobs/uploads/' 401 ''
@@ -299,7 +335,7 @@ echo "== Part 5: the answer and the reason both reach the caller =="
 # print their state, so `state="$(registry_probe_pull ref)"` ran them in a
 # subshell and every REGISTRY_PROBE_DETAIL assignment was discarded with it.
 # The state survived and the reason did not, which is the worse half to lose.
-fixture GET "${DH_API}/v2/konard/box/manifests/2.4.0" 200 '{}'
+fixture GET "${DH_API}/v2/konard/box/manifests/2.4.0" 200 '{"schemaVersion":2,"config":{"digest":"sha256:abc"},"layers":[]}'
 STDOUT="$(registry_probe_pull 'konard/box:2.4.0')"
 if [ -z "$STDOUT" ]; then
   pass "the pull probe prints nothing, so it is never called in a subshell"

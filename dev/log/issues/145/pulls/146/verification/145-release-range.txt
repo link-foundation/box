@@ -1,0 +1,18 @@
+Comparing range: 5697bdc261b662b95a449b09569e24a5f188bc49 HEAD
+compare-base=5697bdc261b662b95a449b09569e24a5f188bc49
+js=true
+Comparing range: b123f8ed7ff4a1f0f4add87cb374f561e15a6be7 HEAD
+compare-base=b123f8ed7ff4a1f0f4add87cb374f561e15a6be7
+js=false
+::notice::No successful release ancestor verified. Checking the full push.
+Comparing range: b123f8ed7ff4a1f0f4add87cb374f561e15a6be7 HEAD
+compare-base=b123f8ed7ff4a1f0f4add87cb374f561e15a6be7
+js=false
+::notice::No successful release ancestor verified. Checking the full push.
+Comparing range: b123f8ed7ff4a1f0f4add87cb374f561e15a6be7 HEAD
+compare-base=b123f8ed7ff4a1f0f4add87cb374f561e15a6be7
+js=false
+Comparing range: b123f8ed7ff4a1f0f4add87cb374f561e15a6be7 HEAD
+compare-base=b123f8ed7ff4a1f0f4add87cb374f561e15a6be7
+js=true
+Verified failed, successful and unverified push histories and moved inputs

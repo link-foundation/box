@@ -53,7 +53,7 @@
 #   PREVIOUS_VERSION   Compare coverage against this version and fail when a
 #                      reference lost an architecture (default: no comparison)
 #   DOCKERHUB_REQUIRED 1 = require every checked mirror tag (default 0)
-#   BOX_VERBOSE=1      Trace every command
+#   BOX_VERBOSE=1      Trace registry requests without bearer tokens
 #
 # Exit codes:
 #   0  the primary registry serves this version anonymously, on every platform
@@ -62,10 +62,6 @@
 #   2  the script was called wrong
 
 set -uo pipefail
-
-if [ "${BOX_VERBOSE:-0}" = "1" ]; then
-  set -x
-fi
 
 for var in VERSION GHCR_IMAGE DOCKERHUB_IMAGE; do
   if [ -z "${!var:-}" ]; then
@@ -113,6 +109,7 @@ GHCR_UNAVAILABLE=()
 GHCR_INCOMPLETE=()
 DOCKERHUB_INCOMPLETE=()
 UNMEASURED=()
+REQUIRED_UNMEASURED=0
 REGRESSIONS=()
 
 {
@@ -163,12 +160,14 @@ check() {
 
   [ "$REGISTRY_PROBE_STATE" = "published" ] || return 0
 
-  # An empty platform list from a published reference means the registry would
-  # not say - not that the image carries nothing. Reporting "single-arch" for
-  # "I could not look" is the false claim of issue #117 pointed the other way,
-  # so it is a warning and never a failure.
+  # No measurements cannot prove coverage or a specific missing platform.
   if [ -z "$platforms" ]; then
-    UNMEASURED+=("${reference} (${REGISTRY_PROBE_DETAIL})")
+    if [ -n "$EXPECTED_PLATFORMS" ]; then
+      UNMEASURED+=("${reference} (${REGISTRY_PROBE_DETAIL})")
+      if [ "$kind" = ghcr ] || [ "$DOCKERHUB_REQUIRED" = 1 ]; then
+        REQUIRED_UNMEASURED=$((REQUIRED_UNMEASURED + 1))
+      fi
+    fi
     return 0
   fi
 
@@ -269,7 +268,12 @@ fi
 
 if [ "${#UNMEASURED[@]}" -gt 0 ]; then
   printf '%s\n' "${UNMEASURED[@]}" | sed 's/^/    /' >&2
-  echo "::warning title=Platform coverage unknown for ${#UNMEASURED[@]} reference(s) of v${VERSION}::These references resolve anonymously, but the registry would not say which platforms they carry. That is not evidence of a single-architecture publication, so it does not fail the run." >&2
+  level=warning
+  if [ "$REQUIRED_UNMEASURED" -gt 0 ]; then
+    level=error
+    STATUS=1
+  fi
+  echo "::${level} title=Platform coverage unknown for ${#UNMEASURED[@]} reference(s) of v${VERSION}::Cannot verify architectures for ${REQUIRED_UNMEASURED} required reference(s). Check the registry responses and retry verification." >&2
 fi
 
 if [ "$DOCKERHUB_PULLABLE" -lt "$DOCKERHUB_TOTAL" ]; then

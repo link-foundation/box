@@ -440,6 +440,8 @@ echo
 # set cancel-in-progress: false, and measure-disk-space deliberately does - but
 # an unknown here would mean the gate cannot read a file this repository ships.
 SURVEY="$TMP/survey.txt"
+export GITHUB_EVENT_NAME=pull_request GITHUB_EVENT_PATH="$TMP/sync-event.json"
+printf '{"action":"synchronize"}\n' >"$GITHUB_EVENT_PATH"
 : >"$SURVEY"
 for wf in .github/workflows/*.yml; do
   grep -qE '^  (push|pull_request|schedule|workflow_dispatch):' "$wf" || continue

@@ -1,0 +1,112 @@
+== Part 1: every git ls-files gate is covered or exempt ==
+PASS: found 14 scripts under scripts/ci/ that discover with git ls-files
+PASS: check-awk-portability.sh is covered by this suite or exempt in writing
+PASS: check-checkout-credentials.mjs is covered by this suite or exempt in writing
+PASS: check-file-line-limits.sh is covered by this suite or exempt in writing
+PASS: check-heredoc-vars.sh is covered by this suite or exempt in writing
+PASS: check-mjs-syntax.sh is covered by this suite or exempt in writing
+PASS: check-py-syntax.sh is covered by this suite or exempt in writing
+PASS: check-required-docs.sh is covered by this suite or exempt in writing
+PASS: check-workflow-path-coverage.mjs is covered by this suite or exempt in writing
+PASS: check-workflow-yaml.sh is covered by this suite or exempt in writing
+PASS: detect-changes.sh is covered by this suite or exempt in writing
+PASS: run-hadolint.sh is covered by this suite or exempt in writing
+PASS: run-precommit-checks.sh is covered by this suite or exempt in writing
+PASS: run-shellcheck.sh is covered by this suite or exempt in writing
+PASS: run-shfmt.sh is covered by this suite or exempt in writing
+PASS: the exemption for detect-changes.sh still names a file in the tree
+PASS: the exemption for check-required-docs.sh still names a file in the tree
+PASS: the exemption for check-checkout-credentials.mjs still names a file in the tree
+PASS: the exemption for check-status-gate-covers-all-jobs.mjs still names a file in the tree
+PASS: the exemption for check-timeout-budgets.mjs still names a file in the tree
+PASS: the exemption for check-workflow-path-coverage.mjs still names a file in the tree
+PASS: the exemption for run-experiments.sh still names a file in the tree
+PASS: the exemption for run-precommit-checks.sh still names a file in the tree
+
+== Part 2: a git that cannot enumerate is not a clean tree ==
+PASS: run-shellcheck.sh refuses to report on a repository git could not list (exit 2)
+PASS: and says which half of the answer is missing
+PASS: run-shfmt.sh refuses to report on a repository git could not list (exit 2)
+PASS: and says which half of the answer is missing
+PASS: check-heredoc-vars.sh refuses to report on a repository git could not list (exit 2)
+PASS: and says which half of the answer is missing
+PASS: check-py-syntax.sh refuses to report on a repository git could not list (exit 2)
+PASS: and says which half of the answer is missing
+PASS: check-mjs-syntax.sh refuses to report on a repository git could not list (exit 2)
+PASS: and says which half of the answer is missing
+PASS: check-awk-portability.sh refuses to report on a repository git could not list (exit 2)
+PASS: and says which half of the answer is missing
+PASS: run-hadolint.sh refuses to report on a repository git could not list (exit 2)
+PASS: and says which half of the answer is missing
+PASS: check-file-line-limits.sh refuses to report on a repository git could not list (exit 2)
+PASS: and says which half of the answer is missing
+PASS: check-workflow-yaml.sh refuses to report on a repository git could not list (exit 2)
+PASS: and says which half of the answer is missing
+
+== Part 3: a git that enumerates nothing is not a clean tree either ==
+PASS: run-shellcheck.sh refuses an empty input set (exit 2)
+PASS: run-shfmt.sh refuses an empty input set (exit 2)
+PASS: check-heredoc-vars.sh refuses an empty input set (exit 2)
+PASS: check-py-syntax.sh refuses an empty input set (exit 2)
+PASS: check-mjs-syntax.sh refuses an empty input set (exit 2)
+PASS: check-awk-portability.sh refuses an empty input set (exit 2)
+PASS: run-hadolint.sh refuses an empty input set (exit 2)
+PASS: check-file-line-limits.sh refuses an empty input set (exit 2)
+PASS: check-workflow-yaml.sh refuses an empty input set (exit 2)
+PASS: run-shellcheck.sh distinguishes 'could not ask' from 'asked, and there is nothing'
+PASS: run-shfmt.sh distinguishes 'could not ask' from 'asked, and there is nothing'
+PASS: check-heredoc-vars.sh distinguishes 'could not ask' from 'asked, and there is nothing'
+
+== Part 4: the mutation control ==
+mutated
+PASS: the run-shellcheck.sh mutant is still a valid script
+PASS: and it exits 0 when git ls-files fails, which is the defect Part 2 catches
+PASS: the run-shfmt.sh mutant is still a valid script
+PASS: and it exits 0 when git ls-files fails, which is the defect Part 2 catches
+PASS: the check-heredoc-vars.sh mutant is still a valid script
+PASS: and it exits 0 when git ls-files fails, which is the defect Part 2 catches
+
+== Part 5: the fix is where the run can see it ==
+PASS: run-shellcheck.sh records why its discovery may not fall back to silence
+PASS: run-shfmt.sh records why its discovery may not fall back to silence
+PASS: check-heredoc-vars.sh records why its discovery may not fall back to silence
+PASS: no script under scripts/ ends a git ls-files pipeline with '|| true'
+PASS: and a planted offender is caught by the same expression
+PASS: and the comment exclusion drops explanations, not code with a comment on it
+PASS: and a leak split across continuation lines is caught too
+
+== Part 6: --list-inputs is an answer, not a guess ==
+PASS: run-shellcheck.sh --list-inputs refuses rather than printing an empty list (exit 2)
+PASS: and answers with 236 path(s) when git works
+PASS: run-shfmt.sh --list-inputs refuses rather than printing an empty list (exit 2)
+PASS: and answers with 236 path(s) when git works
+PASS: check-heredoc-vars.sh --list-inputs refuses rather than printing an empty list (exit 2)
+PASS: and answers with 235 path(s) when git works
+PASS: check-py-syntax.sh --list-inputs refuses rather than printing an empty list (exit 2)
+PASS: and answers with 5 path(s) when git works
+PASS: check-mjs-syntax.sh --list-inputs refuses rather than printing an empty list (exit 2)
+PASS: and answers with 20 path(s) when git works
+PASS: check-awk-portability.sh --list-inputs refuses rather than printing an empty list (exit 2)
+PASS: and answers with 292 path(s) when git works
+PASS: run-hadolint.sh --list-inputs refuses rather than printing an empty list (exit 2)
+PASS: and answers with 24 path(s) when git works
+PASS: check-file-line-limits.sh --list-inputs refuses rather than printing an empty list (exit 2)
+PASS: and answers with 354 path(s) when git works
+PASS: check-workflow-yaml.sh --list-inputs refuses rather than printing an empty list (exit 2)
+PASS: and answers with 19 path(s) when git works
+PASS: check-workflow-path-coverage.mjs turns a --list-inputs failure into its own error
+
+== Part 7: the driver reads the index the same way the gates read the tree ==
+PASS: a git that cannot read the index is 'could not run' (exit 2), not 'nothing staged'
+PASS: and names what it could not read, with git's own reason above it
+PASS: and does not claim the commit was empty
+PASS: --worktree fails the same way when git ls-files cannot answer (exit 2)
+PASS: and says which listing it is
+PASS: an index with nothing in it is still exit 0 - empty is a real answer here
+PASS: and says so in those words
+PASS: the mutation applied - the status check is discarded again
+PASS: and the pre-fix form reports an unreadable index as an empty commit
+
+=== Summary ===
+Passed: 94
+Failed: 0
