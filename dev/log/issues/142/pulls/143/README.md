@@ -17,6 +17,7 @@ Times below are UTC in 2026. A reference such as 49186131309 L172 means line 172
 * **Dec 18, 23:56–Dec 19, 00:00** — Links 50414199014 passed. Scripts 50414199031 L723, 50414547271 L1147 and 50414653022 L211 identified formatting in the new fixture. Commit 677dc81 applied shfmt. Three older runs were superseded during iteration. Their cancellations are distinct from test failures.
 * **Dec 19, 00:03** — On a76f1c0, Scripts 50415155165 passed and Security 50415155300 L1795, L3878 and L5648 checked clean reports. Links 50415155277 L337, L372 and L392 failed to reach the TIOBE site even though an archive existed. [Both sources returned 200 later](tiobe.tsv). Cite the actual local ranking dataset, which records both upstream sources, instead of making a changing live index stand in for a snapshot.
 * **Dec 19, 00:10–00:17** — Links 50416019560 passed. Measurement 50416019534 L332 and Scripts 50416019584 L672 exposed the same unset BOX_VERBOSE in the isolated measurement function on dabec56. Reproduced locally, then defaulted it to zero and isolated the fixture from the real home directory in cf8a7d9. Tests passed with the variable unset and enabled.
+* **Dec 19, 00:20** — On 48c1e22, Measurement 50417281754 L219 and Scripts 50417281770 (job155558426372 L193) both caught an unguarded STUB_DOCKERHUB_STATE expansion in the new mirror fixture. A caller can supply only STUB_STATE. Default the mirror state once inside the generated script. The full heredoc checker and all 18 publication assertions then passed locally.
 
 ## Requirements and regression coverage
 

@@ -48,6 +48,7 @@ cat >"$WORK/scripts/release/registry-probe.sh" <<'STUB'
 # variables are asserted here rather than expanded by the parent (issue #115,
 # RC-1, enforced by scripts/ci/check-heredoc-vars.sh).
 : "${STUB_STATE:?must be passed in by the test}"
+STUB_DOCKERHUB_STATE="${STUB_DOCKERHUB_STATE:-$STUB_STATE}"
 : "${STUB_LOG:?must be passed in by the test}"
 : "${STUB_REAL_PROBE:?must be passed in by the test}"
 # The real file first, for the pure parsers the caller also uses
@@ -63,7 +64,7 @@ registry_probe_pull() {
   case "$1" in
     ghcr.io/*) REGISTRY_PROBE_STATE="${STUB_GHCR_STATE:-$STUB_STATE}" ;;
     konard/box:latest) REGISTRY_PROBE_STATE="${STUB_LATEST:-$STUB_DOCKERHUB_STATE}" ;;
-    *) REGISTRY_PROBE_STATE="${STUB_DOCKERHUB_STATE:-$STUB_STATE}" ;;
+    *) REGISTRY_PROBE_STATE="$STUB_DOCKERHUB_STATE" ;;
   esac
   REGISTRY_PROBE_DETAIL="stub answered ${REGISTRY_PROBE_STATE} for $1"
   # This suite is about the four states, not about coverage: every published
