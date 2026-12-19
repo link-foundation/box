@@ -811,6 +811,8 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
           GHCR_IMAGE: ${{ env.GHCR_REGISTRY }}/${{ env.GHCR_IMAGE_NAME }}
           DOCKERHUB_IMAGE: ${{ env.DOCKERHUB_IMAGE_NAME }}
+          # A mirror may lag unless the repository explicitly requires it.
+          DOCKERHUB_REQUIRED: ${{ vars.DOCKERHUB_REQUIRED || '0' }}
           # A tag that resolves and carries one architecture is not published:
           # `docker pull` on the other one fails with "no matching manifest".
           # v2.7.0 shipped konard/box:latest that way and the run was green.

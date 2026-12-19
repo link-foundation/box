@@ -35,6 +35,12 @@ GHCR is the registry of record precisely because its credential cannot expire
 (issue #115, RC-3). Docker Hub is a mirror: it may lag, and a lagging mirror is
 a warning. GHCR carrying nothing is an error.
 
+By default, preflight requires Docker Hub write access and the final anonymous
+check allows mirror lag. Set the repository variable `DOCKERHUB_REQUIRED=1`
+to require every mirror tag in that final check too. Set it to `0` to allow a
+GHCR release when Docker Hub credentials are unavailable. A published mirror
+with an incorrect architecture still fails in either mode.
+
 ## Trusted publishing to Docker Hub (preferred)
 
 A stored access token is a secret that has to be rotated by a human who will

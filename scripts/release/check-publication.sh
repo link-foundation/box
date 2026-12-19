@@ -52,7 +52,7 @@
 #                      coverage gate)
 #   PREVIOUS_VERSION   Compare coverage against this version and fail when a
 #                      reference lost an architecture (default: no comparison)
-#   DOCKERHUB_REQUIRED 1 = a mirror with nothing published fails too (default 0)
+#   DOCKERHUB_REQUIRED 1 = require every checked mirror tag (default 0)
 #   BOX_VERBOSE=1      Trace every command
 #
 # Exit codes:
@@ -105,6 +105,8 @@ SUMMARY="${GITHUB_STEP_SUMMARY:-/dev/null}"
 GHCR_PULLABLE=0
 GHCR_TOTAL=0
 GHCR_PRIVATE=0
+GHCR_MISSING=0
+DOCKERHUB_MISSING=0
 DOCKERHUB_PULLABLE=0
 DOCKERHUB_TOTAL=0
 GHCR_UNAVAILABLE=()
@@ -144,6 +146,7 @@ check() {
     GHCR_TOTAL=$((GHCR_TOTAL + 1))
     case "$REGISTRY_PROBE_STATE" in
       published) GHCR_PULLABLE=$((GHCR_PULLABLE + 1)) ;;
+      missing) GHCR_MISSING=$((GHCR_MISSING + 1)) ;;
       private) GHCR_PRIVATE=$((GHCR_PRIVATE + 1)) ;;
     esac
     if [ "$REGISTRY_PROBE_STATE" != "published" ]; then
@@ -153,6 +156,8 @@ check() {
     DOCKERHUB_TOTAL=$((DOCKERHUB_TOTAL + 1))
     if [ "$REGISTRY_PROBE_STATE" = "published" ]; then
       DOCKERHUB_PULLABLE=$((DOCKERHUB_PULLABLE + 1))
+    elif [ "$REGISTRY_PROBE_STATE" = "missing" ]; then
+      DOCKERHUB_MISSING=$((DOCKERHUB_MISSING + 1))
     fi
   fi
 
@@ -223,13 +228,15 @@ echo "==> Docker Hub (mirror):       ${DOCKERHUB_PULLABLE}/${DOCKERHUB_TOTAL} pu
 STATUS=0
 
 if [ "$GHCR_PULLABLE" -eq 0 ]; then
-  if [ "$GHCR_PRIVATE" -gt 0 ]; then
+  if [ "$GHCR_PRIVATE" -eq "$GHCR_TOTAL" ] && [ "$GHCR_TOTAL" -gt 0 ]; then
     # Distinguish the two ways of reaching nobody. They have different fixes,
     # and "missing" would send an operator to look for a build failure that
     # did not happen.
     echo "::error title=Release v${VERSION} is published to a private package::Every checked GHCR reference exists but is refused anonymously, so this release reaches nobody. Make the packages public: https://github.com/orgs/link-foundation/packages -> each box package -> Package settings -> Danger Zone -> Change visibility -> Public. See docs/RELEASING.md." >&2
-  else
+  elif [ "$GHCR_MISSING" -eq "$GHCR_TOTAL" ] && [ "$GHCR_TOTAL" -gt 0 ]; then
     echo "::error title=Release v${VERSION} published nothing to the registry of record::None of the checked ghcr.io references can be pulled anonymously. The GitHub Release exists but there is no image behind it." >&2
+  else
+    echo "::error title=GHCR publication unverified::No anonymous pull succeeded. Check the per-tag results for missing, private or unanswered references." >&2
   fi
   STATUS=1
 elif [ "$GHCR_PULLABLE" -lt "$GHCR_TOTAL" ]; then
@@ -265,20 +272,21 @@ if [ "${#UNMEASURED[@]}" -gt 0 ]; then
   echo "::warning title=Platform coverage unknown for ${#UNMEASURED[@]} reference(s) of v${VERSION}::These references resolve anonymously, but the registry would not say which platforms they carry. That is not evidence of a single-architecture publication, so it does not fail the run." >&2
 fi
 
-if [ "$DOCKERHUB_PULLABLE" -eq 0 ] && [ "$DOCKERHUB_TOTAL" -gt 0 ]; then
+if [ "$DOCKERHUB_PULLABLE" -lt "$DOCKERHUB_TOTAL" ]; then
+  level=warning
   if [ "$DOCKERHUB_REQUIRED" = "1" ]; then
-    echo "::error title=Docker Hub mirror is empty for v${VERSION}::DOCKERHUB_REQUIRED=1, and none of the checked Docker Hub references can be pulled. This is what the expired DOCKERHUB_TOKEN of run 33972074755 looked like from outside." >&2
+    level=error
     STATUS=1
-  else
-    # The mirror is allowed to lag; the release-time preflight is what stops a
-    # run with a credential that cannot write at all, and it runs before any
-    # image is built rather than after.
-    echo "::warning title=Docker Hub mirror is empty for v${VERSION}::None of the checked Docker Hub references can be pulled anonymously. GHCR carries this release; re-run scripts/release/mirror-to-dockerhub.sh once the credential works." >&2
   fi
+  verdict="incomplete or unverified"
+  if [ "$DOCKERHUB_MISSING" -eq "$DOCKERHUB_TOTAL" ]; then
+    verdict="empty"
+  fi
+  echo "::${level} title=Docker Hub mirror is ${verdict} for v${VERSION}::${DOCKERHUB_PULLABLE}/${DOCKERHUB_TOTAL} anonymous pulls succeeded. Check the per-tag results before retrying the mirror." >&2
 fi
 
 if [ "$STATUS" -eq 0 ]; then
-  echo "==> v${VERSION} is reachable: ${GHCR_PULLABLE} of ${GHCR_TOTAL} checked references pull anonymously from the registry of record, carrying ${EXPECTED_PLATFORMS:-whatever they carry}."
+  echo "==> v${VERSION} is reachable: ${GHCR_PULLABLE} of ${GHCR_TOTAL} checked references pull anonymously from the registry of record. See the table for platform coverage."
 fi
 
 exit "$STATUS"

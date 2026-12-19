@@ -118,6 +118,12 @@ puts ""
 puts "=== Part 2: everything expensive is behind it ==="
 
 # js/essentials/languages/full/dind burn about forty runner jobs between them;
+check("publication honors an explicitly required mirror") do
+  step = jobs.fetch("create-release").fetch("steps").find { |item| item["run"].to_s.include?("check-publication.sh") }
+  setting = step.dig("env", "DOCKERHUB_REQUIRED")
+  [setting.to_s.include?("vars.DOCKERHUB_REQUIRED"), setting]
+end
+
 # create-release publishes the notes; apply-changesets and version-bump write
 # the version. 2.5.0 is a version bump with no tag and no release, because the
 # bump happened in a run that could not publish (issue #117, point 5).
