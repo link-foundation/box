@@ -565,6 +565,9 @@ measure_install() {
   shift 2
 
   log_info "Measuring: $name"
+  if [[ "$BOX_VERBOSE" == 1 && -f "$HOME/.rustup/settings.toml" ]]; then
+    log_debug "rustup settings already present before $name"
+  fi
   cleanup_for_measurement
   local start_bytes
   start_bytes=$(get_disk_usage_bytes)
@@ -692,8 +695,16 @@ export PATH="$GOROOT/bin:$GOPATH/bin:$PATH"
 
 # --- Rust ---
 install_rust() {
-  curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
-  [ -f "$HOME/.cargo/env" ] && \. "$HOME/.cargo/env"
+  local rustup="$HOME/.cargo/bin/rustup"
+  if [[ -x "$rustup" ]]; then
+    log_info "Refreshing existing Rust toolchain"
+    "$rustup" update stable || return
+  else
+    log_info "Installing rustup for measurement"
+    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y || return
+  fi
+  "$rustup" run stable rustc --version || return
+  "$rustup" run stable cargo --version
 }
 # Use du-based measurement for Rust because the df-delta method is unreliable:
 # rustup downloads files to /tmp then moves them to ~/.rustup and ~/.cargo,
@@ -718,6 +729,7 @@ if install_rust; then
 else
   log_warning "Installation of Rust (via rustup) failed"
   add_measurement "Rust (via rustup)" "Runtime" 0 0
+  measurement_failed=1
 fi
 
 # Load Rust
