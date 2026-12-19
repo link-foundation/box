@@ -84,12 +84,26 @@ resolve_range() {
     return
   fi
 
-  # push / other events: evaluate the full pushed range. github.event.before is
-  # the tip before the push; for a merge-to-main it is the previous main tip so
-  # the whole merge (every PR commit) is evaluated and the release build runs.
-  local before="${PUSH_BEFORE_SHA:-}"
-  local zero="0000000000000000000000000000000000000000"
-  if [ -n "$before" ] && [ "$before" != "$zero" ] && git rev-parse --verify -q "$before" >/dev/null 2>&1; then
+  # Widen a push after a failed release. Only an ancestor of the old
+  # tip can widen the range. Ignore newer runs and unrelated histories.
+  local before="${PUSH_BEFORE_SHA:-}" candidate history
+  if [ "$event" = push ]; then
+    if ! [[ "$before" =~ ^[0-9a-f]{40}$ ]] || ! git rev-parse --verify -q "$before^{commit}" >/dev/null; then
+      return 0 # initial push or unavailable history: select everything
+    fi
+    if [ -n "${GH_TOKEN:-}" ] && [ -n "${GITHUB_REPOSITORY:-}" ]; then
+      if history=$(gh api --paginate \
+        "repos/$GITHUB_REPOSITORY/actions/workflows/release.yml/runs?branch=main&event=push&status=success&per_page=100" \
+        --jq '.workflow_runs[].head_sha'); then
+        while IFS= read -r candidate; do
+          if [[ "$candidate" =~ ^[0-9a-f]{40}$ ]] && git merge-base --is-ancestor "$candidate" "$before" 2>/dev/null; then
+            echo "$candidate HEAD"
+            return
+          fi
+        done <<<"$history"
+      fi
+      log "::notice::No successful release ancestor verified. Checking the full push." >&2
+    fi
     echo "$before HEAD"
     return
   fi
@@ -122,7 +136,10 @@ get_changed_files() {
   if [ -n "$range" ]; then
     log "Comparing range: ${range}" >&2
     # shellcheck disable=SC2086
-    if files="$(git diff --name-only $range 2>/dev/null)"; then
+    if files="$(git diff --no-renames --name-only $range 2>/dev/null)"; then
+      if [ -n "${GITHUB_OUTPUT:-}" ]; then
+        printf 'compare-base=%s\n' "${range%% *}" >>"$GITHUB_OUTPUT"
+      fi
       printf '%s\n' "$files"
       return
     fi
