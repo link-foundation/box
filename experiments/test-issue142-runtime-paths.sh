@@ -8,13 +8,18 @@ cat >"$work/docker" <<'MOCK'
 #!/usr/bin/env bash
 [[ $1 == run && $2 == --rm && $3 == fixture ]] || exit 1
 shift 3
+# Only fixture commands belong inside the simulated image.
+export PATH="${0%/*}"
 exec "$@"
 MOCK
 printf '#!/bin/sh\necho "legacy $1"\n' >"$work/kotlin"
 printf '#!/bin/sh\necho "modern $1"\n' >"$work/kotlinr"
 chmod +x "$work/"*
+ln -s "$BASH" "$work/bash"
+mkdir "$work/host"
+cp "$work/kotlinr" "$work/host/kotlinr"
 run_check() {
-  PATH="$work:/usr/bin:/bin" bash scripts/ci/test-box.sh kotlin fixture
+  PATH="$work:$work/host:/usr/bin:/bin" bash scripts/ci/test-box.sh kotlin fixture
 }
 run_check >"$work/output"
 grep -Fx 'modern -version' "$work/output" || {

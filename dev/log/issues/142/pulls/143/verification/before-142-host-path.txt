@@ -1,0 +1,28 @@
++ set -euo pipefail
+++ dirname experiments/.issue142-path-probe.sh
++ cd experiments/..
+++ mktemp -d
++ work=/tmp/tmp.DZXU9zzKwt
++ trap 'rm -rf "$work"' EXIT
++ cat
++ printf '#!/bin/sh\necho "legacy $1"\n'
++ printf '#!/bin/sh\necho "modern $1"\n'
++ chmod +x /tmp/tmp.DZXU9zzKwt/docker /tmp/tmp.DZXU9zzKwt/kotlin /tmp/tmp.DZXU9zzKwt/kotlinr
++ mkdir /tmp/tmp.DZXU9zzKwt/host
++ cp /tmp/tmp.DZXU9zzKwt/kotlinr /tmp/tmp.DZXU9zzKwt/host/kotlinr
++ run_check
++ PATH=/tmp/tmp.DZXU9zzKwt:/tmp/tmp.DZXU9zzKwt/host:/usr/bin:/bin
++ bash scripts/ci/test-box.sh kotlin fixture
++ grep -Fx 'modern -version' /tmp/tmp.DZXU9zzKwt/output
+modern -version
++ printf '#!/bin/sh\nexit 1\n'
++ run_check
++ PATH=/tmp/tmp.DZXU9zzKwt:/tmp/tmp.DZXU9zzKwt/host:/usr/bin:/bin
++ bash scripts/ci/test-box.sh kotlin fixture
+=== Testing kotlin box: fixture ===
++ rm /tmp/tmp.DZXU9zzKwt/kotlinr
++ run_check
++ PATH=/tmp/tmp.DZXU9zzKwt:/tmp/tmp.DZXU9zzKwt/host:/usr/bin:/bin
++ bash scripts/ci/test-box.sh kotlin fixture
++ grep -Fx 'legacy -version' /tmp/tmp.DZXU9zzKwt/output
++ rm -rf /tmp/tmp.DZXU9zzKwt
