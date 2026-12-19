@@ -569,7 +569,6 @@ registry_probe_push() {
     "Content-Length: 0")"
   status="$(registry_probe_status "$response")"
 
-
   case "$status" in
     202)
       REGISTRY_PROBE_DETAIL="${registry}/${repository} accepted a blob upload session (HTTP ${status})"
