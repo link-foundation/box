@@ -2,3 +2,6 @@ https://github.com/link-foundation/js-ai-driven-development-pipeline-template/is
 https://github.com/link-foundation/python-ai-driven-development-pipeline-template/issues/208	Docker Hub preflight misreads proxy headers and passes release with an unverified target	OPEN	2026-12-19T09:40:23Z
 https://github.com/link-foundation/rust-ai-driven-development-pipeline-template/issues/328	Limit credentialed release preflight to trusted publication events	OPEN	2026-12-19T00:04:28Z
 https://github.com/link-foundation/php-ai-driven-development-pipeline-template/issues/80	Release preflight emits an error yet exits successfully with one unknown and one verified check	OPEN	2026-12-19T00:04:30Z
+https://github.com/link-foundation/js-ai-driven-development-pipeline-template/issues/371	Manifest verification counts a descriptor annotation as a published architecture	OPEN	2026-12-19T14:10:56Z
+https://github.com/link-foundation/rust-ai-driven-development-pipeline-template/issues/329	Manifest verification counts a descriptor annotation as a published architecture	OPEN	2026-12-19T14:10:58Z
+https://github.com/link-foundation/python-ai-driven-development-pipeline-template/issues/209	Manifest verification counts a descriptor annotation as a published architecture	OPEN	2026-12-19T14:10:59Z

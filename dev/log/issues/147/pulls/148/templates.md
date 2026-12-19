@@ -1,6 +1,7 @@
 # Comparing the four pipeline templates
 
 Each recursive GitHub tree was complete. The compressed inventories below cover all 1,935 files, including actions, workflows, scripts, tests and archived evidence. For each file we verified the archive content against its Git blob ID and compared its path and blob with Box at f7bad6c. The subsequent trace change is internal to the Box registry probe. All upstream paths and IDs matched the [previous inventories](../../../145/pulls/146/templates.md), so the functional classifications from the [workflow comparison](../../../142/pulls/143/templates.md) still apply. A missing path can have a counterpart elsewhere.
+
 | Template and revision | Files | Workflows | Action files | Scripts | Same path in Box (identical) |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | [JavaScript](templates/js.tsv.gz) [ad2664e](https://github.com/link-foundation/js-ai-driven-development-pipeline-template/tree/ad2664ed711fbdbbb777242bd347ea339188bafc) | 578 | 9 | 11 | 81 | 19 (2) |
@@ -13,7 +14,13 @@ Each recursive GitHub tree was complete. The compressed inventories below cover 
 * JavaScript uses full merge comparisons and conservative checks when discovery fails. Its release detector already accounts for both sides of moves. The upload cleanup case is covered by [report 367](https://github.com/link-foundation/js-ai-driven-development-pipeline-template/issues/367).
 * Rust narrows synchronization only with supporting evidence and falls back to full coverage when push history is unverified. Box applies this conservative fallback to release detection. Rust resolves sessions against the request URL. Its [credential scope report](https://github.com/link-foundation/rust-ai-driven-development-pipeline-template/issues/328) remains open.
 * Python and PHP use base-to-head comparisons and already account for moves. Like JavaScript, their main checks do not rely on Box's last successful image release. The Python relative upload case is in the [follow-up to 208](https://github.com/link-foundation/python-ai-driven-development-pipeline-template/issues/208#issuecomment-7864793601). PHP has no equivalent Docker cancellation. Its [partial verification report](https://github.com/link-foundation/php-ai-driven-development-pipeline-template/issues/80) remains open.
-* The three Docker probes handle post-exchange refusal separately. No equivalent of the stale workflow login fallback, BuildKit retry classifier or Box manifest inspection failure was identified in the templates. [Existing reports](templates/reports.tsv) cover shared findings. No new duplicate reports were filed.
+* The three Docker probes handle post-exchange refusal separately. No equivalent of the stale workflow login fallback or BuildKit retry classifier was identified in the templates.
+
+### Reproduced manifest false positive
+
+[Buildx prints descriptor annotations](https://github.com/docker/buildx/blob/master/util/imagetools/printers.go#L181-L208) alongside platform fields. We ran each verification step with a stub that returned one amd64 child. All three failed for missing arm64 as expected. Adding only an annotation named `com.example.sourcePlatform` with value `linux/arm64` made **all three pass**. The JavaScript pattern matches the suffix of the annotation key. Rust and Python match the value anywhere. PHP has no equivalent gate. [Replay output](templates/manifest-replay.txt) also shows Box reporting arm64 missing from the corresponding raw index. Box checks structured child platforms and now validates the index before accepting them.
+
+The new [JavaScript 371](https://github.com/link-foundation/js-ai-driven-development-pipeline-template/issues/371), [Rust 329](https://github.com/link-foundation/rust-ai-driven-development-pipeline-template/issues/329) and [Python 209](https://github.com/link-foundation/python-ai-driven-development-pipeline-template/issues/209) reports contain exact reproductions, a manual workaround and a tested jq alternative. The [report index](templates/reports.tsv) includes pre-existing reports as well. No published tag was inferred to be incomplete from these synthetic cases.
 
 ## Applying the [17 CI principles](https://github.com/link-assistant/hive-mind/blob/040db38cbc0053d05e202cb4370f2c01cf094dbe/docs/CI-CD-BEST-PRACTICES.md)
 
