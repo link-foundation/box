@@ -538,7 +538,12 @@ registry_probe_push() {
   case "$status" in
     200) ;;
     401 | 403)
-      REGISTRY_PROBE_DETAIL="${registry} rejected the credential (HTTP ${status}): $(printf '%s' "$body" | tr -d '\n' | cut -c1-200)"
+      REGISTRY_PROBE_DETAIL="${registry} rejected the credential (HTTP ${status})"
+      # Only echo known diagnostics. A raw error body can contain credentials.
+      case "$body" in
+        *"personal access token is expired"*) REGISTRY_PROBE_DETAIL+=": personal access token is expired" ;;
+        *"incorrect username or password"*) REGISTRY_PROBE_DETAIL+=": incorrect username or password" ;;
+      esac
       REGISTRY_PROBE_STATE="invalid-credentials"
       return 0
       ;;
@@ -563,7 +568,7 @@ registry_probe_push() {
     "Authorization: Bearer ${token}" \
     "Content-Length: 0")"
   status="$(registry_probe_status "$response")"
-  body="$(registry_probe_body "$response")"
+
 
   case "$status" in
     202)
@@ -591,7 +596,7 @@ registry_probe_push() {
       REGISTRY_PROBE_STATE="invalid-credentials"
       ;;
     403)
-      REGISTRY_PROBE_DETAIL="${registry} authenticated the credential but denied write on ${repository} (HTTP 403): $(printf '%s' "$body" | tr -d '\n' | cut -c1-200)"
+      REGISTRY_PROBE_DETAIL="${registry} authenticated the credential but denied write on ${repository} (HTTP 403)"
       REGISTRY_PROBE_STATE="insufficient-scope"
       ;;
     *)

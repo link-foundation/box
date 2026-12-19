@@ -226,6 +226,15 @@ REGISTRY_PROBE_PASSWORD="pat"
 fixture GET "${DH_TOKEN}&scope=repository:konard/box:pull,push" 401 '{"details":"incorrect username or password"}'
 check_push docker.io konard/box invalid-credentials
 
+fixture GET "${DH_TOKEN}&scope=repository:konard/box:pull,push" 401 \
+  '{"details":"personal access token is expired","debug":"fixture-secret"}'
+check_push docker.io konard/box invalid-credentials
+if [[ "$REGISTRY_PROBE_DETAIL" == *"personal access token is expired"* && "$REGISTRY_PROBE_DETAIL" != *fixture-secret* ]]; then
+  pass "preserve Docker Hub's expiration diagnosis without printing the response"
+else
+  fail "redact the rest of the 401 response"
+fi
+
 # ghcr.io answers 200 with base64 of the credential for any scope, so the token
 # request proves nothing and the blob upload session is the real check. This
 # fixture is the transcript recorded in
