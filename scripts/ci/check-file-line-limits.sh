@@ -113,7 +113,11 @@ check_file() {
   local file="$1"
   local hint="${2:-Split it: extract shared steps into scripts/ or a reusable workflow.}"
   local line_count
-  line_count="$(wc -l <"$file" | tr -d '[:space:]')"
+  # Count records, including a final line without a newline.
+  if ! line_count="$(awk 'END { print NR }' <"$file")"; then
+    echo "::error file=$file::Could not count lines" >&2
+    exit 2
+  fi
   CHECKED=$((CHECKED + 1))
 
   if [ "$line_count" -gt "$LIMIT" ]; then
@@ -127,7 +131,16 @@ check_file() {
   fi
 }
 
+# Check Git's exit status before accepting even one path. Process
+# substitution can hide a failure that arrives after partial output.
+listing="$(mktemp)" || exit 2
+trap 'rm -f "$listing"' EXIT
+if ! git ls-files -z >"$listing"; then
+  echo "::error title=check-file-line-limits::git ls-files failed" >&2
+  exit 2
+fi
 while IFS= read -r -d '' file; do
+  [[ "$file" =~ \.($EXTENSIONS)$ ]] || continue
   is_exempt "$file" && continue
   [ -f "$file" ] || continue
   if [ "$LIST_ONLY" = "1" ]; then
@@ -145,7 +158,7 @@ while IFS= read -r -d '' file; do
       check_file "$file"
       ;;
   esac
-done < <(git ls-files -z | grep -zE "\.(${EXTENSIONS})\$")
+done <"$listing"
 
 # A gate that examined nothing exits 0 and reads exactly like a clean tree
 # (RC-16). If the listing came back empty, something is wrong with this script

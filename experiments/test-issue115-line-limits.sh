@@ -97,6 +97,34 @@ else
   printf '%s\n' "$OUT" | sed 's/^/      /' >&2
 fi
 
+# The last record still counts when it has no terminating newline.
+lines 1500 "$W/scripts/huge.sh"
+printf 'last' >>"$W/scripts/huge.sh"
+run "$W"
+if [ "$STATUS" -eq 1 ] && [[ "$OUT" == *"File has 1501 lines"* ]]; then
+  pass "count an unterminated last line"
+else
+  fail "an unterminated line bypassed the limit"
+fi
+
+# Fail discovery after printing only the small file.
+mkdir "$TMP/bin"
+cat >"$TMP/bin/git" <<'STUB'
+#!/usr/bin/env bash
+if [ "$1" = ls-files ]; then
+  printf 'README.md\0'
+  exit 1
+fi
+exec "$REAL_GIT" "$@"
+STUB
+chmod +x "$TMP/bin/git"
+run "$W" REAL_GIT="$(command -v git)" PATH="$TMP/bin:$PATH"
+if [ "$STATUS" -eq 2 ] && [[ "$OUT" == *"git ls-files failed"* ]]; then
+  pass "reject incomplete discovery"
+else
+  fail "accepted an incomplete file list"
+fi
+
 # The remedy differs by file kind, and advice that does not apply is advice
 # nobody follows.
 W="$(repo over-workflow)"
