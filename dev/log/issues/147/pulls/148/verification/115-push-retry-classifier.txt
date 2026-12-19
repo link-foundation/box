@@ -1,0 +1,41 @@
+== Part 1: permanent failures are not retried ==
+  PASS: expired PAT (the observed login error)
+  PASS: oauth token fetch (the observed push error)
+  PASS: authentication required
+  PASS: no basic auth credentials
+  PASS: insufficient_scope
+  PASS: unknown repository
+  PASS: matching is case-insensitive
+== Part 2: transient failures stay retryable ==
+  PASS: transient GHCR 403 (issue #78)
+  PASS: first-time package creation 403
+  PASS: registry 500
+  PASS: rate limit
+  PASS: connection reset
+  PASS: EOF
+  PASS: transient OAuth failure: 429 Too Many Requests
+  PASS: transient OAuth failure: 503 Service Unavailable
+  PASS: transient OAuth failure: unexpected EOF
+  PASS: transient OAuth failure: i/o timeout
+  PASS: transient OAuth failure: connection reset by peer
+  PASS: token service refused the request
+  PASS: empty output
+== Part 3: the retry loop uses the classifier ==
+  PASS: retry script sources the classifier
+  PASS: retry script consults is_non_retryable_push_failure
+  PASS: push output is captured through capture_and_stream
+  PASS:   the retired tee /dev/stderr idiom is gone from the retry loop
+  PASS: an actionable annotation is emitted
+  PASS: permanent failure still exits non-zero
+  PASS: permanent failure pushes exactly once
+  PASS: permanent failure explains how to rotate the token
+  PASS: permanent failure does not claim attempts were exhausted
+  PASS: the banner printed before the push survives in the caller's log
+  PASS:   and the push's own output is streamed into the same log
+  PASS:   and the captured copy is what the classifier read
+  PASS: transient failure exits non-zero after retrying
+  PASS: transient failure uses every attempt
+  PASS: DOCKER_PUSH_FORCE_RETRY restores the old behaviour
+
+35 passed, 0 failed
+RESULT: PASS - permanent registry failures are no longer retried

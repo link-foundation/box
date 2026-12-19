@@ -52,6 +52,7 @@
 #   DOCKERHUB_IMAGE_NAME   namespace/name on Docker Hub (required)
 #   DOCKERHUB_USERNAME     Docker Hub account
 #   DOCKERHUB_TOKEN        Docker Hub personal access token
+#   DOCKERHUB_LOGIN_OUTCOME  workflow login result, unset for local CLI use
 #   DOCKERHUB_REQUIRED     1 (default) to treat Docker Hub as a release target
 #   ALLOW_PRIVATE_GHCR     1 to downgrade a private GHCR package to a warning
 #   BOX_VERBOSE=1          trace decisions without credential values
@@ -206,9 +207,9 @@ check_push() {
   elif [ -n "${DOCKERHUB_OIDC_CONNECTIONID:-}" ]; then
     remedy="Check the Docker Hub OIDC connection, organization and id-token: write permission."
   else
-    remedy="Create a Read & Write Docker Hub personal access token for DOCKERHUB_USERNAME and replace the DOCKERHUB_TOKEN Actions secret."
+    remedy="Create a Read & Write Docker Hub personal access token for DOCKERHUB_USERNAME and replace the effective DOCKERHUB_TOKEN Actions secret (repository override or organization secret)."
   fi
-  remedy+=" See docs/RELEASING.md and re-run the release."
+  remedy+=" See docs/RELEASING.md and rerun all jobs on the latest applicable release push."
   [ "$required" = "1" ] || level="warning"
 
   # Raw xtrace cannot be used in a function whose positional parameters hold
@@ -217,11 +218,10 @@ check_push() {
   # useful diagnostic path without ever formatting the value (issue #125).
   if [ -n "$secret" ]; then
     preflight_trace "${label}: environment credential configured"
-  else
+  elif [[ ! -v DOCKERHUB_LOGIN_OUTCOME || ("$label" = "Docker Hub" && "$DOCKERHUB_LOGIN_OUTCOME" = success) ]]; then
+    # Local invocations can use a prior docker login. In Actions, require
+    # proof that the current job established the trusted publishing login.
     preflight_trace "${label}: no environment credential; checking Docker config"
-  fi
-
-  if [ -z "$secret" ]; then
     local from_config
     from_config="$(docker_config_credentials "$registry")"
     if [ -n "$from_config" ]; then
@@ -256,6 +256,9 @@ check_push() {
         "${detail} ${remedy}"
       ;;
     insufficient-scope)
+      if [ "$label" = "Docker Hub" ]; then
+        remedy="Check repository access and the push scope for this namespace. See docs/RELEASING.md."
+      fi
       row "$label" "$registry/$repository" "no write access" "$detail"
       annotate "$level" "${label} credential cannot write" \
         "${detail} ${remedy}"

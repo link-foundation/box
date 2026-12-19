@@ -589,20 +589,37 @@ registry_probe_push() {
         status="$(registry_probe_status "$response")"
         REGISTRY_PROBE_DETAIL+="; cancellation HTTP ${status}"
       else
-        if [ "$location" = "$collection" ]; then
-          registry_probe_trace "cleanup skipped: missing Location or empty session"
-        elif [[ "$location" != "$collection"* ]]; then
-          registry_probe_trace "cleanup skipped: outside repository upload collection"
-        else
-          registry_probe_trace "cleanup skipped: unsafe session syntax (length ${#session})"
-        fi
+        # Classify the rejected shape without logging a signed URL, its
+        # query or any part of the session identifier.
+        case "$location" in
+          "$collection") registry_probe_trace "cleanup skipped: missing Location or empty session" ;;
+          "$collection"*)
+            case "$session" in
+              "") registry_probe_trace "cleanup skipped: no session before query" ;;
+              */*) registry_probe_trace "cleanup skipped: nested path" ;;
+              *%*) registry_probe_trace "cleanup skipped: encoded session" ;;
+              *) registry_probe_trace "cleanup skipped: unsafe session syntax (length ${#session})" ;;
+            esac
+            ;;
+          "$api"/*) registry_probe_trace "cleanup skipped: same registry, different upload collection" ;;
+          *) registry_probe_trace "cleanup skipped: outside registry origin" ;;
+        esac
         REGISTRY_PROBE_DETAIL+="; no safe upload URL for cancellation"
       fi
       REGISTRY_PROBE_STATE="ok"
       ;;
     401)
-      REGISTRY_PROBE_DETAIL="${registry} rejected the push-scoped token for ${repository} (HTTP 401)"
-      REGISTRY_PROBE_STATE="invalid-credentials"
+      # The token service can issue a pull-only token for a push request.
+      # Honor the registry challenge before suggesting credential rotation.
+      local challenge
+      challenge="$(registry_probe_header WWW-Authenticate "$response")"
+      if [[ "$challenge" =~ (^|[[:space:],])error[[:space:]]*=[[:space:]]*\"?insufficient_scope\"?([[:space:],]|$) ]]; then
+        REGISTRY_PROBE_DETAIL="${registry} denied push scope on ${repository} (HTTP 401)"
+        REGISTRY_PROBE_STATE="insufficient-scope"
+      else
+        REGISTRY_PROBE_DETAIL="${registry} rejected the push-scoped token for ${repository} (HTTP 401)"
+        REGISTRY_PROBE_STATE="invalid-credentials"
+      fi
       ;;
     403)
       REGISTRY_PROBE_DETAIL="${registry} authenticated the credential but denied write on ${repository} (HTTP 403)"

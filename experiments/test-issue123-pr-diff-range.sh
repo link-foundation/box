@@ -183,6 +183,18 @@ check "changeset gate fails on a code change with no changeset" \
   "$([ "$STATUS" = 1 ] && echo true || echo false)" "exit=$STATUS"
 check "  and names the defect" "$(contains "$OUT" 'No changeset found')"
 
+W="$(branch_from "$ROOT" moved-script)"
+git -C "$W" mv scripts/build.sh docs/example.md
+commit_all "$W"
+gate "$W" check-changeset-required.sh
+check "moving a script into docs still removes shipped code" "$(contains "$OUT" 'No changeset found')"
+
+W="$(branch_from "$ROOT" quoted-script)"
+echo change >"$W/scripts/é.sh"
+commit_all "$W"
+gate "$W" check-changeset-required.sh
+check "a Git-quoted script path needs a changeset" "$(contains "$OUT" 'No changeset found')"
+
 W="$(branch_from "$ROOT" code-with-changeset)"
 echo "change" >>"$W/scripts/build.sh"
 printf -- '---\nbump: patch\n---\n\nA change.\n' >"$W/.changeset/fix.md"

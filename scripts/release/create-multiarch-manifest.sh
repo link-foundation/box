@@ -131,12 +131,18 @@ verify_tag() {
 
   [ "$MANIFEST_VERIFY" = "1" ] || return 0
 
-  if ! raw="$(docker buildx imagetools inspect --raw "$target" 2>&1)"; then
+  if ! raw="$(docker buildx imagetools inspect --raw "$target")"; then
     warn "Multi-arch manifest not verified" \
-      "Published ${target} but could not read it back: $(printf '%s' "$raw" | tr '\n' ' ' | cut -c1-200). check-publication.sh re-checks this anonymously after the release."
+      "Published ${target} but could not read it back. See the inspection diagnostic above. check-publication.sh re-checks this anonymously after the release."
     return 0
   fi
 
+  # Use the same evidence standard here as the anonymous post-release
+  # probe. Keep buildx warnings on stderr, outside the JSON document.
+  if ! registry_probe_valid_manifest "$raw"; then
+    MISSING_DETAIL="${target} returned an invalid manifest or index"
+    return 1
+  fi
   platforms="$(registry_probe_manifest_platforms "$raw")"
   missing="$(registry_probe_missing_platforms "$MANIFEST_PLATFORMS" "$platforms")"
 
@@ -207,7 +213,7 @@ fi
 
 MESSAGE="Could not publish multi-arch manifest(s): ${FAILED[*]}. The per-architecture tags were pushed and remain pullable by their -${MANIFEST_ARCHES// /\/-} suffix; only the combined manifest list is missing."
 if [ -n "${MISSING_DETAIL:-}" ]; then
-  MESSAGE="Multi-arch manifest(s) do not carry ${MANIFEST_PLATFORMS}: ${MISSING_DETAIL}. A tag that resolves with half the architectures the release built is not published - an arm64 user pulling it gets 'no matching manifest for linux/arm64' (issue #119)."
+  MESSAGE="Could not verify ${MANIFEST_PLATFORMS} for ${FAILED[*]}. ${MISSING_DETAIL}."
 fi
 
 if [ "$MANIFEST_REQUIRED" = "1" ]; then

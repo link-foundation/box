@@ -1,0 +1,23 @@
+== Part 1: a published base image passes ==
+  PASS: exits 0 when the manifest resolves
+  PASS: inspects the image without pulling it
+  PASS: does not emit an error annotation
+== Part 2: a missing base image fails, and says why ==
+  PASS: exits 1 when the manifest is absent
+  PASS: emits a GitHub error annotation
+  PASS: names the missing image
+  PASS: names the consumer, not the Dockerfile
+  PASS: explicitly says this is not a Dockerfile error
+  PASS: points at the skipped-vs-failed ambiguity (RC-4)
+  PASS: unreachable registry also stops the build
+  PASS: a 503 does not assert absence
+  PASS: a 503 reports the inspection problem
+== Part 3: usage ==
+  PASS: no arguments is a usage error
+== Part 4: both dind jobs run the preflight before building ==
+  PASS: preflight is wired into both dind jobs
+  PASS: build-dind-amd64 asserts the base image before building
+  PASS: build-dind-arm64 asserts the base image before building
+
+16 passed, 0 failed
+RESULT: PASS - a missing base image is reported once, before the build

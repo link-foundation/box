@@ -34,7 +34,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # every release build, so a change to one of them changes the pipeline exactly
 # as a change to a workflow does. `.githooks/` is here for the same reason -
 # it is the contributor-facing half of the same checks.
-CODE_PATH_REGEX='^(Dockerfile|VERSION|scripts/|ubuntu/|\.github/workflows/|\.github/actions/|\.githooks/)'
+# Git may quote paths containing non-ASCII or control characters.
+CODE_PATH_REGEX='^"?(Dockerfile|VERSION|scripts/|ubuntu/|\.github/workflows/|\.github/actions/|\.githooks/)'
 
 HEAD_REF="${GITHUB_HEAD_REF:-}"
 

@@ -1,0 +1,11 @@
+Published manifest example/box:latest is missing linux/arm64
+js with annotation=false exit=1
+js with annotation=true exit=0
+  Platform: linux/amd64
+rust with annotation=false exit=1
+  Platform: linux/amd64
+    com.example.sourcePlatform: linux/arm64
+rust with annotation=true exit=0
+python with annotation=false exit=1
+python with annotation=true exit=0
+Box missing: linux/arm64

@@ -1,0 +1,36 @@
+== Part 1: an index answers with the platforms of its children ==
+PASS: ghcr.io/link-foundation/box:2.7.0 -> [linux/amd64 linux/arm64]
+PASS: the media type the registry served is reported alongside the platforms
+PASS: konard/box:latest -> [linux/amd64]
+PASS: a single-architecture index still resolves - which is why resolving is not the check
+PASS: konard/box:decoy -> [linux/amd64]
+PASS: konard/box:2.4.0 -> [linux/amd64 linux/arm64]
+PASS: konard/box:2.6.0 -> [linux/amd64 linux/arm64]
+PASS: the media type falls back to the one declared in the manifest body
+
+== Part 2: attestation manifests are not architectures ==
+PASS: konard/box:2.7.0 -> [linux/amd64]
+
+== Part 3: a plain manifest declares no platform ==
+PASS: ghcr.io/link-foundation/box:20260907 -> [linux/amd64]
+PASS: registry_probe_pull does not fetch config blobs
+PASS: an index costs no second request
+
+== Part 4: states that cannot have a platform cost nothing ==
+PASS: konard/box-dind:2.7.0 -> missing, no platforms, no blob request
+PASS: ghcr.io/link-foundation/private:2.7.0 -> private, no platforms, no blob request
+PASS: ghcr.io/link-foundation/limited:2.7.0 -> unknown, no platforms, no blob request
+PASS: an unreadable config blob leaves the platforms unknown, not wrong
+
+== Part 5: missing coverage is computed, not eyeballed ==
+PASS: want [linux/amd64 linux/arm64] got [linux/amd64 linux/arm64] -> missing []
+PASS: want [linux/amd64 linux/arm64] got [linux/amd64] -> missing [linux/arm64]
+PASS: want [linux/amd64 linux/arm64] got [] -> missing [linux/amd64 linux/arm64]
+PASS: want [linux/amd64] got [linux/amd64 linux/arm64] -> missing []
+PASS: want [linux/arm64] got [linux/amd64] -> missing [linux/arm64]
+
+== Part 6: the platform probe answers through globals ==
+PASS: registry_probe_platforms prints nothing, so it is never run in a subshell
+
+passed: 22
+failed: 0

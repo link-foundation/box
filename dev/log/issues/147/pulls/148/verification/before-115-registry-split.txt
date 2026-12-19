@@ -1,0 +1,35 @@
+== Part 1: build steps push GHCR only ==
+PASS: no build step lists a Docker Hub tag as a push target
+PASS: no buildx-retry invocation passes a Docker Hub --tag
+PASS: docker/metadata-action emits GHCR image names only
+PASS: metadata-action check completed
+
+== Part 2: base images resolve from GHCR ==
+PASS: all 18 base-image outputs resolve from GHCR
+PASS: no base-image output resolves from Docker Hub
+
+== Part 3: every Docker Hub write is guarded on the login outcome ==
+PASS: all 17 Docker Hub write steps are guarded on the login outcome
+PASS: Docker Hub guard check completed
+
+== Part 4: every image-building job mirrors what it published ==
+PASS: all 10 image-building jobs mirror to Docker Hub
+PASS: mirror coverage check completed
+
+== Part 5: the mirror script degrades instead of failing the release ==
+PASS: a successful mirror exits 0
+PASS: a successful mirror runs imagetools once
+PASS: the mirror copies the GHCR ref to every Docker Hub tag
+PASS: a permanent auth failure still exits 0 (GHCR release is already published)
+PASS: a permanent auth failure is not retried
+PASS: a failed mirror emits a warning annotation
+PASS: the warning states that the GHCR release is unaffected
+PASS: a transient failure still exits 0
+FAIL: a transport error cannot diagnose an expired token
+PASS: a transient failure is retried MAX_RETRIES times
+PASS: MIRROR_REQUIRED=1 turns a mirror failure into a job failure
+PASS: MIRROR_REQUIRED=1 emits an error annotation
+
+==================================================
+passed: 18
+failed: 1

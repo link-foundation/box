@@ -1,0 +1,77 @@
+title:	Check for all false positives, false negatives, warnings and errors in CI/CD and fix them all
+state:	OPEN
+author:	konard (Konstantin Diachenko)
+labels:	bug
+comments:	0
+assignees:
+projects:
+milestone:
+issue-type:	Bug
+parent:
+sub-issues:
+sub-issues-completed:
+blocked-by:
+blocking:
+number:	147
+--
+### Recent CI/CD runs on `main`
+
+| Workflow | Status | Conclusion | Commit | Run |
+| --- | --- | --- | --- | --- |
+| Docs | completed | success | `0641c77` | [run](https://github.com/link-foundation/box/actions/runs/50487160395) |
+| File sizes | completed | success | `0641c77` | [run](https://github.com/link-foundation/box/actions/runs/50487160463) |
+| Links | completed | success | `0641c77` | [run](https://github.com/link-foundation/box/actions/runs/50487160398) |
+| Measure Disk Space and Update README | completed | success | `0641c77` | [run](https://github.com/link-foundation/box/actions/runs/50487160345) |
+| Merge pull request #146 from link-foundation/issue-145-b2437a499ade
+
+Verify release targets and keep CI checks independent (issue #145) | completed | failure | `0641c77` | [run](https://github.com/link-foundation/box/actions/runs/50487160470) |
+| Scripts | completed | success | `0641c77` | [run](https://github.com/link-foundation/box/actions/runs/50487160423) |
+| Dockerfiles | completed | success | `0641c77` | [run](https://github.com/link-foundation/box/actions/runs/50487160325) |
+| Security | completed | success | `0641c77` | [run](https://github.com/link-foundation/box/actions/runs/50487160331) |
+| Workflows | completed | success | `0641c77` | [run](https://github.com/link-foundation/box/actions/runs/50487160329) |
+
+Use all the best practices from CI/CD templates (check full file tree to compare for all GitHub workflow and CI/CD scripts file), if the same issue is found in template report issue also in templates:
+
+- https://github.com/link-foundation/js-ai-driven-development-pipeline-template
+- https://github.com/link-foundation/rust-ai-driven-development-pipeline-template
+- https://github.com/link-foundation/python-ai-driven-development-pipeline-template
+- https://github.com/link-foundation/php-ai-driven-development-pipeline-template
+
+We should compare all files, so we don't have more CI/CD errors in the future and reuse all the best practices from these templates.
+
+Follow the CI/CD best practices collected in [https://github.com/link-assistant/hive-mind/blob/main/docs/CI-CD-BEST-PRACTICES.md](https://github.com/link-assistant/hive-mind/blob/main/docs/CI-CD-BEST-PRACTICES.md).
+
+Please plan and execute everything in this single pull request, you have unlimited time and context, as context auto-compacts and you can continue indefinitely, until it is each and every requirement fully addressed, and everything is totally done.
+
+---
+
+<details>
+<summary>Context collected by <code>/fix --ci-cd</code></summary>
+
+- **Repository:** [link-foundation/box](https://github.com/link-foundation/box)
+- **Default branch:** `main`
+- **Latest commit:** `93858c8` ([commit](https://github.com/link-foundation/box/commit/93858c8432be5b3ee93c99aec0a8f43912c55da5)) — chore: update component disk space measurements (13209.0MB total)
+- **CI/CD runs found:** 9 (1 not passing)
+
+**Detected languages**
+
+- **Shell** — 41.7%
+- **JavaScript** — 31.7%
+- **Rust** — 8.6%
+- **Python** — 8.4%
+- **HTML** — 5.4%
+- **PHP** — 3.4%
+- **Dockerfile** — 0.9%
+
+**Recommended CI/CD templates**
+
+Apply the best practices from these templates, in priority order (most-used language first):
+
+1. **JavaScript / TypeScript** — [link-foundation/js-ai-driven-development-pipeline-template](https://github.com/link-foundation/js-ai-driven-development-pipeline-template) _(detected: JavaScript)_
+2. **Rust** — [link-foundation/rust-ai-driven-development-pipeline-template](https://github.com/link-foundation/rust-ai-driven-development-pipeline-template) _(detected: Rust)_
+3. **Python** — [link-foundation/python-ai-driven-development-pipeline-template](https://github.com/link-foundation/python-ai-driven-development-pipeline-template) _(detected: Python)_
+4. **PHP** — [link-foundation/php-ai-driven-development-pipeline-template](https://github.com/link-foundation/php-ai-driven-development-pipeline-template) _(detected: PHP)_
+
+Other detected languages without a dedicated template: Shell, HTML, Dockerfile.
+
+</details>

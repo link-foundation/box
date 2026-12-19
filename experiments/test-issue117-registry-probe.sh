@@ -248,6 +248,11 @@ else
   fail "redact the rest of the 401 response"
 fi
 
+fixture GET "${DH_TOKEN}&scope=repository:konard/box:pull,push" 200 '{"token":"fixture"}'
+fixture POST 'https://registry-1.docker.io/v2/konard/box/blobs/uploads/' 401 \
+  '{"errors":[{"code":"UNAUTHORIZED"}]}' 'Www-Authenticate: Bearer realm="https://auth.docker.io/token",error="insufficient_scope"'
+check_push docker.io konard/box insufficient-scope
+
 # ghcr.io answers 200 with base64 of the credential for any scope, so the token
 # request proves nothing and the blob upload session is the real check. This
 # fixture is the transcript recorded in
@@ -309,8 +314,20 @@ for location in 'id.part?state=opaque' '/v2/link-foundation/box/blobs/uploads/id
   fi
 done
 
-# A 401 on the write is a rejected credential; a 403 is a credential without
-# the scope. Collapsing them would send someone to rotate a working token.
+# The main log only told us that cleanup was skipped. Identify the shape
+# without exposing even part of the signed upload location.
+fixture POST "$collection" 202 '' 'Location: /v2/link-foundation/box/blobs/uploads/id/opaque?sig=secret'
+trace="$(BOX_VERBOSE=1 registry_probe_push ghcr.io link-foundation/box 2>&1)"
+if [[ "$trace" == *"nested path"* && "$trace" != *opaque* && "$trace" != *secret* ]]; then
+  pass "verbose cleanup diagnosis omits the signed URL"
+else
+  fail "verbose cleanup diagnosis must report the reason safely"
+fi
+if [ -n "$(BOX_VERBOSE=0 registry_probe_push ghcr.io link-foundation/box 2>&1)" ]; then
+  fail "cleanup tracing is opt-in"
+fi
+
+# Without a scope challenge a 401 still reports token rejection.
 fixture POST 'https://ghcr.io/v2/link-foundation/box/blobs/uploads/' 401 ''
 check_push ghcr.io link-foundation/box invalid-credentials
 

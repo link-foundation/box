@@ -214,6 +214,11 @@ fi
 : >"$STUB_DIR/calls"
 run_mirror transient
 check "$?" "a transient failure still exits 0"
+if grep -qi 'expired' "$STUB_DIR/out"; then
+  fail "a transport error cannot diagnose an expired token"
+else
+  pass "a transport error does not diagnose an expired token"
+fi
 CALLS=$(wc -l <"$STUB_DIR/calls" | tr -d '[:space:]')
 if [ "$CALLS" = "3" ]; then
   pass "a transient failure is retried MAX_RETRIES times"

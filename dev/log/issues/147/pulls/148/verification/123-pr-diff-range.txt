@@ -1,0 +1,85 @@
+== Part 1: every caller goes through the one helper ==
+  ok   scripts/release/pr-diff-range.sh exists
+  ok   helper defines pr_base_ref()
+  ok   helper defines pr_ensure_base_ref()
+  ok   helper defines pr_range_error()
+  ok   helper defines pr_changed_files()
+  ok   helper defines pr_changed_files_with_status()
+  ok   helper defines pr_diff()
+  ok   scripts/release/check-version.sh sources pr-diff-range.sh
+  ok   scripts/release/validate-changeset.sh sources pr-diff-range.sh
+  ok   scripts/release/check-changeset-required.sh sources pr-diff-range.sh
+  ok   no tracked file builds the origin/BASE...HEAD range by hand
+  ok   release.yml's changeset-check step is one script call
+  ok   release.yml's version-check step is one script call
+  ok   release.yml no longer greps a diff inline
+  ok   release.yml job version-check checks out with fetch-depth: 0
+  ok   release.yml job changeset-check checks out with fetch-depth: 0
+
+== Part 2: with a range that resolves, each gate answers correctly ==
+  ok   check-version.sh fails on a hand-edited VERSION
+  ok   check-version.sh names the defect
+  ok   check-version.sh passes when VERSION is untouched
+  ok   check-version.sh skips the pipeline's own release branch
+  ok     and says so
+  ok   changeset gate fails on a code change with no changeset
+  ok     and names the defect
+  ok   moving a script into docs still removes shipped code
+  ok   a Git-quoted script path needs a changeset
+  ok   changeset gate passes on a code change with a changeset
+  ok   changeset gate does not ask a docs-only pull request for one
+  ok     and says why
+  ok   a change to a composite action needs a changeset
+  ok   an unparseable bump type is rejected
+  ok     by the format check, not the presence check
+  ok   a nested .changeset/ belonging to another project is not this gate's subject
+  ok     it is reported as no changeset, not as an invalid one
+  ok     and the gate never names the foreign file
+  ok   a foreign changeset beside a valid own one does not fail the release
+  ok   a file below .changeset/ is not validated, because it is not applied
+  ok   apply-changesets.sh still reads only the top level
+  ok   validate-changeset.sh anchors its path pattern at the repository root
+  ok   a changeset path containing a space is still read whole
+  ok   a hostile path is printed with command processing stopped
+  ok     the marker precedes the path
+
+== Part 3: with a range that does not resolve, no gate reports success ==
+  ok   check-version.sh fails when git cannot compare
+  ok     and says so rather than reporting the tree clean
+  ok     and names the usual cause
+  ok   validate-changeset.sh fails when git cannot compare
+  ok     and says so rather than reporting the tree clean
+  ok     and names the usual cause
+  ok   check-changeset-required.sh fails when git cannot compare
+  ok     and says so rather than reporting the tree clean
+  ok     and names the usual cause
+  ok   the range error goes to stderr
+  ok     and not to stdout
+
+== Part 4: a missing local ref is fetched rather than reported ==
+  ok   the helper fetches a base ref that is only missing locally
+  ok     and answers the real question
+  ok     without complaining that it could not compare
+
+== Part 5: the trace says what the answer was computed from, and only on request ==
+  ok   with the switch off the gate emits no trace
+  ok   with the switch on the trace names the range
+  ok     and how many paths came back
+  ok     and reports the base ref it found
+  ok     on stderr, never on stdout
+  ok   BOX_VERBOSE=1 is the same switch
+  ok     and PR_DIFF_RANGE_VERBOSE=0 overrides it
+  ok   a hostile base branch name is printed with commands stopped
+  ok     and the gate refuses to answer for it
+
+== Part 6: the assertions above fail when the fix is removed ==
+  ok   mutation no-range-check applies to the shipped script
+  ok     removing the range check makes check-version.sh pass in silence
+  ok   mutation error-on-stdout applies to the shipped script
+  ok     printing the annotation to stdout loses it
+  ok   mutation unguarded-print applies to the shipped script
+  ok     dropping the guard prints the hostile path unbracketed
+  ok   mutation narrow-paths applies to the shipped script
+  ok     narrowing the path set lets a composite action through
+
+== 72 passed, 0 failed ==

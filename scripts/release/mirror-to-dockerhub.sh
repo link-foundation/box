@@ -104,7 +104,7 @@ for attempt in $(seq 1 "$MAX_RETRIES"); do
   fi
 done
 
-MESSAGE="Could not mirror ${SOURCE} to Docker Hub (${TARGETS[*]}). The image IS published on GHCR and is usable from there; only the Docker Hub copy is missing. The most likely cause is an expired or revoked DOCKERHUB_TOKEN - see docs/case-studies/issue-82/CASE-STUDY.md for the rotation runbook."
+MESSAGE="Could not mirror ${SOURCE} to Docker Hub (${TARGETS[*]}). The source IS published on GHCR. Check the registry response above and the anonymous publication report. See docs/RELEASING.md."
 
 if [ "$MIRROR_REQUIRED" = "1" ]; then
   echo "::error title=Docker Hub mirror failed::${MESSAGE}"

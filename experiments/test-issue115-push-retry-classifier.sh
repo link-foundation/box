@@ -76,6 +76,10 @@ check "rate limit" \
 check "connection reset" \
   "$(classify 'net/http: TLS handshake timeout')" "retryable"
 check "EOF" "$(classify 'unexpected EOF')" "retryable"
+for cause in "429 Too Many Requests" "503 Service Unavailable" "unexpected EOF" "i/o timeout" "connection reset by peer"; do
+  check "transient OAuth failure: $cause" "$(classify "failed to fetch oauth token: $cause")" "retryable"
+done
+check "token service refused the request" "$(classify 'failed to fetch oauth token: 401 Unauthorized')" "non-retryable"
 check "empty output" "$(classify '')" "retryable"
 
 echo "== Part 3: the retry loop uses the classifier =="

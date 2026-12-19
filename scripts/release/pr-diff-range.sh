@@ -154,7 +154,8 @@ pr_changed_files() {
   # no merge base exists, which is a state a gate must not treat as "clean".
   pr_trace "range origin/${base}...HEAD merge-base $(git merge-base "origin/${base}" HEAD 2>/dev/null) pathspec ${*:-<all>}"
 
-  out="$(git diff --name-only "origin/${base}...HEAD" "$@" 2>&1)"
+  # Include the deleted source when code moves outside a gated directory.
+  out="$(git diff --no-renames --name-only "origin/${base}...HEAD" "$@" 2>&1)"
   status=$?
 
   if [ "$status" -ne 0 ]; then
