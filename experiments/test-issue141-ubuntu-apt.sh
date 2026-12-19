@@ -41,8 +41,9 @@ SHA256: $(printf x | sha256sum | cut -d' ' -f1)
 Description: Ubuntu package fixture
 
 PACKAGES
+# Use a fixed past date. The clock suite stubs date(1), while APT uses system time.
 cat >Release <<RELEASE
-Date: $(date -Ru)
+Date: Wed, 01 Jan 2020 00:00:00 +0000
 SHA256:
  $(sha256sum Packages | cut -d' ' -f1) $(wc -c <Packages) Packages
 RELEASE
