@@ -132,7 +132,10 @@ fixture GET 'https://ghcr.io/v2/astral-sh/uv/manifests/0.9.0' 200 '{"schemaVersi
 check_pull 'ghcr.io/astral-sh/uv:0.9.0' published
 
 # Neither a proxy page nor a bad token exchange proves public access.
-for invalid in '<html>Sign in</html>' '{}' '{"schemaVersion":2,"manifests":[]}' '{"schemaVersion":2,"manifests":[{}]}'; do
+for invalid in '<html>Sign in</html>' '{}' '{"schemaVersion":2,"manifests":[]}' '{"schemaVersion":2,"manifests":[{}]}' \
+  '{"schemaVersion":2,"manifests":[{"digest":"sha256:abc","platform":"bogus"}]}' \
+  '{"schemaVersion":2,"manifests":[{"digest":"sha256:abc","annotations":42}]}' \
+  '{"schemaVersion":2,"config":{"digest":"sha256:abc"},"layers":[],"manifests":[{"digest":"sha256:abc"}]}'; do
   fixture GET 'https://ghcr.io/v2/astral-sh/uv/manifests/invalid' 200 "$invalid"
   check_pull 'ghcr.io/astral-sh/uv:invalid' unknown
 done
@@ -286,6 +289,12 @@ fi
 # Relative upload IDs and signed queries must stay intact. Never follow
 # traversal, another collection, or a scheme-relative URL.
 collection=https://ghcr.io/v2/link-foundation/box/blobs/uploads/
+reset_requests
+fixture POST "$collection" 202 'Location: id.part?state=opaque'
+check_push ghcr.io link-foundation/box ok
+if grep -q '^DELETE ' "$REQUESTS_LOG"; then
+  fail "a line in a response body cannot supply the upload Location"
+fi
 for location in 'id.part?state=opaque' '/v2/link-foundation/box/blobs/uploads/id.part?state=opaque' "${collection}id.part?state=opaque" '..' '../other' '%2e%2e' '//other.invalid/u' '/v2/other/blobs/uploads/id'; do
   reset_requests
   fixture POST "$collection" 202 '' "Location: $location"

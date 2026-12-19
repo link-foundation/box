@@ -195,8 +195,11 @@ registry_probe_status() { printf '%s' "${1%%$'\n'*}"; }
 
 # registry_probe_headers RESPONSE - the header block, one header per line.
 registry_probe_headers() {
-  local rest="${1#*$'\n'}"
-  printf '%s' "${rest%%$'\n\n'*}"
+  # Split before removing the status. With zero headers the status newline
+  # is the first half of the separator.
+  local head="${1%%$'\n\n'*}"
+  [[ "$head" == *$'\n'* ]] || return 0
+  printf '%s' "${head#*$'\n'}"
 }
 
 # registry_probe_header NAME RESPONSE - one header value, or "".
@@ -225,9 +228,12 @@ registry_probe_token() {
 registry_probe_valid_manifest() {
   jq -se '
     def descriptor: .digest | strings | test("^[a-zA-Z0-9_+-]+:[a-zA-Z0-9_=-]+$");
+    def optional_object: . == null or type == "object";
     length == 1 and (.[0] | .schemaVersion == 2 and
       (if has("manifests") then
-         (.manifests | type == "array" and length > 0 and all(.[]; descriptor // false))
+         (has("config") or has("layers") | not) and
+         (.manifests | type == "array" and length > 0 and
+           all(.[]; (descriptor // false) and (.platform | optional_object) and (.annotations | optional_object)))
        else
          (.config | descriptor) and (.layers | type == "array" and all(.[]; descriptor // false))
        end))' <<<"$1" >/dev/null 2>&1
