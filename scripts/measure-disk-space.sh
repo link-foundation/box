@@ -638,18 +638,47 @@ measure_install "NVM + Node.js ${NODE_MAJOR}" "Runtime" install_nvm_node
 export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
 
+# These scripts must also work standalone. test-issue142-pyenv.sh exercises
+# each copy. Stage all four clones together so a failed plugin cannot leave
+# a partial ~/.pyenv that the installer refuses to resume.
+bootstrap_pyenv() (
+  if [[ -e "$HOME/.pyenv" || -L "$HOME/.pyenv" ]]; then
+    [[ -x "$HOME/.pyenv/bin/pyenv" ]] || { echo "Incomplete existing ~/.pyenv" >&2; exit 1; }
+    exit 0
+  fi
+  stage=$(mktemp -d "$HOME/.pyenv-stage.XXXXXXXX") || exit 1
+  trap 'rm -rf "$stage"' EXIT
+  curl -fsSL --retry 2 --retry-delay 2 https://raw.githubusercontent.com/pyenv/pyenv-installer/master/bin/pyenv-installer >"$stage/install" || exit 1
+  for attempt in 1 2 3; do
+    if PYENV_ROOT="$stage/root" PATH="$stage/root/bin:$PATH" bash "$stage/install" >"$stage/log" 2>&1; then
+      [[ -x "$stage/root/bin/pyenv" ]] || { echo "Installer did not provide pyenv" >&2; exit 1; }
+      mv -Tn "$stage/root" "$HOME/.pyenv" && [[ ! -e "$stage/root" ]] || exit 1
+      exit 0
+    fi
+    cat "$stage/log" >&2
+    if [[ $attempt == 3 ]] || ! grep -Eiq 'timed? out|timeout|connection reset|early EOF|could not resolve host|HTTP (502|503|504)' "$stage/log"; then
+      exit 1
+    fi
+    echo "Transient pyenv clone failure on attempt $attempt of 3, retrying" >&2
+    rm -rf "$stage/root"
+    sleep "$((attempt * 2))"
+  done
+)
+
 # --- Pyenv + Python ---
 install_pyenv_python() {
   export PYENV_ROOT="$HOME/.pyenv"
   export PATH="$PYENV_ROOT/bin:$PATH"
-  curl https://pyenv.run | bash || return
+  bootstrap_pyenv || return
   eval "$(pyenv init --path)"
   eval "$(pyenv init -)"
 
   LATEST_PYTHON=$(pyenv install --list | grep -E '^\s*[0-9]+\.[0-9]+\.[0-9]+$' | tail -1 | tr -d '[:space:]')
   if [ -n "$LATEST_PYTHON" ]; then
-    pyenv install "$LATEST_PYTHON"
+    pyenv install "$LATEST_PYTHON" || return
     pyenv global "$LATEST_PYTHON"
+  else
+    return 1
   fi
 }
 measure_install "Pyenv + Python (latest)" "Runtime" install_pyenv_python

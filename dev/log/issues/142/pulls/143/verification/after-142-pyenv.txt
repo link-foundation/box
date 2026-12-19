@@ -1,0 +1,44 @@
+fatal: SSL connection timeout
+Transient pyenv clone failure on attempt 1 of 3, retrying
+After the simulated timeout: status=0 attempts=2
+Permission denied
+fatal: SSL connection timeout
+Transient pyenv clone failure on attempt 1 of 3, retrying
+fatal: SSL connection timeout
+Transient pyenv clone failure on attempt 2 of 3, retrying
+fatal: SSL connection timeout
+Installer did not provide pyenv
+PASS: ubuntu/24.04/python/install.sh recovers a timeout, bounds retries and preserves existing installs
+fatal: SSL connection timeout
+Transient pyenv clone failure on attempt 1 of 3, retrying
+After the simulated timeout: status=0 attempts=2
+Permission denied
+fatal: SSL connection timeout
+Transient pyenv clone failure on attempt 1 of 3, retrying
+fatal: SSL connection timeout
+Transient pyenv clone failure on attempt 2 of 3, retrying
+fatal: SSL connection timeout
+Installer did not provide pyenv
+PASS: ubuntu/24.04/full-box/install.sh recovers a timeout, bounds retries and preserves existing installs
+fatal: SSL connection timeout
+Transient pyenv clone failure on attempt 1 of 3, retrying
+After the simulated timeout: status=0 attempts=2
+Permission denied
+fatal: SSL connection timeout
+Transient pyenv clone failure on attempt 1 of 3, retrying
+fatal: SSL connection timeout
+Transient pyenv clone failure on attempt 2 of 3, retrying
+fatal: SSL connection timeout
+Installer did not provide pyenv
+PASS: scripts/ubuntu-24-server-install.sh recovers a timeout, bounds retries and preserves existing installs
+fatal: SSL connection timeout
+Transient pyenv clone failure on attempt 1 of 3, retrying
+After the simulated timeout: status=0 attempts=2
+Permission denied
+fatal: SSL connection timeout
+Transient pyenv clone failure on attempt 1 of 3, retrying
+fatal: SSL connection timeout
+Transient pyenv clone failure on attempt 2 of 3, retrying
+fatal: SSL connection timeout
+Installer did not provide pyenv
+PASS: scripts/measure-disk-space.sh recovers a timeout, bounds retries and preserves existing installs

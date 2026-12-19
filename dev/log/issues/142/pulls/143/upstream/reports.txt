@@ -2,3 +2,4 @@ https://github.com/link-foundation/js-ai-driven-development-pipeline-template/is
 https://github.com/link-foundation/rust-ai-driven-development-pipeline-template/issues/328
 https://github.com/link-foundation/php-ai-driven-development-pipeline-template/issues/80
 https://github.com/link-foundation/python-ai-driven-development-pipeline-template/issues/208
+https://github.com/pyenv/pyenv-installer/issues/176
