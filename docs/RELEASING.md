@@ -18,8 +18,11 @@ mirror steps, and finished **green**. Two releases (2.5.0, 2.6.0) went nowhere
 and nobody found out for months.
 
 `scripts/release/preflight-credentials.sh` runs first, before any build, and on
-`main` it exits non-zero when a target cannot be written. On a pull request it
-runs in `--mode report`: a fork has no secrets and must still be able to build.
+`main` it exits non-zero when a target cannot be written. Publishing dispatches also require `main`.
+Pull requests and manual `build-only` runs use offline preflight fixtures and
+the local image test jobs. They receive no registry write credentials.
+Drafts run fast checks. Marking a PR ready selects image builds using its
+entire diff. A manual `build-only` run tests the selected ref without publishing.
 
 ## What a release needs
 
@@ -31,6 +34,12 @@ runs in `--mode report`: a fork has no secrets and must still be able to build.
 GHCR is the registry of record precisely because its credential cannot expire
 (issue #115, RC-3). Docker Hub is a mirror: it may lag, and a lagging mirror is
 a warning. GHCR carrying nothing is an error.
+
+By default, preflight requires Docker Hub write access and the final anonymous
+check allows mirror lag. Set the repository variable `DOCKERHUB_REQUIRED=1`
+to require every mirror tag in that final check too. Set it to `0` to allow a
+GHCR release when Docker Hub credentials are unavailable. A published mirror
+with an incorrect architecture still fails in either mode.
 
 ## Trusted publishing to Docker Hub (preferred)
 
@@ -73,9 +82,12 @@ rather than falling through to a login that cannot work.
    [Docker's access token documentation](https://docs.docker.com/security/for-developers/access-tokens/)).
 2. Update the `DOCKERHUB_TOKEN` secret under
    *Settings → Secrets and variables → Actions*.
-3. Re-run the release workflow. The preflight step at the top of the run either
-   confirms the credential can write or fails within a minute, before anything
-   is built.
+3. Re-run **all jobs** of the failed push on the current `main` if it is still
+   the latest revision. This applies the pending changesets after preflight
+   succeeds. A `release-only` dispatch would republish the old version.
+   Verify both registry writes and anonymous access in the preflight summary.
+4. Schedule rotation before the next expiry. Docker requires a new token to
+   change an existing token’s expiration date.
 
 Docker Hub access tokens expire. Nothing in GitHub Actions warns you when one
 does; the login step reports `outcome=failure` and, before this change,
@@ -154,8 +166,8 @@ and it is reported as a warning, never as a missing architecture.
 
 ## Checking a release by hand
 
-Everything below runs anonymously, which is the only view that decides whether
-a release happened.
+Check published images anonymously. The separate write probe needs the
+credentials you intend to verify.
 
 ```sh
 # What can a reader pull, per registry?
@@ -169,8 +181,8 @@ GITHUB_TOKEN="$(gh auth token)" DOCKERHUB_IMAGE_NAME=konard/box \
   bash scripts/release/preflight-credentials.sh --mode report
 ```
 
-`--mode report` never fails the shell; it prints what it found and what it could
-not check. It also refuses to claim it verified anything when every credential
+`--mode report` exits zero for registry problems and preserves the release
+verdict in `ok` and `failures`. Configuration errors exit 2. It also refuses to claim it verified anything when every credential
 in the environment was absent, which is the difference between "I looked and
 found nothing wrong" and "I could not look".
 

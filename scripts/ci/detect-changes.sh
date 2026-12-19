@@ -8,7 +8,7 @@
 #
 # The single most important rule (issue #108):
 #
-#   For `pull_request` events we evaluate ONLY the PR head's latest commit, not
+#   For PR synchronize events we evaluate the PR head's latest commit, not
 #   the whole PR diff. GitHub Actions checks out a synthetic merge commit
 #   (refs/pull/N/merge) whose first parent (HEAD^1) is the base branch and
 #   whose second parent (HEAD^2) is the PR head. Comparing HEAD^2^..HEAD^2
@@ -16,7 +16,8 @@
 #   synchronize commit (a `.gitkeep`, a docs tweak, a Markdown edit) skips the
 #   expensive build+test matrix even when EARLIER commits in the same PR did
 #   change image source — those earlier commits were already exercised when
-#   they were pushed.
+#   they were pushed. Drafts run fast checks only. On ready_for_review we
+#   compare the full merge preview against its base to include draft work.
 #
 #   For `push` events (including the merge-to-main release commit) we evaluate
 #   the full pushed range so a real release build is never skipped.
@@ -32,6 +33,8 @@
 #
 # Inputs (environment):
 #   GITHUB_EVENT_NAME   - 'pull_request' | 'push' | 'workflow_dispatch' | ...
+#   PR_ACTION           - ready_for_review selects the entire diff
+#   PR_DRAFT            - true defers the image matrix until ready
 #   PR_BASE_SHA         - github.event.pull_request.base.sha (fallback only)
 #   PUSH_BEFORE_SHA     - github.event.before (push fallback)
 #   CHANGED_FILES_OVERRIDE - optional newline list of paths (skips git)
@@ -51,6 +54,15 @@ resolve_range() {
   local event="${GITHUB_EVENT_NAME:-}"
 
   if [ "$event" = "pull_request" ]; then
+    # Ready runs must include changes made while heavy tests were deferred.
+    if [ "${PR_ACTION:-}" = "ready_for_review" ]; then
+      if git rev-parse --verify -q "HEAD^2" >/dev/null 2>&1; then
+        echo "HEAD^1 HEAD"
+      elif [ -n "${PR_BASE_SHA:-}" ]; then
+        echo "$PR_BASE_SHA HEAD"
+      fi
+      return
+    fi
     # Synthetic merge commit: HEAD^1=base, HEAD^2=PR head.
     if git rev-parse --verify -q "HEAD^2" >/dev/null 2>&1; then
       if git rev-parse --verify -q "HEAD^2^" >/dev/null 2>&1; then
@@ -128,7 +140,7 @@ get_changed_files() {
 # matches REGEX < files -> echoes "true"/"false"
 matches() {
   local regex="$1"
-  if grep -qE "$regex" 2>/dev/null; then
+  if grep -E "$regex" >/dev/null; then
     echo "true"
   else
     echo "false"
@@ -214,6 +226,11 @@ main() {
   elif [ "$dind" = "true" ]; then
     should_build="true"
     reason="dind image/test changes"
+  fi
+  if [ "${GITHUB_EVENT_NAME:-}" = pull_request ] && [ "${PR_DRAFT:-}" = true ]; then
+    log "::notice::Draft PR runs fast checks. The full PR diff selects image builds on ready_for_review."
+    should_build=false
+    reason="draft PR"
   fi
   set_output should-build "$should_build"
   log ""

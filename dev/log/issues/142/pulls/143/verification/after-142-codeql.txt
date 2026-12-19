@@ -1,0 +1,8 @@
+PASS: rejected Missing CodeQL SARIF
+PASS: rejected Missing CodeQL interpreter
+CodeQL result gate: 1 clean report(s)
+PASS: rejected test-rule
+PASS: rejected unsuccessful invocation
+PASS: rejected partial analysis
+PASS: rejected Invalid results
+PASS: rejected failed CodeQL interpreter

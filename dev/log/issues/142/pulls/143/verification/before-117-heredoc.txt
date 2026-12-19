@@ -1,0 +1,12 @@
+experiments/test-issue117-check-publication.sh:65: STUB_DOCKERHUB_STATE is expanded inside the quoted heredoc STUB (opened at line 44) but is never set in it.
+    The generated script receives the literal text $STUB_DOCKERHUB_STATE and aborts under set -u.
+::error file=experiments/test-issue117-check-publication.sh,line=65::STUB_DOCKERHUB_STATE leaks out of the quoted heredoc STUB. The generated script receives the literal text $STUB_DOCKERHUB_STATE and aborts under set -u. Pass it in explicitly and assert it with : "${STUB_DOCKERHUB_STATE:?...}".
+
+check-heredoc-vars.sh: FAILED — 1 variable(s) leak out of a quoted heredoc.
+  Why this breaks: the quotes suppress expansion, so the generated script receives
+    the literal text $NAME, and it usually runs in a fresh login shell (su -,
+    sudo -i) that does not inherit the caller's variables. Under set -u it aborts.
+  How to fix: pass the value in explicitly, for example
+    su - box -c "env NODE_MAJOR='$NODE_MAJOR' bash /tmp/box-measure.sh"
+  and assert it at the top of the generated script:
+    : "${NODE_MAJOR:?must be passed in by the parent script}"

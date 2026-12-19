@@ -94,6 +94,8 @@ sed -n '/^measure_install() {/,/^}/p; /^install_php() {/,/^}/p; /^install_swift(
 # shellcheck source=/dev/null
 source "$work/functions.sh"
 
+export HOME="$work/home"
+log_debug() { :; }
 log_info() { :; }
 log_warning() { :; }
 cleanup_for_measurement() { :; }
@@ -107,7 +109,6 @@ measure_install PHP Runtime install_php
 [[ "$(cat "$work/results")" == "0 0" ]]
 echo 'A failed PHP installation leaves a partial result and sets the failure status.'
 
-export HOME="$work/home"
 package=swift-6.3.3-RELEASE-ubuntu24.04
 mkdir -p "$work/$package/usr/bin"
 printf '#!/bin/sh\nprintf "Swift fixture\\n"\n' >"$work/$package/usr/bin/swift"
@@ -133,3 +134,25 @@ elan() { [[ "$*" == 'toolchain install stable' ]] && touch "$work/lean-installed
 lean() { [[ "$1" == --version && -f "$work/lean-installed" ]]; }
 install_lean
 echo 'Lean installs the toolchain before reading its version.'
+
+# A stale env file must not turn a failed Rust installation into a pass.
+sed -n '/^install_rust() {/,/^# --- SDKMAN/p' "$work/generated.sh" >"$work/rust.sh"
+mkdir -p "$HOME/.cargo/bin"
+printf ':\n' >"$HOME/.cargo/env"
+measurement_failed=0
+# shellcheck source=/dev/null
+source "$work/rust.sh"
+[[ "$measurement_failed" == 1 && "$(tail -1 "$work/results")" == '0 0' ]]
+echo 'A failed Rust installation leaves partial data and fails measurement.'
+
+# Reuse a working installation, even when the installer is unavailable.
+printf '#!/bin/sh\necho "$*" >>"%s/rustup.log"\n' "$work" >"$HOME/.cargo/bin/rustup"
+chmod +x "$HOME/.cargo/bin/rustup"
+measurement_failed=0
+# shellcheck source=/dev/null
+source "$work/rust.sh"
+[[ "$measurement_failed" == 0 ]]
+grep -qF 'run stable rustc --version' "$work/rustup.log"
+echo 'An existing rustup installation is refreshed and verified.'
+
+grep -qF 'run-with-commands-stopped.sh git pull --rebase origin main' .github/workflows/measure-disk-space.yml

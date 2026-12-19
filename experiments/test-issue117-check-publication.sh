@@ -48,6 +48,7 @@ cat >"$WORK/scripts/release/registry-probe.sh" <<'STUB'
 # variables are asserted here rather than expanded by the parent (issue #115,
 # RC-1, enforced by scripts/ci/check-heredoc-vars.sh).
 : "${STUB_STATE:?must be passed in by the test}"
+STUB_DOCKERHUB_STATE="${STUB_DOCKERHUB_STATE:-$STUB_STATE}"
 : "${STUB_LOG:?must be passed in by the test}"
 : "${STUB_REAL_PROBE:?must be passed in by the test}"
 # The real file first, for the pure parsers the caller also uses
@@ -62,7 +63,8 @@ registry_probe_pull() {
   printf '%s\n' "$1" >>"$STUB_LOG"
   case "$1" in
     ghcr.io/*) REGISTRY_PROBE_STATE="${STUB_GHCR_STATE:-$STUB_STATE}" ;;
-    *) REGISTRY_PROBE_STATE="${STUB_DOCKERHUB_STATE:-$STUB_STATE}" ;;
+    konard/box:latest) REGISTRY_PROBE_STATE="${STUB_LATEST:-$STUB_DOCKERHUB_STATE}" ;;
+    *) REGISTRY_PROBE_STATE="$STUB_DOCKERHUB_STATE" ;;
   esac
   REGISTRY_PROBE_DETAIL="stub answered ${REGISTRY_PROBE_STATE} for $1"
   # This suite is about the four states, not about coverage: every published
@@ -134,6 +136,11 @@ fi
 # "I could not look" is not "it is not there", and it is not a pass either:
 # an unknown state leaves the pullable count at zero, which is a failure.
 run unknown unknown
+if grep -Eq 'published nothing|mirror is empty|GHCR carries this release' "$OUT"; then
+  fail "a transport failure cannot prove absence or success"
+else
+  pass "unknown probes do not claim an empty registry"
+fi
 if [ "$STATUS" -eq 1 ]; then
   pass "a registry that would not answer does not count as a successful publication"
 else
@@ -161,6 +168,13 @@ if [ "$STATUS" -eq 0 ] && grep -q '::warning title=Docker Hub mirror is empty' "
 else
   fail "an empty mirror fails a release that GHCR published (exit $STATUS)"
   sed 's/^/      /' "$OUT" >&2
+fi
+
+run published published DOCKERHUB_REQUIRED=1 STUB_LATEST=missing
+if [ "$STATUS" -eq 1 ] && grep -q 'incomplete' "$OUT"; then
+  pass "one missing tag blocks a required mirror"
+else
+  fail "a partial mirror cannot satisfy DOCKERHUB_REQUIRED=1"
 fi
 
 # ...but a repository that has decided Docker Hub is not optional can say so.

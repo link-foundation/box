@@ -164,7 +164,7 @@ while :; do
     exit 1
   fi
 
-  echo "::warning title=Rebasing before retry::${REMOTE}/${BRANCH} advanced while this job was running; rebasing onto it and pushing again."
+  echo "::notice title=Rebasing before retry::${REMOTE}/${BRANCH} advanced while this job was running; rebasing onto it and pushing again."
   sleep "$RETRY_DELAY"
   # Rebase, never force: the point is for the later commit to end up on top of
   # the earlier one. --force-with-lease would delete whatever the writer ahead

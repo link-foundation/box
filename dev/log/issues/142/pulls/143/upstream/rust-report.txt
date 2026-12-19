@@ -1,0 +1,9 @@
+## Release credentials on non-publishing runs
+
+In `.github/workflows/release.yml`, inspect `release-preflight` on a same-repo `pull_request` with successful prerequisites. To reproduce without live credentials, run `sed -n '/^  release-preflight:/,/^  [a-z].*:/p' .github/workflows/release.yml` and evaluate the guard and PREFLIGHT_MODE with that event. The job still runs the credential-bearing probe in report mode. PR results can then depend on registry conditions unrelated to the change, and the check gets unnecessary privileges.
+
+As a workaround, restrict the job to main pushes in downstream copies. Gate the entire credentialed job on trusted default-branch publication events including supported manual releases. Use offline fixtures on PRs, and require successful live checks before publishing. See link-foundation/js-ai-driven-development-pipeline-template#314.
+
+The current job checks javascript-first success and tested SHA. Both can match on PRs. Keep these conditions when adding the event check.
+
+Compared at 73cf342af3746784fd4605865765c9b97d1e9574 during link-foundation/box#142.

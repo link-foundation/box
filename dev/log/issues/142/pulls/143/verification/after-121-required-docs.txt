@@ -1,0 +1,57 @@
+PASS: scripts/ci/check-required-docs.sh exists and is executable
+
+== Part 1: a complete tree passes ==
+PASS: a tree with every document, section and marker exits 0
+PASS: the quiet run does not list every document
+PASS: --verbose names the documents and the sections
+PASS: --verbose names the marker pair it found
+
+== Part 2: a document that is not there ==
+PASS: a deleted required document fails the check
+PASS: and is annotated against the path that is missing
+PASS: a document present but untracked fails: a fresh checkout would not have it
+PASS: an emptied document fails
+
+== Part 3: the headings other code depends on ==
+PASS: renaming README's '## License' fails the check
+PASS: and the annotation names the file and the heading
+PASS: renaming README's '## Documentation' fails the check
+PASS: and the annotation names the file and the heading
+PASS: renaming README's '## Releasing' fails the check
+PASS: and the annotation names the file and the heading
+PASS: a heading that merely starts with the required text does not satisfy it
+PASS: demoting a required heading to ### fails, as the consumers' greps would
+
+== Part 4: the markers measure-disk-space.yml writes between ==
+PASS: a README with no markers fails
+PASS: a second marker pair fails, and the count is in the message
+PASS: an end marker before its start marker fails
+
+== Part 5: the documents the code sends people to ==
+PASS: a script naming a documentation path that does not exist fails
+PASS: and the annotation carries the file and the line that names it
+PASS: .github/ is scanned for documentation paths too, not only scripts/
+PASS: a docs/ path that does exist does not fire
+PASS: another project's documents, named in a URL, are not resolved against this tree
+PASS: a name without a docs/ prefix is out of scope, not a finding
+
+== Part 6: usage ==
+PASS: --list prints path<TAB>section lines
+PASS: --list covers every document in the table
+PASS: an unknown option exits 2, not 1: misuse is not a finding
+PASS: running outside a git repository exits 2
+
+== Part 7: the gate is wired into CI ==
+PASS: a workflow runs the checker
+PASS: this suite is found by run-experiments.sh's discovery, not by a list
+
+== The --list-inputs contract ==
+PASS: --list-inputs exits 0
+PASS: --list-inputs names 100 input(s)
+PASS: every line is a repository-relative path that exists
+PASS: and names each of them once
+PASS: and names README.md, which this gate demonstrably reads
+PASS: and gives the same answer from a subdirectory, being about the repository
+
+passed: 38
+failed: 0

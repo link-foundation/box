@@ -592,10 +592,37 @@ else
   log_info "NVM already installed."
 fi
 
+# These scripts must also work standalone. test-issue142-pyenv.sh exercises
+# each copy. Stage all four clones together so a failed plugin cannot leave
+# a partial ~/.pyenv that the installer refuses to resume.
+bootstrap_pyenv() (
+  if [[ -e "$HOME/.pyenv" || -L "$HOME/.pyenv" ]]; then
+    [[ -x "$HOME/.pyenv/bin/pyenv" ]] || { echo "Incomplete existing ~/.pyenv" >&2; exit 1; }
+    exit 0
+  fi
+  stage=$(mktemp -d "$HOME/.pyenv-stage.XXXXXXXX") || exit 1
+  trap 'rm -rf "$stage"' EXIT
+  curl -fsSL --retry 2 --retry-delay 2 https://raw.githubusercontent.com/pyenv/pyenv-installer/master/bin/pyenv-installer >"$stage/install" || exit 1
+  for attempt in 1 2 3; do
+    if PYENV_ROOT="$stage/root" PATH="$stage/root/bin:$PATH" bash "$stage/install" >"$stage/log" 2>&1; then
+      [[ -x "$stage/root/bin/pyenv" ]] || { echo "Installer did not provide pyenv" >&2; exit 1; }
+      mv -Tn "$stage/root" "$HOME/.pyenv" && [[ ! -e "$stage/root" ]] || exit 1
+      exit 0
+    fi
+    cat "$stage/log" >&2
+    if [[ $attempt == 3 ]] || ! grep -Eiq 'timed? out|timeout|connection reset|early EOF|could not resolve host|HTTP (502|503|504)' "$stage/log"; then
+      exit 1
+    fi
+    echo "Transient pyenv clone failure on attempt $attempt of 3, retrying" >&2
+    rm -rf "$stage/root"
+    sleep "$((attempt * 2))"
+  done
+)
+
 # --- Pyenv (Python version manager) ---
-if [ ! -d "$HOME/.pyenv" ]; then
+if [ ! -x "$HOME/.pyenv/bin/pyenv" ]; then
   log_info "Installing Pyenv..."
-  curl https://pyenv.run | bash
+  bootstrap_pyenv
   if ! grep -q 'pyenv init' "$HOME/.bashrc" 2>/dev/null; then
     {
       echo ''
@@ -836,7 +863,7 @@ fi
 if ! command -v brew &>/dev/null; then
   log_info "Installing Homebrew..."
 
-  BREW_INSTALL_OUTPUT=$(NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)" 2>&1) || true
+  BREW_INSTALL_OUTPUT=$(PATH="/home/linuxbrew/.linuxbrew/bin:$HOME/.linuxbrew/bin:$PATH" NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)" 2>&1) || true
 
   BREW_INSTALLED=false
   if [[ -x /home/linuxbrew/.linuxbrew/bin/brew ]]; then
@@ -1111,14 +1138,14 @@ if [ -s "$SDKMAN_DIR/bin/sdkman-init.sh" ]; then
   source "$SDKMAN_DIR/bin/sdkman-init.sh"
   set -u
 
-  if ! command -v kotlin &>/dev/null; then
+  if ! command -v kotlinr &>/dev/null && ! command -v kotlin &>/dev/null; then
     log_info "Installing Kotlin via SDKMAN..."
     set +u
     sdk install kotlin < /dev/null || true
     set -u
 
-    if command -v kotlin &>/dev/null; then
-      log_success "Kotlin installed: $(kotlin -version 2>&1 | head -n1)"
+    if KOTLIN_RUNNER=$(command -v kotlinr || command -v kotlin) && KOTLIN_VERSION=$("$KOTLIN_RUNNER" -version 2>&1); then
+      log_success "Kotlin installed: $KOTLIN_VERSION"
     fi
   else
     log_info "Kotlin already installed."
@@ -1186,7 +1213,7 @@ if command -v R &>/dev/null; then log_success "R: $(R --version | head -n1)"; el
 if command -v ruby &>/dev/null; then log_success "Ruby: $(ruby --version)"; else log_warning "Ruby: not found"; fi
 if command -v rbenv &>/dev/null; then log_success "rbenv: $(rbenv --version)"; else log_warning "rbenv: not found"; fi
 if command -v swift &>/dev/null; then log_success "Swift: $(swift --version 2>&1 | head -n1)"; else log_warning "Swift: not found"; fi
-if command -v kotlin &>/dev/null; then log_success "Kotlin: $(kotlin -version 2>&1 | head -n1)"; else log_warning "Kotlin: not found"; fi
+if KOTLIN_RUNNER=$(command -v kotlinr || command -v kotlin) && KOTLIN_VERSION=$("$KOTLIN_RUNNER" -version 2>&1); then log_success "Kotlin: $KOTLIN_VERSION"; else log_warning "Kotlin: not found"; fi
 
 if command -v brew &>/dev/null; then
   BREW_VERSION=$(brew --version 2>/dev/null | head -n1 || echo "version unknown")

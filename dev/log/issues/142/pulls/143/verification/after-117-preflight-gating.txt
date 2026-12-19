@@ -1,0 +1,71 @@
+=== Part 1: the preflight job ===
+PASS: release.yml defines a preflight job
+PASS: the preflight waits for nothing (it is the first thing the run does)
+PASS: the preflight requests packages: write, so it probes with the scope the builds push with
+PASS: the preflight runs preflight-credentials.sh in release mode
+PASS: only publishing events get a live write probe
+PASS: manual build-only dispatch reaches the non-publishing test matrix
+PASS: pr-test-version-policy accepts the caller's manual builds
+PASS: pr-test-js accepts the caller's manual builds
+PASS: pr-test-essentials accepts the caller's manual builds
+PASS: pr-test-language accepts the caller's manual builds
+PASS: pr-test-full accepts the caller's manual builds
+PASS: pr-test-dind accepts the caller's manual builds
+PASS: docker-build-test accepts the caller's manual builds
+PASS: a selected matrix cannot report success with missing tiers
+PASS: the preflight passes both registries' credentials, or it would check nothing
+
+=== Part 2: everything expensive is behind it ===
+PASS: publication honors an explicitly required mirror
+PASS: js needs the preflight
+PASS: js runs only when the preflight succeeded
+PASS: essentials needs the preflight
+PASS: essentials runs only when the preflight succeeded
+PASS: languages needs the preflight
+PASS: languages runs only when the preflight succeeded
+PASS: full needs the preflight
+PASS: full runs only when the preflight succeeded
+PASS: dind needs the preflight
+PASS: dind runs only when the preflight succeeded
+PASS: create-release needs the preflight
+PASS: create-release runs only when the preflight succeeded
+PASS: apply-changesets needs the preflight
+PASS: apply-changesets runs only when the preflight succeeded
+PASS: version-bump needs the preflight
+PASS: version-bump runs only when the preflight succeeded
+
+=== Part 3: one Docker Hub login, with a path that needs no stored token ===
+PASS: .github/workflows/release-js.yml can mint OIDC tokens through the caller and every login job
+PASS: release-js.yml has Docker Hub logins to check
+PASS: release-js.yml logs in to Docker Hub only through the shared action
+PASS: release-js.yml passes the OIDC connection id through, so setting one variable is enough
+PASS: release-js.yml still tolerates a Docker Hub login failure (issue #82)
+PASS: .github/workflows/release-essentials.yml can mint OIDC tokens through the caller and every login job
+PASS: release-essentials.yml has Docker Hub logins to check
+PASS: release-essentials.yml logs in to Docker Hub only through the shared action
+PASS: release-essentials.yml passes the OIDC connection id through, so setting one variable is enough
+PASS: release-essentials.yml still tolerates a Docker Hub login failure (issue #82)
+PASS: .github/workflows/release-languages.yml can mint OIDC tokens through the caller and every login job
+PASS: release-languages.yml has Docker Hub logins to check
+PASS: release-languages.yml logs in to Docker Hub only through the shared action
+PASS: release-languages.yml passes the OIDC connection id through, so setting one variable is enough
+PASS: release-languages.yml still tolerates a Docker Hub login failure (issue #82)
+PASS: .github/workflows/release-full.yml can mint OIDC tokens through the caller and every login job
+PASS: release-full.yml has Docker Hub logins to check
+PASS: release-full.yml logs in to Docker Hub only through the shared action
+PASS: release-full.yml passes the OIDC connection id through, so setting one variable is enough
+PASS: release-full.yml still tolerates a Docker Hub login failure (issue #82)
+PASS: .github/workflows/release-dind.yml can mint OIDC tokens through the caller and every login job
+PASS: release-dind.yml has Docker Hub logins to check
+PASS: release-dind.yml logs in to Docker Hub only through the shared action
+PASS: release-dind.yml passes the OIDC connection id through, so setting one variable is enough
+PASS: release-dind.yml still tolerates a Docker Hub login failure (issue #82)
+PASS: the action logs in with OIDC when a connection id is configured
+PASS: the action falls back to the personal access token
+PASS: a job with no credential at all fails the login instead of skipping it
+PASS: the OIDC path refuses to run in a job that cannot mint a token
+
+==========================================
+Passed: 61
+Failed: 0
+==========================================

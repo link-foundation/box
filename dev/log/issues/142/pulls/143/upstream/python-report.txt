@@ -1,0 +1,29 @@
+In `scripts/preflight-credentials.sh`, the Docker Hub write probe takes the first header's status and first Location from curl's entire header dump. An HTTP proxy can prepend its own 200. This makes the probe report UNKNOWN for both a successful write and denied access.
+
+## Reproduce offline
+Run in Bash from the template root. This replaces the other publisher check with a verified fixture.
+
+```bash
+export PREFLIGHT_MODE=release DOCKERHUB_IMAGE=test/image DOCKERHUB_USERNAME=test DOCKERHUB_TOKEN=fixture
+curl() { case "$*" in *"POST"*) printf 'HTTP/1.1 200 Connection established\r\n\r\nHTTP/2 %s\r\n\r\n' "$final";; *) printf '{"token":"fixture"}\n200';; esac; }
+export -f curl
+for final in 202 403; do
+  export final
+  sed -E 's/^check_(npm|pypi)$/ok "fixture"/' scripts/preflight-credentials.sh | bash
+  echo "exit=$?"
+done
+```
+
+Both print "Docker Hub answered 200". Expect verified write on 202 (cleanup unconfirmed here) and refused on 403.
+
+Use a runner without this extra header block as a workaround. Read status and Location from the final HTTP response block together, reset Location per response, and keep both cases as fixtures.
+
+Both runs exit 0 with one verified and one unknown target. Until corrected, check every configured target manually before release. Fail release mode on any required unknown, retain a distinct transient diagnosis and verify DELETE before claiming the session was cancelled (direct 202 without Location currently claims cancellation). See link-foundation/js-ai-driven-development-pipeline-template#334.
+
+## Release credentials on non-publishing runs
+
+In `.github/workflows/release.yml`, inspect `release-preflight` on a same-repo `pull_request` with successful prerequisites. To reproduce without live credentials, run `sed -n '/^  release-preflight:/,/^  [a-z].*:/p' .github/workflows/release.yml` and evaluate the guard and PREFLIGHT_MODE with that event. The job still runs the credential-bearing probe in report mode. PR results can then depend on registry conditions unrelated to the change, and the check gets unnecessary privileges.
+
+As a workaround, restrict the job to main pushes in downstream copies. Gate the entire credentialed job on trusted default-branch publication events including supported manual releases. Use offline fixtures on PRs, and require successful live checks before publishing. See link-foundation/js-ai-driven-development-pipeline-template#314.
+
+Compared at d22a817e26884b15314a2244057d44caa358c09f during link-foundation/box#142.

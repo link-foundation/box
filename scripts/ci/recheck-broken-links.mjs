@@ -206,8 +206,9 @@ export async function recheckFailures(urls, options) {
   const rejected = [];
   const lastStatus = new Map();
   let pending = [...new Set(urls)];
+  let budgetExpired = false;
 
-  while (pending.length > 0 && Date.now() - startedAt < budgetMs) {
+  while (!budgetExpired && pending.length > 0 && Date.now() - startedAt < budgetMs) {
     if (round > 0) {
       const elapsed = Date.now() - startedAt;
 
@@ -226,13 +227,18 @@ export async function recheckFailures(urls, options) {
 
     for (const [index, url] of pending.entries()) {
       const remainingMs = budgetMs - (Date.now() - startedAt);
-      if (remainingMs <= 0) {
+      if (budgetExpired || remainingMs <= 0) {
         stillPending.push(...pending.slice(index));
         break;
       }
       const controller = new AbortController();
       const timeoutId = setTimeout(
-        () => controller.abort(),
+        () => {
+          // A whole-budget abort is final even if Date.now() still reads
+          // one tick early. A shorter per-request timeout permits retries.
+          budgetExpired = remainingMs <= REQUEST_TIMEOUT_MS;
+          controller.abort();
+        },
         Math.min(REQUEST_TIMEOUT_MS, remainingMs)
       );
       let response;

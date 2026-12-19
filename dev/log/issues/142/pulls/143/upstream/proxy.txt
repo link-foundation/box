@@ -1,0 +1,32 @@
+js final=202
+  PASS: fixture
+Docker Hub:
+  UNKNOWN: Docker Hub answered 200 to the write probe (no verdict on the credential)
+
+Release preflight: 1 verified, 0 failed, 1 unknown
+::warning::release-preflight: Docker Hub answered 200 to the write probe (no verdict on the credential)
+::error::release-preflight: not all configured targets verified (1 unknown) -- refusing to release on an unproven credential set
+exit=1
+js final=403
+  PASS: fixture
+Docker Hub:
+  UNKNOWN: Docker Hub answered 200 to the write probe (no verdict on the credential)
+
+Release preflight: 1 verified, 0 failed, 1 unknown
+::warning::release-preflight: Docker Hub answered 200 to the write probe (no verdict on the credential)
+::error::release-preflight: not all configured targets verified (1 unknown) -- refusing to release on an unproven credential set
+exit=1
+python final=202
+  PASS: fixture
+Docker Hub:
+  UNKNOWN: Docker Hub answered 200 to the write probe (no verdict on the credential)
+
+Release preflight: 1 verified, 0 failed, 1 unknown
+exit=0
+python final=403
+  PASS: fixture
+Docker Hub:
+  UNKNOWN: Docker Hub answered 200 to the write probe (no verdict on the credential)
+
+Release preflight: 1 verified, 0 failed, 1 unknown
+exit=0

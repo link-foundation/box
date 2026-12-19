@@ -1,0 +1,55 @@
+=== Part 1: misconfiguration is not the same as a bad credential ===
+FAIL: validate DOCKERHUB_REQUIRED before probing
+PASS: an unknown --mode exits 2, not 1
+PASS: an unknown option exits 2
+PASS: a missing image name exits 2 and says which variable
+PASS: the happy path exits 0
+PASS: the happy path reports how many writes it actually proved
+
+=== Part 2: release mode fails on anything short of a proven write ===
+PASS: an expired Docker Hub token fails the run before any build
+PASS: and annotates it as an error, naming the registry
+FAIL: the Docker Hub error must tell the operator how to recover
+FAIL: report mode must not signal verified publication after a refusal
+      failures=0
+warnings=1
+ok=true
+PASS: and says why it is stopping
+PASS: a token that authenticates but cannot write is a failure
+PASS: a registry that did not answer blocks the release (unknown is not a pass)
+PASS: a credential that is simply absent fails too, and says so distinctly
+PASS: and no write is attempted with an empty credential
+
+=== Part 3: report mode warns, and never overstates what it checked ===
+PASS: report mode exits 0 with everything broken (a PR is not a release)
+PASS: report mode emits no error annotations
+PASS: report mode emits one warning per problem it found (4)
+PASS: and does not report 'accepted a write' when it verified nothing
+PASS: PREFLIGHT_MODE=report is equivalent to --mode report
+
+=== Part 4: an optional mirror is not probed at all ===
+PASS: DOCKERHUB_REQUIRED=0 releases on GHCR alone
+PASS: and sends no request to Docker Hub
+
+=== Part 5: an unreachable GHCR package blocks the release ===
+PASS: a private registry-of-record package is a blocking failure
+PASS: and the annotation carries the manual runbook (there is no API for it)
+PASS: ALLOW_PRIVATE_GHCR=1 downgrades it to a warning
+PASS: a package that does not exist yet is not a visibility failure
+PASS: a rate-limited visibility check warns instead of claiming 'private'
+
+=== Part 6: a credential left by docker login (OIDC) is checked too ===
+PASS: an OIDC login with no PAT in the environment passes the preflight
+PASS: and the credential from the Docker config is what gets probed
+PASS: and the secret is never echoed into the log
+PASS: a config holding some other registry's credential is not mistaken for one
+
+=== Part 7: machine-readable outputs ===
+PASS: GITHUB_OUTPUT carries failures= and ok= for downstream jobs
+PASS: the step summary states each target's verified state
+PASS: the step summary covers visibility as well as write access
+
+==========================================
+Passed: 31
+Failed: 3
+==========================================

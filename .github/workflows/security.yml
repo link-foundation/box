@@ -88,9 +88,23 @@ jobs:
       # A `uses:` step takes the budget GitHub applies to a whole step, since
       # it cannot be routed through scripts/ci/run-with-budget-warning.sh. The
       # slowest `Analyze` of the last 200 runs took 59 seconds.
+      - name: Prepare CodeQL interpreter logs
+        run: mkdir "$RUNNER_TEMP/interpreter"
+
       - name: Analyze
+        env:
+          CODEQL_ACTION_EXTRA_OPTIONS: >-
+            {"database":{"interpret-results":["--logdir=${{ runner.temp }}/interpreter"]}}
         timeout-minutes: 10
         uses: github/codeql-action/analyze@v4
+        with:
+          output: ${{ runner.temp }}/codeql-results
+
+      # A successful upload alone does not establish a clean analysis.
+      - name: Require clean CodeQL results
+        run: |
+          mv "$RUNNER_TEMP/interpreter" "$RUNNER_TEMP/codeql-results/"
+          node scripts/ci/check-codeql-results.mjs "$RUNNER_TEMP/codeql-results"
 
   secretlint:
     name: security / secretlint

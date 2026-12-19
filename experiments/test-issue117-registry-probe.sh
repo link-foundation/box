@@ -226,6 +226,15 @@ REGISTRY_PROBE_PASSWORD="pat"
 fixture GET "${DH_TOKEN}&scope=repository:konard/box:pull,push" 401 '{"details":"incorrect username or password"}'
 check_push docker.io konard/box invalid-credentials
 
+fixture GET "${DH_TOKEN}&scope=repository:konard/box:pull,push" 401 \
+  '{"details":"personal access token is expired","debug":"fixture-secret"}'
+check_push docker.io konard/box invalid-credentials
+if [[ "$REGISTRY_PROBE_DETAIL" == *"personal access token is expired"* && "$REGISTRY_PROBE_DETAIL" != *fixture-secret* ]]; then
+  pass "preserve Docker Hub's expiration diagnosis without printing the response"
+else
+  fail "redact the rest of the 401 response"
+fi
+
 # ghcr.io answers 200 with base64 of the credential for any scope, so the token
 # request proves nothing and the blob upload session is the real check. This
 # fixture is the transcript recorded in
@@ -234,6 +243,21 @@ fixture GET "${GHCR_TOKEN}&scope=repository:link-foundation/box:pull,push" 200 '
 fixture POST 'https://ghcr.io/v2/link-foundation/box/blobs/uploads/' 403 \
   '{"errors":[{"code":"DENIED","message":"permission_denied: The token provided does not match expected scopes."}]}'
 check_push ghcr.io link-foundation/box insufficient-scope
+
+# A proxy success page or an unrelated creation is not an upload session.
+for code in 200 201; do
+  fixture POST 'https://ghcr.io/v2/link-foundation/box/blobs/uploads/' "$code" ''
+  check_push ghcr.io link-foundation/box unknown
+done
+
+fixture POST 'https://ghcr.io/v2/link-foundation/box/blobs/uploads/' 202 '' \
+  'Location: https://other.invalid/v2/link-foundation/box/blobs/uploads/session'
+check_push ghcr.io link-foundation/box ok
+if grep -q '^DELETE https://other.invalid/' <<<"$(requests)"; then
+  fail "never send a bearer token to another host for cleanup"
+else
+  pass "a foreign Location cannot receive the cleanup request"
+fi
 
 # The same request, answered by a credential that can write.
 fixture POST 'https://ghcr.io/v2/link-foundation/box/blobs/uploads/' 202 '' \

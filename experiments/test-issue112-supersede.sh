@@ -113,6 +113,8 @@ export STUB_PULL_JSON="$TMP/pull.json"
 cat >"$STUB_RUNS_JSON" <<'JSON'
 {
   "workflow_runs": [
+    {"id": 1008, "run_number": 36, "status": "in_progress", "head_sha": "aaaaaaaaaaaa",
+     "head_repository": {"id": 7}, "display_title": "Full review of PR #113"},
     {"id": 1001, "run_number": 37, "status": "in_progress", "head_sha": "aaaaaaaaaaaa",
      "head_repository": {"id": 7}},
     {"id": 1002, "run_number": 38, "status": "queued", "head_sha": "bbbbbbbbbbbb",
@@ -137,6 +139,7 @@ JSON
 
 # Environment of a pull_request run for commit dddd, run #40, id 1004.
 pr_env() {
+  export PR_ACTION=synchronize
   export GITHUB_EVENT_NAME=pull_request
   export GITHUB_REPOSITORY=link-foundation/box
   export GITHUB_RUN_ID=1004
@@ -171,6 +174,11 @@ forced_ids() {
 
 echo "=== Part 1: scripts/ci/supersede.sh against a stubbed GitHub API ==="
 
+pr_env
+PR_HEAD_SHA=aaaaaaaaaaaa
+PR_ACTION=ready_for_review bash "$SCRIPT" watch >/dev/null
+check "full review does not cancel itself" "" "$(cancelled_ids)"
+
 echo "--- cancel-older ---"
 pr_env
 out="$(bash "$SCRIPT" cancel-older 2>&1)" || bad "cancel-older exited non-zero"
@@ -182,7 +190,7 @@ esac
 
 # The near-misses, spelled out one by one so a future filter change says which
 # guarantee it broke.
-for id in 1003 1004 1005 1006 1007; do
+for id in 1003 1004 1005 1006 1007 1008; do
   case " $(cancelled_ids) " in
     *" $id "*) bad "run $id must NOT be cancelled" ;;
     *)
@@ -191,6 +199,7 @@ for id in 1003 1004 1005 1006 1007; do
         1004) ok "the run never cancels itself in cancel-older" ;;
         1005) ok "a NEWER run is left alone" ;;
         1006) ok "an older run for the SAME commit is left alone" ;;
+        1008) ok "a full ready-for-review run is preserved" ;;
         1007) ok "a same-branch run from a different fork is left alone" ;;
       esac
       ;;
@@ -337,8 +346,8 @@ wf_check() {
 # shared group the newer run is `pending` and cannot cancel its predecessor.
 wf_check "pull_request runs get a per-run concurrency group" \
   "grep -q 'pr-{1}-run-{2}' '$WF'"
-wf_check "non-PR runs keep the one-run-per-ref group" \
-  "grep -q \"format('{0}-{1}', github.workflow, github.ref)\" '$WF'"
+wf_check "manual checks cannot supersede a release on the same ref" \
+  "grep -q \"format('{0}-{1}-{2}', github.workflow, github.ref, inputs.release_mode == 'build-only' && github.run_id || 'publish')\" '$WF'"
 CANCEL_WF="$(wf_for cancel-superseded)"
 ok "cancel-superseded job is defined (in $(basename "$CANCEL_WF"))"
 wf_check "cancel-superseded calls the script" \

@@ -196,6 +196,11 @@ if [ "$B_EXIT" -eq 0 ]; then
 else
   fail "a lost race recovers and exits 0 (got $B_EXIT)"
 fi
+if grep -q '^::notice .*Rebasing before retry' "$B/out.log" && ! grep -q '^::warning' "$B/out.log"; then
+  pass "a routine retry is logged without warning on success"
+else
+  fail "a routine retry is logged without warning on success"
+fi
 if grep -q 'git pull --rebase origin main' "$B/git.log"; then
   pass "a lost race rebases onto the remote branch before retrying"
 else

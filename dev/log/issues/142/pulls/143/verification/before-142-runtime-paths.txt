@@ -1,0 +1,4 @@
+=== Testing kotlin box: fixture ===
+legacy -version
+
+=== kotlin box tests passed for fixture (1 checks) ===

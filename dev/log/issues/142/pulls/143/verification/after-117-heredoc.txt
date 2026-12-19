@@ -1,0 +1,3 @@
+check-heredoc-vars.sh: OK — no variable leaks out of a quoted heredoc (230 file(s) checked).
+  15 heredoc(s) suppressed with '# heredoc-vars: ignore':
+  experiments/test-issue115-heredoc-unbound-vars.sh (15)

@@ -66,14 +66,14 @@ if [ -s "$SDKMAN_DIR/bin/sdkman-init.sh" ]; then
     log_info "Java already installed."
   fi
 
-  if ! command_exists kotlin; then
+  if ! command_exists kotlinr && ! command_exists kotlin; then
     log_info "Installing Kotlin via SDKMAN..."
     set +u
     sdk install kotlin </dev/null || true
     set -u
 
-    if command -v kotlin &>/dev/null; then
-      log_success "Kotlin installed: $(kotlin -version 2>&1 | head -n1)"
+    if KOTLIN_RUNNER=$(command -v kotlinr || command -v kotlin) && KOTLIN_VERSION=$("$KOTLIN_RUNNER" -version 2>&1); then
+      log_success "Kotlin installed: $KOTLIN_VERSION"
     fi
   else
     log_info "Kotlin already installed."

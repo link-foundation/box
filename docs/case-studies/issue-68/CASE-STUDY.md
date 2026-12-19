@@ -211,7 +211,7 @@ See the changes in:
 
 - [Issue #68](https://github.com/link-foundation/box/issues/68)
 - [PR #69](https://github.com/link-foundation/box/pull/69)
-- [CI run with warning](https://github.com/link-assistant/hive-mind/actions/runs/22902572178/job/66453518615)
+- [Captured Playwright warning](#11-ci-log--playwright-warning-during-docker-build) from hive-mind run `22902572178`, job `66453518615` (original job unavailable)
 - [Playwright nativeDeps.ts (official dependency list)](https://github.com/microsoft/playwright/blob/main/packages/playwright-core/src/server/registry/nativeDeps.ts)
 - [Playwright: Install System Dependencies](https://playwright.dev/docs/browsers#install-system-dependencies)
 - [Puppeteer Troubleshooting: Chrome dependencies](https://pptr.dev/troubleshooting)

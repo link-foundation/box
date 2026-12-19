@@ -1,4 +1,7 @@
 name: Build and Release Docker Image
+# The runs API exposes display_title but not the pull_request action.
+run-name: >-
+  ${{ github.event.action == 'ready_for_review' && format('Full review of PR #{0}', github.event.number) || (github.event.pull_request && format('PR #{0} · {1}', github.event.number, github.event.pull_request.title)) || github.event.head_commit.message || inputs.release_mode }}
 
 on:
   push:
@@ -20,7 +23,7 @@ on:
       - '.changeset/**'
       - 'VERSION'
   pull_request:
-    types: [opened, synchronize, reopened]
+    types: [opened, synchronize, reopened, ready_for_review]
   # Manual release support - allows instant version bump and release, or building current version
   workflow_dispatch:
     inputs:
@@ -48,7 +51,7 @@ on:
         type: string
 
 concurrency:
-  # Push/dispatch runs keep the classic one-run-per-ref group.
+  # Serialize publishers per ref. Manual builds get their own group.
   #
   # Pull request runs deliberately get a group of their own (issue #112 follow-up).
   # A shared group did not do what it promises here: on PR #113 four commits were
@@ -61,8 +64,9 @@ concurrency:
   # than the cure. Supersession is handled explicitly instead, by the
   # `cancel-superseded` job below plus the per-job guard in every expensive job
   # (scripts/ci/supersede.sh).
-  group: ${{ github.event_name == 'pull_request' && format('{0}-pr-{1}-run-{2}', github.workflow, github.event.pull_request.number, github.run_id) || format('{0}-{1}', github.workflow, github.ref) }}
-  cancel-in-progress: true
+  group: ${{ github.event_name == 'pull_request' && format('{0}-pr-{1}-run-{2}', github.workflow, github.event.pull_request.number, github.run_id) || format('{0}-{1}-{2}', github.workflow, github.ref, inputs.release_mode == 'build-only' && github.run_id || 'publish') }}
+  # A newer commit must not cancel a partially published release.
+  cancel-in-progress: false
 
 # Least-privilege default. Every job that needs more declares it itself
 # (contents: write for the version/release jobs, packages: write for the image
@@ -346,12 +350,17 @@ jobs:
   # it. Once the artifacts exist, a transient mirror error must never destroy
   # the GitHub Release.
   #
-  # On a pull request it runs in report mode: a PR tests code rather than
-  # producing a release, and a fork legitimately has no publishing secrets.
+  # Keep write credentials out of PR and build-only checkouts. They run
+  # the offline preflight fixtures in pr-tests instead.
   preflight:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    if: ${{ !cancelled() }}
+    if: |
+      !cancelled() && (
+        github.event_name == 'push' ||
+        (github.event_name == 'workflow_dispatch' &&
+          (inputs.release_mode == 'bump-and-release' || inputs.release_mode == 'release-only'))
+      )
     permissions:
       contents: read
       # The write probe uses this job's GITHUB_TOKEN, so the scope it proves is
@@ -364,6 +373,12 @@ jobs:
       ok: ${{ steps.preflight.outputs.ok }}
       failures: ${{ steps.preflight.outputs.failures }}
     steps:
+      - name: Require main for publishing
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Select main for publication or use build-only to test another revision."
+          exit 1
+
       - name: Checkout repository
         uses: actions/checkout@v6
         with:
@@ -413,18 +428,14 @@ jobs:
           # Docker Hub is a release target, not an optional extra: README.md and
           # every release note advertise `docker pull konard/box`. Set the
           # repository variable DOCKERHUB_REQUIRED=0 to release on GHCR alone.
+          DOCKERHUB_OIDC_CONNECTIONID: ${{ vars.DOCKERHUB_OIDC_CONNECTIONID }}
           DOCKERHUB_REQUIRED: ${{ vars.DOCKERHUB_REQUIRED || '1' }}
           # A private GHCR package blocks a release, because publishing more
           # versions of a package nobody can pull is exactly the work this job
           # exists to skip (issue #117, point 3). Set ALLOW_PRIVATE_GHCR=1 to
           # release anyway.
           ALLOW_PRIVATE_GHCR: ${{ vars.ALLOW_PRIVATE_GHCR || '0' }}
-        run: |
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            bash scripts/release/preflight-credentials.sh --mode report
-          else
-            bash scripts/release/preflight-credentials.sh --mode release
-          fi
+        run: bash scripts/release/preflight-credentials.sh --mode release
 
   # === DETECT CHANGES (per-image granularity) ===
   detect-changes:
@@ -496,7 +507,8 @@ jobs:
       # Single source of truth for change detection (issue #108).
       #
       # The crux of the fix: for pull_request events this script diffs only the
-      # PR head's latest commit (HEAD^2^..HEAD^2 against the synthetic merge
+      # PR head's latest commit on synchronize (ready_for_review uses the full PR)
+      # (HEAD^2^..HEAD^2 against the synthetic merge
       # commit), not the whole-PR diff against the base SHA. A trivial
       # synchronize commit (.gitkeep, docs, Markdown) therefore skips the
       # expensive build/test matrix even when earlier commits on the same PR
@@ -509,6 +521,8 @@ jobs:
         id: detect
         env:
           GITHUB_EVENT_NAME: ${{ github.event_name }}
+          PR_ACTION: ${{ github.event.action }}
+          PR_DRAFT: ${{ github.event.pull_request.draft }}
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PUSH_BEFORE_SHA: ${{ github.event.before }}
         run: bash scripts/ci/detect-changes.sh
@@ -542,6 +556,7 @@ jobs:
     permissions:
       contents: read
       packages: write
+      id-token: write
     uses: ./.github/workflows/release-js.yml
     with:
       changes: ${{ toJSON(needs.detect-changes.outputs) }}
@@ -562,6 +577,7 @@ jobs:
     permissions:
       contents: read
       packages: write
+      id-token: write
     uses: ./.github/workflows/release-essentials.yml
     with:
       changes: ${{ toJSON(needs.detect-changes.outputs) }}
@@ -586,6 +602,7 @@ jobs:
     permissions:
       contents: read
       packages: write
+      id-token: write
     uses: ./.github/workflows/release-languages.yml
     with:
       changes: ${{ toJSON(needs.detect-changes.outputs) }}
@@ -610,6 +627,7 @@ jobs:
     permissions:
       contents: read
       packages: write
+      id-token: write
     uses: ./.github/workflows/release-full.yml
     with:
       changes: ${{ toJSON(needs.detect-changes.outputs) }}
@@ -636,6 +654,7 @@ jobs:
     permissions:
       contents: read
       packages: write
+      id-token: write
     uses: ./.github/workflows/release-dind.yml
     with:
       changes: ${{ toJSON(needs.detect-changes.outputs) }}
@@ -654,7 +673,9 @@ jobs:
   # results are passed in rather than re-derived.
   pr-tests:
     needs: [detect-changes, version-check, changeset-check]
-    if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+    if: |
+      !cancelled() && (github.event_name == 'pull_request' ||
+        (github.event_name == 'workflow_dispatch' && inputs.release_mode == 'build-only'))
     permissions:
       contents: read
       actions: write
@@ -790,6 +811,8 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
           GHCR_IMAGE: ${{ env.GHCR_REGISTRY }}/${{ env.GHCR_IMAGE_NAME }}
           DOCKERHUB_IMAGE: ${{ env.DOCKERHUB_IMAGE_NAME }}
+          # A mirror may lag unless the repository explicitly requires it.
+          DOCKERHUB_REQUIRED: ${{ vars.DOCKERHUB_REQUIRED || '0' }}
           # A tag that resolves and carries one architecture is not published:
           # `docker pull` on the other one fails with "no matching manifest".
           # v2.7.0 shipped konard/box:latest that way and the run was green.

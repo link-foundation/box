@@ -112,10 +112,37 @@ export NVM_DIR="$HOME/.nvm"
 export PATH="$BUN_INSTALL/bin:$DENO_INSTALL/bin:$PATH"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
 
+# These scripts must also work standalone. test-issue142-pyenv.sh exercises
+# each copy. Stage all four clones together so a failed plugin cannot leave
+# a partial ~/.pyenv that the installer refuses to resume.
+bootstrap_pyenv() (
+  if [[ -e "$HOME/.pyenv" || -L "$HOME/.pyenv" ]]; then
+    [[ -x "$HOME/.pyenv/bin/pyenv" ]] || { echo "Incomplete existing ~/.pyenv" >&2; exit 1; }
+    exit 0
+  fi
+  stage=$(mktemp -d "$HOME/.pyenv-stage.XXXXXXXX") || exit 1
+  trap 'rm -rf "$stage"' EXIT
+  curl -fsSL --retry 2 --retry-delay 2 https://raw.githubusercontent.com/pyenv/pyenv-installer/master/bin/pyenv-installer >"$stage/install" || exit 1
+  for attempt in 1 2 3; do
+    if PYENV_ROOT="$stage/root" PATH="$stage/root/bin:$PATH" bash "$stage/install" >"$stage/log" 2>&1; then
+      [[ -x "$stage/root/bin/pyenv" ]] || { echo "Installer did not provide pyenv" >&2; exit 1; }
+      mv -Tn "$stage/root" "$HOME/.pyenv" && [[ ! -e "$stage/root" ]] || exit 1
+      exit 0
+    fi
+    cat "$stage/log" >&2
+    if [[ $attempt == 3 ]] || ! grep -Eiq 'timed? out|timeout|connection reset|early EOF|could not resolve host|HTTP (502|503|504)' "$stage/log"; then
+      exit 1
+    fi
+    echo "Transient pyenv clone failure on attempt $attempt of 3, retrying" >&2
+    rm -rf "$stage/root"
+    sleep "$((attempt * 2))"
+  done
+)
+
 # --- Python (Pyenv) ---
 log_step "Installing Python"
-if [ ! -d "$HOME/.pyenv" ]; then
-  curl https://pyenv.run | bash
+if [ ! -x "$HOME/.pyenv/bin/pyenv" ]; then
+  bootstrap_pyenv
   if ! grep -q 'pyenv init' "$HOME/.bashrc" 2>/dev/null; then
     {
       echo ''
@@ -219,7 +246,7 @@ if [ -s "$SDKMAN_DIR/bin/sdkman-init.sh" ]; then
   set +u
   source "$SDKMAN_DIR/bin/sdkman-init.sh"
   set -u
-  if ! command_exists kotlin; then
+  if ! command_exists kotlinr && ! command_exists kotlin; then
     set +u
     sdk install kotlin < /dev/null || true
     set -u
@@ -285,7 +312,7 @@ fi
 # --- Homebrew + PHP ---
 log_step "Installing Homebrew + PHP"
 if ! command_exists brew; then
-  NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)" 2>&1 || true
+  PATH="/home/linuxbrew/.linuxbrew/bin:$HOME/.linuxbrew/bin:$PATH" NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)" 2>&1 || true
 
   if [[ -x /home/linuxbrew/.linuxbrew/bin/brew ]]; then
     eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
@@ -482,7 +509,7 @@ command_exists python && log_success "Python: $(python --version)" || true
 command_exists go && log_success "Go: $(go version)" || true
 command_exists rustc && log_success "Rust: $(rustc --version)" || true
 command_exists java && log_success "Java: $(java -version 2>&1 | head -n1)" || true
-command_exists kotlin && log_success "Kotlin: $(kotlin -version 2>&1 | head -n1)" || true
+KOTLIN_RUNNER=$(command -v kotlinr || command -v kotlin) && KOTLIN_VERSION=$("$KOTLIN_RUNNER" -version 2>&1) && log_success "Kotlin: $KOTLIN_VERSION" || true
 command_exists lean && log_success "Lean: $(lean --version)" || true
 command_exists R && log_success "R: $(R --version | head -n1)" || true
 command_exists ruby && log_success "Ruby: $(ruby --version)" || true

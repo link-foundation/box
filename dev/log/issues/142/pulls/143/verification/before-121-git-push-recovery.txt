@@ -1,0 +1,48 @@
+=== Part 1: the classifier tells the two rejections apart ===
+PASS: a non-fast-forward rejection is classified as a lost race
+PASS: a non-fast-forward rejection is not classified as a repository rule
+PASS: a GH013 rejection is classified as a repository rule
+PASS: a GH013 rejection alone is not read as a lost race
+PASS: an output carrying both signals is classified as a repository rule
+PASS: an output carrying both signals is NOT read as a lost race (rule wins)
+PASS: a GH006 protected-branch rejection is classified as a repository rule
+PASS: an authentication failure is neither, so no retry can claim to fix it
+PASS: classification is case-insensitive (git and forges differ on casing)
+
+=== Part 2: the recoveries, driven end to end against stubs ===
+PASS: a push that succeeds exits 0
+PASS: a push that succeeds pushes once and does not rebase
+PASS: a lost race recovers and exits 0
+FAIL: a routine retry is logged without warning on success
+PASS: a lost race rebases onto the remote branch before retrying
+PASS: the retry never force-pushes
+PASS: a lost race pushes exactly twice
+PASS: a repository-rule rejection lands through a pull request and exits 0
+PASS: a repository-rule rejection is never answered with a rebase
+PASS: the fallback branch name carries the label and the run id
+PASS: the fallback never deletes the branch it created
+PASS: the fallback merges with --merge, assuming neither squash nor rebase
+PASS: the checkout is fast-forwarded to the merged branch so the job continues
+PASS: a 'not mergeable yet' answer is polled again rather than treated as failure
+PASS: an authentication failure fails the job
+PASS: an authentication failure is not retried and not rebased
+PASS: an authentication failure names the real cause instead of a race
+PASS: losing the race every time fails the job rather than looping
+PASS: the retries are bounded by GIT_PUSH_MAX_ATTEMPTS (3 by default)
+PASS: a failed pull-request query still lands the change
+PASS: a failed pull-request query is reported with what gh said
+PASS: a declined pull-request create fails the job
+PASS: a declined create is not passed on to gh pr merge as a URL
+PASS: a declined create says so
+
+=== Part 3: no writer of main is left with a bare push ===
+PASS: no workflow or script pushes to a shared branch without the helper
+PASS: .github/workflows/release.yml pushes through the helper
+PASS: .github/workflows/measure-disk-space.yml pushes through the helper
+PASS: scripts/release/apply-changesets.sh pushes through the helper
+PASS: .github/workflows/release.yml grants pull-requests: write for the fallback path
+PASS: .github/workflows/measure-disk-space.yml grants pull-requests: write for the fallback path
+
+=== Summary ===
+Passed: 38
+Failed: 1

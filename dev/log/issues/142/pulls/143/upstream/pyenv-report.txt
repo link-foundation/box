@@ -1,0 +1,31 @@
+A failed plugin clone leaves PYENV_ROOT behind. A second run refuses the existing path even when the previous installation never finished. I discovered this testing recovery from a connection timeout in link-foundation/box#142. The hosted timeout was during the core checkout. The reproducer below simulates a later interruption to show the separate partial-install problem.
+
+## Offline reproduction
+
+From pyenv/pyenv-installer at bdd89156f0e591558ca901c5984387dd993157f9, using Bash and a disposable root, run
+
+```bash
+(
+  temp=$(mktemp -d) || exit 1
+  trap 'rm -rf "$temp"' EXIT
+  export PYENV_ROOT="$temp/pyenv"
+  unset USE_SSH
+  git() {
+    case "$*" in
+      *pyenv-doctor.git*) echo 'fatal: SSL connection timeout' >&2; return 128 ;;
+      *pyenv/pyenv.git*) mkdir -p "$PYENV_ROOT/plugins" ;;
+      *) return 0 ;;
+    esac
+  }
+  export -f git
+  bash bin/pyenv-installer || echo "first status $?"
+  test -d "$PYENV_ROOT" && echo 'partial root still present'
+  bash bin/pyenv-installer || echo "second status $?"
+)
+```
+
+The first attempt exits 255. The next one exits 1 before cloning anything. A transient failure then requires manual intervention. I would expect a failed install to leave a previously absent target available for another attempt.
+
+## Workaround and suggested change
+
+Run with PYENV_ROOT pointing to an absent child of a private temporary directory beside the final path. After all checkouts succeed, move the completed tree into place without overwriting an existing installation. Remove only the installer-owned staging directory on failure. The installer could implement this around checkout() and the four calls in bin/pyenv-installer, before printing shell initialization instructions. Keep the existing refusal to overwrite a pre-existing root. A stubbed failure of the second clone followed by a successful retry would cover this case.

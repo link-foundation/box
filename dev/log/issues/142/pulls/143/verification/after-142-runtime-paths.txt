@@ -1,0 +1,4 @@
+modern -version
+=== Testing kotlin box: fixture ===
+legacy -version
+PASS: Kotlin uses the current runner when present and brew sees its prefix during installation.

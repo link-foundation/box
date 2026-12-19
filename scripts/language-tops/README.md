@@ -11,7 +11,7 @@ The goal is to create a scientifically weighted ranking of programming languages
 | Source | URL | Data Origin | Update Frequency | Weight |
 |--------|-----|-------------|------------------|--------|
 | **GitHut** | [madnight.github.io/githut](https://madnight.github.io/githut/) | GitHub Archive (BigQuery) | Quarterly | 35% |
-| **TIOBE** | [tiobe.com/tiobe-index](https://www.tiobe.com/tiobe-index/) | Search engine queries | Monthly | 25% |
+| **TIOBE** | [Index snapshot and sources](../../data/tiobe.json) | Search engine queries | Monthly | 25% |
 | **PYPL** | [pypl.github.io/PYPL.html](https://pypl.github.io/PYPL.html) | Google Trends | Monthly | 20% |
 | **Stack Overflow** | [survey.stackoverflow.co](https://survey.stackoverflow.co/) | Developer Survey | Yearly | 20% |
 

@@ -1,0 +1,70 @@
+=== Part 1: the measured run - an overrun is not a supersede ===
+
+PASS: an overrun on a job that queues instead of cancelling fails the gate (exit 1)
+PASS: it annotates the cancellation as an error
+PASS: it names the job that overran
+PASS: it says why a supersede cannot explain it
+PASS: it no longer excuses the run as superseded
+PASS: the same cancellation with no workflow to read still fails closed (exit 1)
+PASS: an unreadable workflow is an error, not an excuse
+
+=== Part 2: the supersede the rule must keep ===
+
+PASS: a cancel-in-progress job in a superseded run is still only a warning (exit 0)
+PASS: the supersede stays a warning
+PASS: the warning names the job
+PASS: a cancel-in-progress job in a current run still fails the gate (exit 1)
+PASS: it says the run was never overtaken
+PASS: a supersede next to an overrun does not excuse the overrun (exit 1)
+PASS: the supersede is reported as a warning
+PASS: the overrun beside it is reported as an error
+
+=== Part 3: everything unreadable fails closed ===
+
+PASS: a job the workflow does not declare fails closed (exit 1)
+PASS: it names the job it could not find
+PASS: a job with no concurrency group at all fails closed (exit 1)
+PASS: it says there was no group to supersede the job with
+PASS: a bare concurrency group defaults to cancel-in-progress: false (exit 1)
+PASS: it says the default is not to cancel
+PASS: an expression for cancel-in-progress is unknown, not true (exit 1)
+PASS: it says it could not decide the value
+PASS: a missing workflow file fails closed (exit 1)
+PASS: it names the file it could not read
+
+=== Part 4: job-level first, workflow-level second ===
+
+PASS: a job with no block of its own inherits the workflow's (exit 0)
+PASS: the inherited true is honoured
+PASS: a job-level block overrides the workflow's (exit 1)
+PASS: the job's own false wins over the workflow's true
+
+=== Part 5: GITHUB_WORKFLOW_REF locates the workflow ===
+
+PASS: GITHUB_WORKFLOW_REF alone is enough to find the workflow (exit 1)
+PASS: and the file it found is the one that says the job queues
+
+=== Part 6: the shipped workflows, read as the gate reads them ===
+
+PASS: read the concurrency of 31 jobs across the entry-point workflows
+FAIL: no shipped job is unreadable to the gate
+      release.yml	cancel-superseded	unknown
+release.yml	version-check	unknown
+release.yml	changeset-check	unknown
+release.yml	apply-changesets	unknown
+release.yml	version-bump	unknown
+release.yml	preflight	unknown
+release.yml	detect-changes	unknown
+release.yml	js	unknown
+release.yml	essentials	unknown
+release.yml	languages	unknown
+release.yml	full	unknown
+release.yml	dind	unknown
+release.yml	pr-tests	unknown
+release.yml	create-release	unknown
+PASS: measure-disk-space still queues instead of cancelling, so an overrun there is an error
+PASS: 16 shipped jobs still cancel in progress and can still be excused
+
+=== Summary ===
+Passed: 34
+Failed: 1

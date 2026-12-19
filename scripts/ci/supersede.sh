@@ -196,6 +196,8 @@ head_repo_id = os.environ.get("PR_HEAD_REPO_ID", "")
 LIVE = {"queued", "in_progress", "pending", "waiting", "requested"}
 
 for run in data.get("workflow_runs") or []:
+    if run.get("display_title") == "Full review of PR #" + os.environ.get("PR_NUMBER", ""):
+        continue                      # preserve explicitly requested full checks
     if str(run.get("id")) == my_id:
         continue                      # never cancel ourselves here
     if run.get("status") not in LIVE:
@@ -217,6 +219,10 @@ for run in data.get("workflow_runs") or []:
 }
 
 require_pull_request() {
+  if [ "${PR_ACTION:-}" = ready_for_review ]; then
+    log "preserving the full review requested for this revision"
+    return 1
+  fi
   if [ "${GITHUB_EVENT_NAME:-}" != "pull_request" ]; then
     log "event is '${GITHUB_EVENT_NAME:-none}', not a pull request: nothing to supersede"
     return 1

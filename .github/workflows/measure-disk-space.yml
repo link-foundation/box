@@ -303,15 +303,10 @@ jobs:
           # (issue #123).
           bash scripts/ci/run-with-commands-stopped.sh git commit -m "chore: update component disk space measurements (${TOTAL_SIZE}MB total)"
 
-          # This job runs for about 18 minutes before it pushes, which is a wide
-          # window for the release workflow to land a version bump. A single
-          # pull-rebase closes most of it but not the seconds between the
-          # rebase and the push, and it never retries; the helper rebases and
-          # retries, and answers a repository-rule rejection with a pull
-          # request rather than a rebase that cannot satisfy it (issue #121,
-          # and see docs/case-studies/issue-51 for the original race).
-          # Measurement data (README.md, data/) and version bumps (VERSION)
-          # touch different files, so the rebase resolves cleanly.
+          # A release often lands during measurement. Replay our table update
+          # over that commit before attempting the first push. The helper
+          # still handles a concurrent update between the pull and the push.
+          bash scripts/ci/run-with-commands-stopped.sh git pull --rebase origin main
           bash scripts/release/git-push-with-retry.sh origin main "disk-space-measurements"
 
           echo "Changes committed and pushed successfully"

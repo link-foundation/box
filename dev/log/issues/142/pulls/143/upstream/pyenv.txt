@@ -1,0 +1,8 @@
+fatal: SSL connection timeout
+Failed to git clone https://github.com/pyenv/pyenv-doctor.git
+first status 255
+partial root still present
+
+WARNING: Can not proceed with installation. Kindly remove the '/tmp/tmp.B3qmxHw15a/pyenv' directory first.
+
+second status 1

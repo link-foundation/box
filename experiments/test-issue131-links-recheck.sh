@@ -150,4 +150,28 @@ test('one slow request cannot exceed the budget or start requests after it', { t
   assert.equal(result.stillBroken.length, 2);
   assert.ok(Date.now() - started < 500);
 });
+// A timer can fire before Date.now() advances to the next millisecond.
+// Reproduce that ordering without depending on runner scheduling.
+test('a budget abort is final even when the clock reads one millisecond early', { timeout: 5000 }, async (t) => {
+  let now = 100;
+  t.mock.method(Date, 'now', () => now);
+  const calls = [];
+  const result = await recheckFailures(['https://example.com/a', 'https://example.com/b'], {
+    accept: '200..=299', userAgent: 'lychee', budgetSeconds: 0.03, initialWaitMs: 5,
+    fetchImpl: (url, { signal }) => new Promise((_, reject) => {
+      calls.push(url);
+      if (calls.length > 1) {
+        now = 131;
+        reject(new Error('unexpected request'));
+        return;
+      }
+      signal.addEventListener('abort', () => {
+        now = 129;
+        reject(new Error('aborted'));
+      }, { once: true });
+    }),
+  });
+  assert.deepEqual(calls, ['https://example.com/a']);
+  assert.equal(result.stillBroken.length, 2);
+});
 JS
