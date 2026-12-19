@@ -51,6 +51,16 @@ fi
 
 printf '%s\n' "$output" >&2
 
+# Only report absence when the registry actually said so. Credentials,
+# transport errors and throttling also make imagetools return non-zero.
+case "${output,,}" in
+  *": not found" | *"manifest unknown"* | *"manifest_unknown"*) ;;
+  *)
+    echo "::error title=Base image unverified::Could not inspect ${IMAGE} for ${CONSUMER}. Check registry availability and read access before retrying."
+    exit 1
+    ;;
+esac
+
 cat >&2 <<MESSAGE
 
 === BASE IMAGE MISSING (build not attempted) ===
@@ -70,5 +80,5 @@ Dockerfile. Check, in order:
 
 MESSAGE
 
-echo "::error title=Base image missing::${IMAGE} was never published, so ${CONSUMER} cannot be built. Check the build and manifest jobs for that flavour; this is not a Dockerfile error."
+echo "::error title=Base image missing::${IMAGE} was not found, so ${CONSUMER} cannot be built. Check the build and manifest jobs for that flavour; this is not a Dockerfile error."
 exit 1

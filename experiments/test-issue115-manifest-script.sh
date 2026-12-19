@@ -86,11 +86,13 @@ if [ "$1 $2 $3" = "buildx imagetools inspect" ]; then
   ref="${*: -1}"
   line="$(grep "^${ref} " "$FAKE_STATE/manifests" 2>/dev/null | tail -1)" || true
   [ -n "$line" ] || { echo "${ref}: not found" >&2; exit 1; }
+  if [ -n "${INSPECT_WARNING:-}" ]; then echo "Warning: diagnostics" >&2; fi
+  if [ -n "${INSPECT_RAW:-}" ]; then echo "$INSPECT_RAW"; exit 0; fi
   children=""
   for platform in ${line#* }; do
-    children="${children}{\"platform\":{\"architecture\":\"${platform#*/}\",\"os\":\"${platform%%/*}\"}},"
+    children="${children}{\"digest\":\"sha256:example\",\"platform\":{\"architecture\":\"${platform#*/}\",\"os\":\"${platform%%/*}\"}},"
   done
-  printf '{"mediaType":"application/vnd.oci.image.index.v1+json","manifests":[%s]}\n' "${children%,}"
+  printf '{"schemaVersion":2,"mediaType":"application/vnd.oci.image.index.v1+json","manifests":[%s]}\n' "${children%,}"
   exit 0
 fi
 
@@ -139,6 +141,19 @@ creates() { grep -c 'imagetools create' "$DOCKER_LOG" || true; }
 
 TRANSIENT='received unexpected HTTP status: 502 Bad Gateway'
 PERMANENT='denied: requested access to the resource is denied'
+
+run 0 "" INSPECT_WARNING=1 -- example/box latest
+if [ "$STATUS" -eq 0 ] && [[ "$OUT" == *"verified ["* ]]; then
+  pass "inspection warnings do not corrupt valid JSON"
+else
+  fail "inspection warnings do not corrupt valid JSON"
+fi
+run 0 "" 'INSPECT_RAW={"manifests":[{"platform":{"architecture":"amd64","os":"linux"}},{"platform":{"architecture":"arm64","os":"linux"}}]}' -- example/box latest
+if [ "$STATUS" -ne 0 ] && [[ "$OUT" != *"verified ["* ]]; then
+  pass "platform labels without a valid index cannot prove publication"
+else
+  fail "platform labels without a valid index cannot prove publication"
+fi
 
 echo "== Part 1: the happy path publishes every tag for every architecture =="
 

@@ -48,6 +48,10 @@ if [ "${STUB_PRESENT:-0}" = "1" ]; then
   echo "MediaType: application/vnd.oci.image.index.v1+json"
   exit 0
 fi
+if [ "$STUB_PRESENT" = unknown ]; then
+  echo "ERROR: unexpected status: 503 Service Unavailable" >&2
+  exit 1
+fi
 echo "ERROR: failed to resolve source metadata for docker.io/konard/box-js:2.5.0-amd64: not found" >&2
 exit 1
 STUB
@@ -79,6 +83,10 @@ check "explicitly says this is not a Dockerfile error" \
   "$(grep -qc 'not a Dockerfile error' "$STUB_DIR/out" && echo 1 || echo 0)" "1"
 check "points at the skipped-vs-failed ambiguity (RC-4)" \
   "$(grep -qc 'issue #115, RC-4' "$STUB_DIR/out" && echo 1 || echo 0)" "1"
+
+check "unreachable registry also stops the build" "$(run_assert unknown)" "1"
+check "a 503 does not assert absence" "$(grep -c 'Base image missing' "$STUB_DIR/out")" "0"
+check "a 503 reports the inspection problem" "$(grep -c '::error title=Base image unverified::' "$STUB_DIR/out")" "1"
 
 echo "== Part 3: usage =="
 env PATH="$STUB_DIR:$PATH" bash "$SCRIPT" >/dev/null 2>&1
