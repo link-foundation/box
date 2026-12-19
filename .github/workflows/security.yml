@@ -98,6 +98,7 @@ jobs:
         run: mkdir "$RUNNER_TEMP/interpreter"
 
       - name: Analyze
+        id: analyze
         env:
           CODEQL_ACTION_EXTRA_OPTIONS: >-
             {"database":{"interpret-results":["--logdir=${{ runner.temp }}/interpreter"]}}
@@ -108,14 +109,15 @@ jobs:
 
       # A successful upload alone does not establish a clean analysis.
       - name: Require clean CodeQL results
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && (steps.analyze.outcome == 'success' || steps.analyze.outcome == 'failure') }}
         run: |
           mkdir -p "$RUNNER_TEMP/codeql-results"
+          echo "${{ steps.analyze.outcome }}" > "$RUNNER_TEMP/codeql-results/analysis-outcome.txt"
           mv "$RUNNER_TEMP/interpreter" "$RUNNER_TEMP/codeql-results/"
           node scripts/ci/check-codeql-results.mjs "$RUNNER_TEMP/codeql-results"
 
       - name: Preserve CodeQL evidence
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && (steps.analyze.outcome == 'success' || steps.analyze.outcome == 'failure') }}
         uses: actions/upload-artifact@v7
         with:
           name: codeql-results-${{ matrix.language }}-${{ github.run_attempt }}
