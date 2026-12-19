@@ -38,6 +38,7 @@ set -euo pipefail
 : "${WORKFLOW_FILE:?WORKFLOW_FILE is required}"
 
 WORKFLOW_FILE="$WORKFLOW_FILE" JOB_NAMES="${JOB_NAMES:-}" python3 -c '
+import json
 import os
 import re
 import sys
@@ -66,6 +67,17 @@ def normalise(raw):
     # An expression is not a value. `cancel-in-progress: ${{ ... }}` is decided
     # by the run, not by the file, and guessing it `true` would restore exactly
     # the excuse this exists to withdraw.
+    # Recognize only our exact check policy. A moved branch cannot explain
+    # a cancelled push, manual run or full review (issue #145).
+    policy = "${{ github.event_name == \x27pull_request\x27 && github.event.action == \x27synchronize\x27 }}"
+    if raw.strip() == policy:
+        if os.environ.get("GITHUB_EVENT_NAME") != "pull_request":
+            return "false"
+        try:
+            with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as event:
+                return "true" if json.load(event).get("action") == "synchronize" else "false"
+        except (KeyError, OSError, ValueError, AttributeError):
+            return "unknown"
     if "${{" in raw:
         return "unknown"
     raw = re.sub(r"\s+#.*$", "", raw).strip().strip("\x27\"").lower()
