@@ -61,6 +61,15 @@ if [ "$FAIL" -gt 0 ]; then
   exit 1
 fi
 
+# The saved data records both the original index and the exact CSV used.
+if grep -qF '(../../data/tiobe.json)' scripts/language-tops/README.md \
+  && grep -qF '"sourceUrl": "https://www.tiobe.com/tiobe-index/"' data/tiobe.json \
+  && grep -qF 'toUpperCase78/tiobe-index-ratings' data/tiobe.json; then
+  pass "the TIOBE citation leads to the data and its provenance"
+else
+  fail "link the recorded TIOBE data and preserve its sources"
+fi
+
 # Job 66453518615 is gone. Keep its original identifiers and a working
 # route to the captured warning, even after the hosted log disappears.
 study=docs/case-studies/issue-68/CASE-STUDY.md
