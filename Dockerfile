@@ -133,6 +133,7 @@ RUN . /tmp/common.sh && \
     else \
       echo "[✓] PHP available via Homebrew (local/user-specific) from php-stage"; \
     fi && \
+    install -Dm644 /tmp/common.sh /usr/local/share/box/common.sh && \
     rm -f /tmp/common.sh
 
 # Perl (Perlbrew)

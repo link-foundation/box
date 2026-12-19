@@ -162,7 +162,8 @@ RUN groupadd box && \
 
 # Copy and run install script
 COPY ubuntu/24.04/js/install.sh /tmp/install.sh
-RUN chmod +x /tmp/install.sh /tmp/common.sh && \
+RUN install -Dm644 /tmp/common.sh /usr/local/share/box/common.sh && \
+    chmod +x /tmp/install.sh /tmp/common.sh && \
     su - box -c "bash /tmp/install.sh" && \
     rm -f /tmp/install.sh /tmp/common.sh
 

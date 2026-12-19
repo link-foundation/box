@@ -9,7 +9,8 @@ USER root
 
 COPY ubuntu/24.04/common.sh /tmp/common.sh
 COPY ubuntu/24.04/r/install.sh /tmp/install.sh
-RUN chmod +x /tmp/install.sh /tmp/common.sh && \
+RUN install -Dm644 /tmp/common.sh /usr/local/share/box/common.sh && \
+    chmod +x /tmp/install.sh /tmp/common.sh && \
     bash /tmp/install.sh && \
     rm -f /tmp/install.sh /tmp/common.sh && \
     apt-get clean && rm -rf /var/lib/apt/lists/*

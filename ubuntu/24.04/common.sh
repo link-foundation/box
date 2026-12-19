@@ -64,6 +64,15 @@ maybe_sudo() {
   fi
 }
 
+# Use for BOTH update and install when only Ubuntu packages are needed.
+# APT resolves sourcelist relative to Dir::Etc (/etc/apt). Disable scanning
+# sourceparts for this invocation so optional mirrors cannot block it (#141).
+apt_get_ubuntu() {
+  maybe_sudo apt-get \
+    -o Dir::Etc::sourcelist=sources.list.d/ubuntu.sources \
+    -o Dir::Etc::sourceparts=- "$@"
+}
+
 # Retry apt metadata refreshes. Ubuntu mirrors can briefly serve mismatched
 # Release and Packages files while syncing, which exits as apt code 100.
 #

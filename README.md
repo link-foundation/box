@@ -96,6 +96,27 @@ dind-box variants (issue #80, Docker-in-Docker):
 | `konard/box-dind` | Full box + Docker-in-Docker (issue #80) | Layered on Full box |
 | `konard/box-<lang>-dind` | Any language box + Docker-in-Docker (issue #80) | Layered on each language box |
 
+### Installing Ubuntu packages in downstream images
+
+When all packages come from Ubuntu, use `apt_get_ubuntu` for **both** the
+refresh and the install. This keeps a CRAN mirror sync or another optional
+repository outage from blocking the build, including in `box-dind`.
+
+```dockerfile
+FROM ghcr.io/link-foundation/box-dind:latest
+USER root
+RUN bash -c 'source /usr/local/share/box/common.sh && \
+    apt_get_ubuntu update && \
+    apt_get_ubuntu install -y --no-install-recommends tesseract-ocr && \
+    rm -rf /var/lib/apt/lists/*'
+USER box
+```
+
+The Bash helper reads only `/etc/apt/sources.list.d/ubuntu.sources` and keeps
+APT's signature and hash checks. It leaves source files unchanged. To update
+R from CRAN, use ordinary `apt-get update && apt-get install -y --only-upgrade r-base`
+as root when the mirror is healthy.
+
 ### Per-Language Install Scripts & Dockerfiles
 
 Each language has its own standalone `install.sh` and `Dockerfile` under `ubuntu/24.04/<language>/`:

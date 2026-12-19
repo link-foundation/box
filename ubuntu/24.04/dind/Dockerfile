@@ -38,7 +38,8 @@ COPY ubuntu/24.04/dind/install.sh /tmp/install.sh
 COPY ubuntu/24.04/dind/dind-entrypoint.sh /tmp/dind-entrypoint.sh
 COPY ubuntu/24.04/dind/dind-cgroup-setup.sh /tmp/dind-cgroup-setup.sh
 
-RUN chmod +x /tmp/install.sh /tmp/common.sh /tmp/dind-entrypoint.sh /tmp/dind-cgroup-setup.sh && \
+RUN install -Dm644 /tmp/common.sh /usr/local/share/box/common.sh && \
+    chmod +x /tmp/install.sh /tmp/common.sh /tmp/dind-entrypoint.sh /tmp/dind-cgroup-setup.sh && \
     bash /tmp/install.sh && \
     rm -f /tmp/install.sh /tmp/common.sh /tmp/dind-entrypoint.sh /tmp/dind-cgroup-setup.sh
 
