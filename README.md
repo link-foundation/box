@@ -369,39 +369,39 @@ The container runs as the `box` user with home directory at `/home/box`. All lan
 <!-- COMPONENT_SIZES_START -->
 ## Component Sizes
 
-_Last updated: 2026-11-27T10:23:09Z_
+_Last updated: 2026-12-19T03:24:29Z_
 
-**Total installation size: 12871.0 MB**
+**Total installation size: 13209.0 MB**
 
 | Component | Category | Size (MB) |
 |-----------|----------|-----------|
-| Swift 6.x | Runtime | 3716.78 |
-| Lean (via elan) | Runtime | 3278.15 |
-| Opam + Rocq/Coq | Runtime | 1032.34 |
-| PHP (via Homebrew) | Runtime | 965.37 |
-| Rust (via rustup) | Runtime | 674.28 |
-| .NET SDK 10.0 | Runtime | 636.76 |
-| SDKMAN + Java 25 | Runtime | 465.43 |
-| Pyenv + Python (latest) | Runtime | 433.98 |
-| Perlbrew + Perl (latest) | Runtime | 372.03 |
-| NVM + Node.js 26 | Runtime | 309.66 |
-| Go (latest) | Runtime | 295.99 |
-| Kotlin (via SDKMAN) | Runtime | 187.46 |
-| rbenv + Ruby (latest) | Runtime | 175.36 |
-| R Language | Runtime | 131.55 |
-| Bun | Runtime | 107.41 |
-| Deno | Runtime | 97.21 |
-| C/C++ Tools (CMake, Clang, LLVM, LLD) | Build Tools | 58.84 |
-| Assembly Tools (NASM, FASM) | Build Tools | 3.92 |
-| GitLab CLI | Development Tools | 29.2 |
-| gh-setup-git-identity | Development Tools | 4.63 |
-| glab-setup-git-identity | Development Tools | 4.43 |
-| GitHub CLI | Development Tools | 0.23 |
-| Homebrew | Package Manager | 217.64 |
-| Python Build Dependencies | Dependencies | 41.86 |
-| Bubblewrap | Dependencies | 0.18 |
+| Swift 6.x | Runtime | 3717.9 |
+| Lean (via elan) | Runtime | 3547.92 |
+| Opam + Rocq/Coq | Runtime | 1030.99 |
+| PHP (via Homebrew) | Runtime | 965.48 |
+| Rust (via rustup) | Runtime | 674.35 |
+| .NET SDK 10.0 | Runtime | 636.81 |
+| SDKMAN + Java 25 | Runtime | 465.38 |
+| Pyenv + Python (latest) | Runtime | 437.82 |
+| Perlbrew + Perl (latest) | Runtime | 372.02 |
+| NVM + Node.js 26 | Runtime | 313.99 |
+| Go (latest) | Runtime | 296.25 |
+| Kotlin (via SDKMAN) | Runtime | 191.09 |
+| rbenv + Ruby (latest) | Runtime | 175.44 |
+| Bun | Runtime | 159.22 |
+| R Language | Runtime | 131.67 |
+| Deno | Runtime | 100.5 |
+| C/C++ Tools (CMake, Clang, LLVM, LLD) | Build Tools | 58.81 |
+| Assembly Tools (NASM, FASM) | Build Tools | 3.93 |
+| GitLab CLI | Development Tools | 29.19 |
+| gh-setup-git-identity | Development Tools | 6.21 |
+| glab-setup-git-identity | Development Tools | 4.42 |
+| GitHub CLI | Development Tools | 0.41 |
+| Homebrew | Package Manager | 222.29 |
+| Python Build Dependencies | Dependencies | 48.61 |
+| Bubblewrap | Dependencies | 0.2 |
 | Ruby Build Dependencies | Dependencies | 0.0 |
-| Essential Tools | System | 0.72 |
+| Essential Tools | System | 1.79 |
 
 _Note: Sizes are measured after cleanup and may vary based on system state and package versions._
 
