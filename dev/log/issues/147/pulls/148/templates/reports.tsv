@@ -1,0 +1,4 @@
+https://github.com/link-foundation/js-ai-driven-development-pipeline-template/issues/367	Resolve relative upload session locations against the Docker write probe URL	OPEN	2026-12-19T09:40:21Z
+https://github.com/link-foundation/python-ai-driven-development-pipeline-template/issues/208	Docker Hub preflight misreads proxy headers and passes release with an unverified target	OPEN	2026-12-19T09:40:23Z
+https://github.com/link-foundation/rust-ai-driven-development-pipeline-template/issues/328	Limit credentialed release preflight to trusted publication events	OPEN	2026-12-19T00:04:28Z
+https://github.com/link-foundation/php-ai-driven-development-pipeline-template/issues/80	Release preflight emits an error yet exits successfully with one unknown and one verified check	OPEN	2026-12-19T00:04:30Z

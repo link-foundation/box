@@ -1,0 +1,19 @@
+Comparing range: 3840c7f129db8d0e14822c0ea03a74e6730c377e HEAD
+compare-base=3840c7f129db8d0e14822c0ea03a74e6730c377e
+js=true
+Comparing range: 8ddc2472144694d4b497ab24fd675d7876e08917 HEAD
+compare-base=8ddc2472144694d4b497ab24fd675d7876e08917
+js=false
+::notice::No successful release ancestor verified. Checking every tracked file.
+No diff range available (shallow checkout or root commit); falling back to every tracked file
+js=true
+::notice::No successful release ancestor verified. Checking every tracked file.
+No diff range available (shallow checkout or root commit); falling back to every tracked file
+js=true
+::notice::No successful release ancestor verified. Checking every tracked file.
+No diff range available (shallow checkout or root commit); falling back to every tracked file
+js=true
+Comparing range: 8ddc2472144694d4b497ab24fd675d7876e08917 HEAD
+compare-base=8ddc2472144694d4b497ab24fd675d7876e08917
+js=true
+Verified failed, successful and unverified push histories and moved inputs

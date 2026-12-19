@@ -1,0 +1,68 @@
+=== Language directories on disk ===
+assembly cpp dotnet go java kotlin lean perl php python r rocq ruby rust swift
+
+PASS: found standalone language directories under ubuntu/24.04/
+=== Part 1: detect-changes.sh classifies every language ===
+PASS: detect-changes.sh LANGUAGES equals the directory listing
+PASS: a change under ubuntu/24.04/assembly/ sets assembly=true
+PASS: a change under ubuntu/24.04/cpp/ sets cpp=true
+PASS: a change under ubuntu/24.04/dotnet/ sets dotnet=true
+PASS: a change under ubuntu/24.04/go/ sets go=true
+PASS: a change under ubuntu/24.04/java/ sets java=true
+PASS: a change under ubuntu/24.04/kotlin/ sets kotlin=true
+PASS: a change under ubuntu/24.04/lean/ sets lean=true
+PASS: a change under ubuntu/24.04/perl/ sets perl=true
+PASS: a change under ubuntu/24.04/php/ sets php=true
+PASS: a change under ubuntu/24.04/python/ sets python=true
+PASS: a change under ubuntu/24.04/r/ sets r=true
+PASS: a change under ubuntu/24.04/rocq/ sets rocq=true
+PASS: a change under ubuntu/24.04/ruby/ sets ruby=true
+PASS: a change under ubuntu/24.04/rust/ sets rust=true
+PASS: a change under ubuntu/24.04/swift/ sets swift=true
+
+=== Part 2: every detect-changes language is exported by the workflow ===
+PASS: detect-changes job exports assembly-changed
+PASS: detect-changes job exports cpp-changed
+PASS: detect-changes job exports dotnet-changed
+PASS: detect-changes job exports go-changed
+PASS: detect-changes job exports java-changed
+PASS: detect-changes job exports kotlin-changed
+PASS: detect-changes job exports lean-changed
+PASS: detect-changes job exports perl-changed
+PASS: detect-changes job exports php-changed
+PASS: detect-changes job exports python-changed
+PASS: detect-changes job exports r-changed
+PASS: detect-changes job exports rocq-changed
+PASS: detect-changes job exports ruby-changed
+PASS: detect-changes job exports rust-changed
+PASS: detect-changes job exports swift-changed
+
+=== Part 3: every language is built and tested on pull requests ===
+PASS: the pr-test matrix equals the directory listing
+
+=== Part 4: every language has acceptance checks ===
+PASS: test-box.sh has checks for assembly
+PASS: test-box.sh has checks for cpp
+PASS: test-box.sh has checks for dotnet
+PASS: test-box.sh has checks for go
+PASS: test-box.sh has checks for java
+PASS: test-box.sh has checks for kotlin
+PASS: test-box.sh has checks for lean
+PASS: test-box.sh has checks for perl
+PASS: test-box.sh has checks for php
+PASS: test-box.sh has checks for python
+PASS: test-box.sh has checks for r
+PASS: test-box.sh has checks for rocq
+PASS: test-box.sh has checks for ruby
+PASS: test-box.sh has checks for rust
+PASS: test-box.sh has checks for swift
+
+=== Part 5: the published-image matrices are a documented subset ===
+PASS: release matrix at .github/workflows/release-languages.yml:114 publishes only tested languages
+PASS: release matrix at .github/workflows/release-languages.yml:340 publishes only tested languages
+PASS: release matrix at .github/workflows/release-languages.yml:558 publishes only tested languages
+PASS: found 3 release language matrices to check
+
+=== Summary ===
+passed: 52
+failed: 0

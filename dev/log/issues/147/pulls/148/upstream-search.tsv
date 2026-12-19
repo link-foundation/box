@@ -1,0 +1,12 @@
+Homebrew/brew|Landlock ABI 10
+https://github.com/Homebrew/brew/issues/24446	Linux sandbox fails with `Permission denied @ dir_initialize - /` when Homebrew runs inside another Landlock sandbox	closed
+https://github.com/Homebrew/brew/issues/23951	Multiple commands hang when terminal-size detection invokes uutils stty	closed
+https://github.com/Homebrew/brew/issues/24372	`brew audit` fails with `Failed to build gem native extension.` on Linux	closed
+https://github.com/Homebrew/brew/issues/24074	Broken path rewrite in binary relocation for custom prefixes	closed
+actions/runner-images|Landlock
+https://github.com/actions/runner-images/issues/15467	Landlock ABI 10 availability on standard hosted Linux runners	open
+https://github.com/actions/runner-images/issues/14783	Enable the BPF LSM on the Ubuntu runners	closed
+openssl/openssl|skipping ca-certificates.crt
+https://github.com/openssl/openssl/issues/6475	openssl rehash fails on non existing certificates	closed
+link-foundation/python-ai-driven-development-pipeline-template|Docker upload
+link-foundation/js-ai-driven-development-pipeline-template|Docker upload
