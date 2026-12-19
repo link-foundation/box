@@ -94,6 +94,8 @@ sed -n '/^measure_install() {/,/^}/p; /^install_php() {/,/^}/p; /^install_swift(
 # shellcheck source=/dev/null
 source "$work/functions.sh"
 
+export HOME="$work/home"
+log_debug() { :; }
 log_info() { :; }
 log_warning() { :; }
 cleanup_for_measurement() { :; }
@@ -107,7 +109,6 @@ measure_install PHP Runtime install_php
 [[ "$(cat "$work/results")" == "0 0" ]]
 echo 'A failed PHP installation leaves a partial result and sets the failure status.'
 
-export HOME="$work/home"
 package=swift-6.3.3-RELEASE-ubuntu24.04
 mkdir -p "$work/$package/usr/bin"
 printf '#!/bin/sh\nprintf "Swift fixture\\n"\n' >"$work/$package/usr/bin/swift"

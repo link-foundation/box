@@ -565,7 +565,7 @@ measure_install() {
   shift 2
 
   log_info "Measuring: $name"
-  if [[ "$BOX_VERBOSE" == 1 && -f "$HOME/.rustup/settings.toml" ]]; then
+  if [[ "${BOX_VERBOSE:-0}" == 1 && -f "$HOME/.rustup/settings.toml" ]]; then
     log_debug "rustup settings already present before $name"
   fi
   cleanup_for_measurement
