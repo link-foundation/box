@@ -109,7 +109,7 @@ check_language() {
       box java -version
       ;;
     kotlin)
-      box kotlin -version
+      box_sh 'runner=$(command -v kotlinr || command -v kotlin) && exec "$runner" -version'
       ;;
     ruby)
       box ruby --version

@@ -100,8 +100,8 @@ else
   echo "✗ Ruby: not installed"
 fi
 
-if command -v kotlin &>/dev/null; then
-  echo "✓ Kotlin: $(kotlin -version 2>&1 | head -n1)"
+if KOTLIN_RUNNER=$(command -v kotlinr || command -v kotlin) && KOTLIN_VERSION=$("$KOTLIN_RUNNER" -version 2>&1); then
+  echo "✓ Kotlin: $KOTLIN_VERSION"
 else
   echo "✗ Kotlin: not installed"
 fi

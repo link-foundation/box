@@ -246,7 +246,7 @@ if [ -s "$SDKMAN_DIR/bin/sdkman-init.sh" ]; then
   set +u
   source "$SDKMAN_DIR/bin/sdkman-init.sh"
   set -u
-  if ! command_exists kotlin; then
+  if ! command_exists kotlinr && ! command_exists kotlin; then
     set +u
     sdk install kotlin < /dev/null || true
     set -u
@@ -312,7 +312,7 @@ fi
 # --- Homebrew + PHP ---
 log_step "Installing Homebrew + PHP"
 if ! command_exists brew; then
-  NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)" 2>&1 || true
+  PATH="/home/linuxbrew/.linuxbrew/bin:$HOME/.linuxbrew/bin:$PATH" NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)" 2>&1 || true
 
   if [[ -x /home/linuxbrew/.linuxbrew/bin/brew ]]; then
     eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
@@ -509,7 +509,7 @@ command_exists python && log_success "Python: $(python --version)" || true
 command_exists go && log_success "Go: $(go version)" || true
 command_exists rustc && log_success "Rust: $(rustc --version)" || true
 command_exists java && log_success "Java: $(java -version 2>&1 | head -n1)" || true
-command_exists kotlin && log_success "Kotlin: $(kotlin -version 2>&1 | head -n1)" || true
+KOTLIN_RUNNER=$(command -v kotlinr || command -v kotlin) && KOTLIN_VERSION=$("$KOTLIN_RUNNER" -version 2>&1) && log_success "Kotlin: $KOTLIN_VERSION" || true
 command_exists lean && log_success "Lean: $(lean --version)" || true
 command_exists R && log_success "R: $(R --version | head -n1)" || true
 command_exists ruby && log_success "Ruby: $(ruby --version)" || true

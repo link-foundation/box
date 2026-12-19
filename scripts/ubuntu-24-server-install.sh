@@ -863,7 +863,7 @@ fi
 if ! command -v brew &>/dev/null; then
   log_info "Installing Homebrew..."
 
-  BREW_INSTALL_OUTPUT=$(NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)" 2>&1) || true
+  BREW_INSTALL_OUTPUT=$(PATH="/home/linuxbrew/.linuxbrew/bin:$HOME/.linuxbrew/bin:$PATH" NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)" 2>&1) || true
 
   BREW_INSTALLED=false
   if [[ -x /home/linuxbrew/.linuxbrew/bin/brew ]]; then
@@ -1138,14 +1138,14 @@ if [ -s "$SDKMAN_DIR/bin/sdkman-init.sh" ]; then
   source "$SDKMAN_DIR/bin/sdkman-init.sh"
   set -u
 
-  if ! command -v kotlin &>/dev/null; then
+  if ! command -v kotlinr &>/dev/null && ! command -v kotlin &>/dev/null; then
     log_info "Installing Kotlin via SDKMAN..."
     set +u
     sdk install kotlin < /dev/null || true
     set -u
 
-    if command -v kotlin &>/dev/null; then
-      log_success "Kotlin installed: $(kotlin -version 2>&1 | head -n1)"
+    if KOTLIN_RUNNER=$(command -v kotlinr || command -v kotlin) && KOTLIN_VERSION=$("$KOTLIN_RUNNER" -version 2>&1); then
+      log_success "Kotlin installed: $KOTLIN_VERSION"
     fi
   else
     log_info "Kotlin already installed."
@@ -1213,7 +1213,7 @@ if command -v R &>/dev/null; then log_success "R: $(R --version | head -n1)"; el
 if command -v ruby &>/dev/null; then log_success "Ruby: $(ruby --version)"; else log_warning "Ruby: not found"; fi
 if command -v rbenv &>/dev/null; then log_success "rbenv: $(rbenv --version)"; else log_warning "rbenv: not found"; fi
 if command -v swift &>/dev/null; then log_success "Swift: $(swift --version 2>&1 | head -n1)"; else log_warning "Swift: not found"; fi
-if command -v kotlin &>/dev/null; then log_success "Kotlin: $(kotlin -version 2>&1 | head -n1)"; else log_warning "Kotlin: not found"; fi
+if KOTLIN_RUNNER=$(command -v kotlinr || command -v kotlin) && KOTLIN_VERSION=$("$KOTLIN_RUNNER" -version 2>&1); then log_success "Kotlin: $KOTLIN_VERSION"; else log_warning "Kotlin: not found"; fi
 
 if command -v brew &>/dev/null; then
   BREW_VERSION=$(brew --version 2>/dev/null | head -n1 || echo "version unknown")
