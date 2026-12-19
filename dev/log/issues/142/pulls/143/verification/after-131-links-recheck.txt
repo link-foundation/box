@@ -1,0 +1,16 @@
+✔ the two HTTP 503 failures recover only after successful responses (74.347625ms)
+✔ temporary HTTP statuses in numeric markers and error details are retried (464.449167ms)
+✔ 404s, missing files, and broken fragments remain failures alongside a recovered 503 (71.794417ms)
+✔ a persistent 503 exhausts the budget and never sets all_recovered (421.143917ms)
+✔ a temporary error followed by a 404 stops retrying and stays failed (85.283834ms)
+✔ the same temporary failure cited in two files counts as one recovered URL (68.727959ms)
+✔ one slow request cannot exceed the budget or start requests after it (30.997625ms)
+✔ a budget abort is final even when the clock reads one millisecond early (35.50275ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1254.863543

@@ -1,0 +1,39 @@
+✔ the two HTTP 503 failures recover only after successful responses (78.704126ms)
+✔ temporary HTTP statuses in numeric markers and error details are retried (495.793208ms)
+✔ 404s, missing files, and broken fragments remain failures alongside a recovered 503 (65.336209ms)
+✔ a persistent 503 exhausts the budget and never sets all_recovered (403.580333ms)
+✔ a temporary error followed by a 404 stops retrying and stays failed (88.404834ms)
+✔ the same temporary failure cited in two files counts as one recovered URL (66.328166ms)
+✔ one slow request cannot exceed the budget or start requests after it (31.289125ms)
+✖ a budget abort is final even when the clock reads one millisecond early (42.443334ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 7
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1274.576542
+
+✖ failing tests:
+
+test at [eval1]:148:1
+✖ a budget abort is final even when the clock reads one millisecond early (42.443334ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+      'https://example.com/a',
+  +   'https://example.com/b'
+    ]
+
+      at TestContext.<anonymous> (file:///tmp/gh-issue-solver-1797637800758/[eval1]:167:10)
+      at async Test.run (node:internal/test_runner/test:1453:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1018:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Array],
+    expected: [Array],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
