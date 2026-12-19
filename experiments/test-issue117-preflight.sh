@@ -50,7 +50,7 @@ fail() {
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 mkdir -p "$WORK/scripts/release"
-cp scripts/release/preflight-credentials.sh "$WORK/scripts/release/"
+cp scripts/release/{preflight-credentials,image-inventory}.sh "$WORK/scripts/release/"
 
 PREFLIGHT="$WORK/scripts/release/preflight-credentials.sh"
 FIXTURES="$WORK/fixtures"
@@ -83,6 +83,18 @@ _stub_lookup() {
         ;;
     esac
   done <"${STUB_FIXTURES}"
+  # Default permissions for additional families, overridable above.
+  case "$key" in
+    ghcr.io/link-foundation/box-* | docker.io/konard/box-*)
+      if [ "$kind" = push ]; then
+        REGISTRY_PROBE_STATE=ok
+      else
+        REGISTRY_PROBE_STATE=published
+      fi
+      REGISTRY_PROBE_DETAIL="allowed"
+      return 0
+      ;;
+  esac
   REGISTRY_PROBE_STATE="test-bug"
   REGISTRY_PROBE_DETAIL="no fixture for '$kind $key'"
   return 0
@@ -198,13 +210,29 @@ else
   fail "the happy path exits 0" "exit=$STATUS" "$OUT"
 fi
 
-if contains "2 registry credential(s) accepted a write"; then
+if contains "56 repository write(s) verified"; then
   pass "the happy path reports how many writes it actually proved"
 else
   fail "the happy path reports how many writes it actually proved" "$OUT"
 fi
 
 echo ""
+if [ "$(grep -c '^push ' "$STUB_LOG")" = 56 ] && [ "$(grep -c '^pull ' "$STUB_LOG")" = 28 ]; then
+  pass "verify each release repository independently"
+else
+  fail "a base image cannot prove permissions for every repository"
+fi
+
+fixtures "${HAPPY[@]}" \
+  "push docker.io/konard/box-js insufficient-scope denied" \
+  "pull ghcr.io/link-foundation/box-python-dind:latest private denied"
+run_preflight
+if [ "$STATUS" -eq 1 ] && contains 'box-js | no write access' && contains 'box-python-dind:latest | private'; then
+  pass "independently restricted packages block release"
+else
+  fail "report all package-specific blockers"
+fi
+
 echo "=== Part 2: release mode fails on anything short of a proven write ==="
 
 # The failure that shipped 2.5.0 and 2.6.0 into nowhere: an expired token.

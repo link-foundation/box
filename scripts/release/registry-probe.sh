@@ -215,46 +215,32 @@ registry_probe_body() {
   esac
 }
 
-# registry_probe_manifest_media_type BODY - the media type a manifest declares.
-#
-# grep first, then cut: a greedy sed would return the *last* mediaType in the
-# document, which for an index is one of its children and always says
-# "manifest", never "index".
-registry_probe_manifest_media_type() {
-  printf '%s' "$1" | tr '\n\t' '  ' \
-    | grep -o '"mediaType"[[:space:]]*:[[:space:]]*"[^"]*"' \
-    | head -1 | sed 's/.*"\([^"]*\)"$/\1/'
+# Require one JSON response. Proxies sometimes return an HTML login page
+# with status 200. Neither that nor an empty object proves a public image.
+registry_probe_token() {
+  jq -ser 'select(length == 1) | .[0] | (.token // .access_token)
+    | strings | select(test("^[a-zA-Z0-9._~+/-]+=*$"))' <<<"$1" 2>/dev/null
 }
 
-# registry_probe_manifest_platforms BODY - "os/arch" for every child of an index.
-#
-# A plain manifest has no "platform" object anywhere and answers "" here, which
-# is the answer that matters: an unsuffixed tag served as a plain manifest is a
-# single-architecture publication whatever it resolves to.
-#
-# The body is flattened before parsing because sed is line-oriented and ghcr.io
-# pretty-prints its indexes, putting "architecture" and "os" on separate lines.
-# unknown/unknown is buildx's attestation manifest (provenance, SBOM), not an
-# architecture: counting it would make an amd64-only mirror look like a
-# two-platform one, which is precisely the mistake being fixed.
-#
-# The variant is deliberately dropped. Coverage is asked in architectures -
-# linux/arm64/v8 and linux/arm64 are the same answer to "was arm64 published?"
+registry_probe_valid_manifest() {
+  jq -se '
+    def descriptor: .digest | strings | test("^[a-zA-Z0-9_+-]+:[a-zA-Z0-9_=-]+$");
+    length == 1 and (.[0] | .schemaVersion == 2 and
+      (if has("manifests") then
+         (.manifests | type == "array" and length > 0 and all(.[]; descriptor // false))
+       else
+         (.config | descriptor) and (.layers | type == "array" and all(.[]; descriptor // false))
+       end))' <<<"$1" >/dev/null 2>&1
+}
+
+# Only direct index children describe runnable platforms. Ignore buildx
+# attestations, nested metadata, and the optional architecture variant.
 registry_probe_manifest_platforms() {
-  printf '%s' "$1" | tr '\n\t' '  ' \
-    | grep -o '"platform"[[:space:]]*:[[:space:]]*{[^}]*}' \
-    | sed -n \
-      -e 's/.*"architecture"[[:space:]]*:[[:space:]]*"\([^"]*\)".*"os"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\2\/\1/p' \
-      -e 's/.*"os"[[:space:]]*:[[:space:]]*"\([^"]*\)".*"architecture"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1\/\2/p' \
-    | grep -v '^unknown/unknown$' \
-    | sort -u | tr '\n' ' ' | sed 's/ $//'
-}
-
-# registry_probe_config_digest BODY - the config blob digest of a plain manifest.
-registry_probe_config_digest() {
-  printf '%s' "$1" | tr '\n\t' '  ' \
-    | grep -o '"config"[[:space:]]*:[[:space:]]*{[^}]*}' \
-    | sed -n 's/.*"digest"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -1
+  jq -r '
+    def component: strings | select(test("^[a-zA-Z0-9_-]+$") and . != "unknown");
+    [.manifests[]? | select(.annotations["vnd.docker.reference.type"] != "attestation-manifest")
+      | .platform | (.os | component) + "/" + (.architecture | component)]
+    | unique | join(" ")' <<<"$1"
 }
 
 # registry_probe_missing_platforms WANTED GOT - the wanted platforms not in GOT.
@@ -355,8 +341,12 @@ registry_probe_anonymous_token() {
 
   case "$status" in
     200)
+      if ! REGISTRY_PROBE_TOKEN="$(registry_probe_token "$body")"; then
+        REGISTRY_PROBE_TOKEN_STATE="unknown"
+        REGISTRY_PROBE_DETAIL="${registry} returned HTTP 200 without a usable anonymous token"
+        return 0
+      fi
       REGISTRY_PROBE_TOKEN_STATE="public"
-      REGISTRY_PROBE_TOKEN="$(printf '%s' "$body" | sed -n 's/.*"token"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p')"
       REGISTRY_PROBE_DETAIL="${registry} issued an anonymous pull token for ${repository}"
       ;;
     401 | 403)
@@ -415,11 +405,15 @@ registry_probe_pull() {
       # What was served, not just that something was. The manifest is kept so
       # registry_probe_platforms can answer from it without asking twice.
       REGISTRY_PROBE_MANIFEST="$(registry_probe_body "$response")"
+      if ! registry_probe_valid_manifest "$REGISTRY_PROBE_MANIFEST"; then
+        REGISTRY_PROBE_DETAIL="HTTP 200 without a valid image manifest or index"
+        return 0
+      fi
       content_type="$(registry_probe_header Content-Type "$response")"
       content_type="${content_type%%;*}"
       REGISTRY_PROBE_MEDIA_TYPE="${content_type// /}"
       if [ -z "$REGISTRY_PROBE_MEDIA_TYPE" ]; then
-        REGISTRY_PROBE_MEDIA_TYPE="$(registry_probe_manifest_media_type "$REGISTRY_PROBE_MANIFEST")"
+        REGISTRY_PROBE_MEDIA_TYPE="$(jq -r '.mediaType // empty' <<<"$REGISTRY_PROBE_MANIFEST")"
       fi
       REGISTRY_PROBE_PLATFORMS="$(registry_probe_manifest_platforms "$REGISTRY_PROBE_MANIFEST")"
       REGISTRY_PROBE_DETAIL="anonymous GET of the manifest returned HTTP 200"
@@ -469,7 +463,7 @@ registry_probe_platforms() {
   [ "$REGISTRY_PROBE_STATE" = "published" ] || return 0
   [ -z "$REGISTRY_PROBE_PLATFORMS" ] || return 0
 
-  digest="$(registry_probe_config_digest "$REGISTRY_PROBE_MANIFEST")"
+  digest="$(jq -r '.config.digest // empty' <<<"$REGISTRY_PROBE_MANIFEST")"
   if [ -z "$digest" ]; then
     REGISTRY_PROBE_DETAIL="${REGISTRY_PROBE_DETAIL}; served as ${REGISTRY_PROBE_MEDIA_TYPE:-an undeclared media type}, which names no platform"
     return 0
@@ -490,9 +484,8 @@ registry_probe_platforms() {
     return 0
   fi
 
-  body="$(printf '%s' "$body" | tr '\n\t' '  ')"
-  architecture="$(printf '%s' "$body" | sed -n 's/.*"architecture"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p')"
-  os="$(printf '%s' "$body" | sed -n 's/.*"os"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p')"
+  architecture="$(jq -r '.architecture | strings | select(test("^[a-zA-Z0-9_-]+$"))' <<<"$body" 2>/dev/null)" || return 0
+  os="$(jq -r '.os | strings | select(test("^[a-zA-Z0-9_-]+$"))' <<<"$body" 2>/dev/null)" || return 0
   if [ -n "$architecture" ] && [ -n "$os" ]; then
     REGISTRY_PROBE_PLATFORMS="${os}/${architecture}"
     REGISTRY_PROBE_DETAIL="${REGISTRY_PROBE_DETAIL}; a plain manifest for ${os}/${architecture}, not a multi-arch index"
@@ -509,7 +502,7 @@ registry_probe_platforms() {
 # upload session with no bytes and no commit creates no tag, no manifest and no
 # package version, and the DELETE below releases it immediately.
 registry_probe_push() {
-  local registry="$1" repository="$2" endpoints auth api response status body token location session
+  local registry="$1" repository="$2" endpoints auth api response status body token location session collection
 
   REGISTRY_PROBE_STATE="unknown"
   REGISTRY_PROBE_DETAIL=""
@@ -554,8 +547,7 @@ registry_probe_push() {
       ;;
   esac
 
-  token="$(printf '%s' "$body" | sed -n 's/.*"token"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p')"
-  if [ -z "$token" ]; then
+  if ! token="$(registry_probe_token "$body")"; then
     REGISTRY_PROBE_DETAIL="${registry} returned HTTP 200 with no token field"
     REGISTRY_PROBE_STATE="unknown"
     return 0
@@ -574,18 +566,30 @@ registry_probe_push() {
       REGISTRY_PROBE_DETAIL="${registry}/${repository} accepted a blob upload session (HTTP ${status})"
       # Best effort: hand the session back rather than leaving it to expire.
       location="$(registry_probe_header Location "$response")"
+      # Resolve a relative session ID against the POST URL. Permit dots
+      # inside IDs, but never a path segment that curl could normalize away.
+      collection="$api/v2/$repository/blobs/uploads/"
       case "$location" in
         /*) location="${api}${location}" ;;
+        *://*) ;;
+        *) location="${collection}${location}" ;;
       esac
-      # Never forward a bearer token to a Location outside this upload
-      # collection. Cancellation cannot change the registry's write verdict.
-      session="${location#"$api/v2/$repository/blobs/uploads/"}"
-      if [ "$session" != "$location" ] && [[ "${session%%\?*}" =~ ^[a-zA-Z0-9_~-]+$ ]]; then
+      session="${location#"$collection"}"
+      session="${session%%\?*}"
+      if [ -n "$session" ] && [ "$session" != "." ] && [ "$session" != ".." ] \
+        && [[ "$location" == "$collection"* && "$session" =~ ^[a-zA-Z0-9._~-]+$ && "$location" != *'#'* ]]; then
         response="$(REGISTRY_PROBE_USERNAME="" REGISTRY_PROBE_PASSWORD="" \
           registry_probe_http DELETE "$location" "Authorization: Bearer ${token}")"
         status="$(registry_probe_status "$response")"
         REGISTRY_PROBE_DETAIL+="; cancellation HTTP ${status}"
       else
+        if [ "$location" = "$collection" ]; then
+          registry_probe_trace "cleanup skipped: missing Location or empty session"
+        elif [[ "$location" != "$collection"* ]]; then
+          registry_probe_trace "cleanup skipped: outside repository upload collection"
+        else
+          registry_probe_trace "cleanup skipped: unsafe session syntax (length ${#session})"
+        fi
         REGISTRY_PROBE_DETAIL+="; no safe upload URL for cancellation"
       fi
       REGISTRY_PROBE_STATE="ok"

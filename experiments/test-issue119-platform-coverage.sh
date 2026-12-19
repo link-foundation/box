@@ -154,6 +154,11 @@ else
   fail "a single-architecture index still resolves" "state=$REGISTRY_PROBE_STATE"
 fi
 
+# Arbitrary nested fields in an index are not runnable children.
+fixture GET "${DH_API}/v2/konard/box/manifests/decoy" 200 \
+  "${ONE_ARCH%\}},"'"metadata":{"platform":{"os":"linux","architecture":"arm64"}}}'
+check_platforms 'konard/box:decoy' 'linux/amd64'
+
 # Docker Hub serves the 2.4.0 manifest list under its own media type. Reading
 # platforms only out of OCI indexes would report the last good release as
 # single-arch and fail a run over it.

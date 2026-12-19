@@ -26,15 +26,11 @@
 #                     (default: "linux/amd64 linux/arm64"; empty = say what a
 #                     reference carries without calling anything incomplete)
 #   RELEASE_DATE      Date printed at the end (default: today, UTC)
-#   BOX_VERBOSE=1     Trace every command this script runs
+#   BOX_VERBOSE=1     Trace registry requests without bearer tokens
 #
 # Writes the notes to stdout. Exit code 0 = notes rendered.
 
 set -euo pipefail
-
-if [ "${BOX_VERBOSE:-0}" = "1" ]; then
-  set -x
-fi
 
 for var in VERSION REPO GHCR_IMAGE DOCKERHUB_IMAGE; do
   if [ -z "${!var:-}" ]; then
