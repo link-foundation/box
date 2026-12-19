@@ -139,6 +139,7 @@ JSON
 
 # Environment of a pull_request run for commit dddd, run #40, id 1004.
 pr_env() {
+  export PR_ACTION=synchronize
   export GITHUB_EVENT_NAME=pull_request
   export GITHUB_REPOSITORY=link-foundation/box
   export GITHUB_RUN_ID=1004
