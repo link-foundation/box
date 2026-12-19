@@ -34,6 +34,7 @@ permissions:
   contents: read
 
 env:
+  PR_ACTION: ${{ github.event.action }}
   # actions/checkout's first act is `git init`, and a git with no configured
   # `init.defaultBranch` answers it with a thirteen-line advice block - "Using
   # 'master' as the name for the initial branch... this default branch name will

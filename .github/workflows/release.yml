@@ -1,4 +1,7 @@
 name: Build and Release Docker Image
+# The runs API exposes display_title but not the pull_request action.
+run-name: >-
+  ${{ github.event.action == 'ready_for_review' && format('Full review of PR #{0}', github.event.number) || (github.event.pull_request && format('PR #{0} · {1}', github.event.number, github.event.pull_request.title)) || github.event.head_commit.message || inputs.release_mode }}
 
 on:
   push:
@@ -48,7 +51,7 @@ on:
         type: string
 
 concurrency:
-  # Push/dispatch runs keep the classic one-run-per-ref group.
+  # Serialize publishers per ref. Manual builds get their own group.
   #
   # Pull request runs deliberately get a group of their own (issue #112 follow-up).
   # A shared group did not do what it promises here: on PR #113 four commits were
@@ -61,7 +64,7 @@ concurrency:
   # than the cure. Supersession is handled explicitly instead, by the
   # `cancel-superseded` job below plus the per-job guard in every expensive job
   # (scripts/ci/supersede.sh).
-  group: ${{ github.event_name == 'pull_request' && format('{0}-pr-{1}-run-{2}', github.workflow, github.event.pull_request.number, github.run_id) || format('{0}-{1}-{2}', github.workflow, github.ref, inputs.release_mode == 'build-only' && 'test' || 'publish') }}
+  group: ${{ github.event_name == 'pull_request' && format('{0}-pr-{1}-run-{2}', github.workflow, github.event.pull_request.number, github.run_id) || format('{0}-{1}-{2}', github.workflow, github.ref, inputs.release_mode == 'build-only' && github.run_id || 'publish') }}
   # A newer commit must not cancel a partially published release.
   cancel-in-progress: false
 
