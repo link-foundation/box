@@ -64,10 +64,10 @@ fi
 # Job 66453518615 is gone. Keep its original identifiers and a working
 # route to the captured warning, even after the hosted log disappears.
 study=docs/case-studies/issue-68/CASE-STUDY.md
-if grep -qF '(#11-ci-log--playwright-warning-during-docker-build)' "$study" &&
-  grep -qF '22902572178/job/66453518615' "$study" &&
-  grep -qF 'Playwright Host validation warning:' "$study" &&
-  ! grep -qF '(https://github.com/link-assistant/hive-mind/actions/runs/22902572178' "$study"; then
+if grep -qF '(#11-ci-log--playwright-warning-during-docker-build)' "$study" \
+  && grep -qF '22902572178/job/66453518615' "$study" \
+  && grep -qF 'Playwright Host validation warning:' "$study" \
+  && ! grep -qF '(https://github.com/link-assistant/hive-mind/actions/runs/22902572178' "$study"; then
   pass "the issue 68 citation leads to the recorded warning"
 else
   fail "link to the archived Playwright warning and keep its source ID"
