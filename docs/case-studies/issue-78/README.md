@@ -2,7 +2,7 @@
 
 ## Summary
 
-The CI/CD release pipeline (GitHub Actions run [#24024582176](https://github.com/link-foundation/box/actions/runs/24024582176)) failed on April 6, 2026 when building and pushing Docker images to GitHub Container Registry (ghcr.io). Three out of eleven `build-languages-amd64` matrix jobs failed with `403 Forbidden` errors during the push phase, while all other jobs (including all arm64 builds and eight other amd64 builds) succeeded.
+The CI/CD release pipeline (GitHub Actions run [#24024582176](../issue-84/ci-logs/run-24024582176-summary.json)) failed on April 6, 2026 when building and pushing Docker images to GitHub Container Registry (ghcr.io). Three out of eleven `build-languages-amd64` matrix jobs failed with `403 Forbidden` errors during the push phase, while all other jobs (including all arm64 builds and eight other amd64 builds) succeeded.
 
 ## Timeline of Events
 
