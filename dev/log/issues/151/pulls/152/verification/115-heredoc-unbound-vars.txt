@@ -76,7 +76,7 @@
 
 == The --list-inputs contract ==
   ok: --list-inputs exits 0
-  ok: --list-inputs names 237 input(s)
+  ok: --list-inputs names 239 input(s)
   ok: every line is a repository-relative path that exists
   ok: and names each of them once
   ok: and names scripts/ci/check-heredoc-vars.sh, which this gate demonstrably reads

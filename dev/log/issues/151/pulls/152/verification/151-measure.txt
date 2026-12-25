@@ -1,0 +1,10 @@
+PASS: install_golang propagated failure
+PASS: install_sdkman_java propagated failure
+PASS: install_kotlin propagated failure
+PASS: install_perlbrew_perl propagated failure
+PASS: install_rbenv_ruby propagated failure
+PASS: install_golang accepted a working local runtime
+PASS: install_sdkman_java accepted a working local runtime
+PASS: install_kotlin accepted a working local runtime
+PASS: install_perlbrew_perl accepted a working local runtime
+PASS: install_rbenv_ruby accepted a working local runtime

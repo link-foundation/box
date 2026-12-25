@@ -733,22 +733,24 @@ install_golang() {
     *) GO_ARCH="" ;;
   esac
 
-  if [ -n "$GO_ARCH" ]; then
-    GO_VERSION=$(curl -sL 'https://go.dev/VERSION?m=text' | head -n1)
-    GO_TARBALL="${GO_VERSION}.linux-${GO_ARCH}.tar.gz"
-    GO_URL="https://go.dev/dl/${GO_TARBALL}"
+  [[ -n "$GO_ARCH" ]] || return 1
+  GO_VERSION=$(curl -fsSL 'https://go.dev/VERSION?m=text' | sed -n '1p') || return
+  [[ $GO_VERSION == go[0-9]* ]] || return 1
+  GO_TARBALL="${GO_VERSION}.linux-${GO_ARCH}.tar.gz"
+  GO_URL="https://go.dev/dl/${GO_TARBALL}"
 
-    TEMP_DIR=$(mktemp -d)
-    curl -sL "$GO_URL" -o "$TEMP_DIR/$GO_TARBALL"
-    mkdir -p "$HOME/.go"
+  (
+    TEMP_DIR=$(mktemp -d) || exit 1
+    trap 'rm -rf "$TEMP_DIR"' EXIT
+    curl -fsSL "$GO_URL" -o "$TEMP_DIR/$GO_TARBALL" || exit 1
+    mkdir -p "$HOME/.go" || exit 1
     tar -xzf "$TEMP_DIR/$GO_TARBALL" -C "$HOME/.go" --strip-components=1
-    rm -rf "$TEMP_DIR"
-
-    export GOROOT="$HOME/.go"
-    export GOPATH="$HOME/.go/path"
-    export PATH="$GOROOT/bin:$GOPATH/bin:$PATH"
-    mkdir -p "$GOPATH"
-  fi
+  ) || return
+  export GOROOT="$HOME/.go"
+  export GOPATH="$HOME/.go/path"
+  export PATH="$GOROOT/bin:$GOPATH/bin:$PATH"
+  mkdir -p "$GOPATH" || return
+  "$GOROOT/bin/go" version
 }
 measure_install "Go (latest)" "Runtime" install_golang
 
@@ -812,6 +814,10 @@ install_sdkman_java() {
   [ -s "$SDKMAN_DIR/bin/sdkman-init.sh" ] && source "$SDKMAN_DIR/bin/sdkman-init.sh"
   sdk install java "${JAVA_MAJOR}-tem" < /dev/null || sdk install java "${JAVA_MAJOR}-open" < /dev/null || true
   set -u
+  # SDKMAN may return nonzero for an existing candidate. Verify the actual
+  # binaries under its root so a system tool cannot mask a failed install.
+  [[ -x "$SDKMAN_DIR/candidates/java/current/bin/java" ]] || return 1
+  "$SDKMAN_DIR/candidates/java/current/bin/java" -version
 }
 measure_install "SDKMAN + Java ${JAVA_MAJOR}" "Runtime" install_sdkman_java
 
@@ -826,6 +832,12 @@ install_kotlin() {
   set +u
   sdk install kotlin < /dev/null || true
   set -u
+  local bin="$SDKMAN_DIR/candidates/kotlin/current/bin"
+  if [[ -x "$bin/kotlinr" ]]; then
+    "$bin/kotlinr" -version
+  else
+    [[ -x "$bin/kotlin" ]] && "$bin/kotlin" -version
+  fi
 }
 measure_install "Kotlin (via SDKMAN)" "Runtime" install_kotlin
 
@@ -967,26 +979,35 @@ install_perlbrew_perl() {
 
     LATEST_PERL=$(perlbrew available 2>&1 | grep -oE 'perl-5\.[0-9]+\.[0-9]+' | head -1 || true)
     if [ -n "$LATEST_PERL" ]; then
-      perlbrew install "$LATEST_PERL" --notest || true
-      perlbrew switch "$LATEST_PERL" || true
+      local perl="$PERLBREW_ROOT/perls/$LATEST_PERL/bin/perl"
+      [[ -x "$perl" ]] || perlbrew install "$LATEST_PERL" --notest || return
+      perlbrew switch "$LATEST_PERL" || return
+      "$perl" -v
+    else
+      return 1
     fi
+  else
+    return 1
   fi
 }
 measure_install "Perlbrew + Perl (latest)" "Runtime" install_perlbrew_perl
 
 # --- rbenv + Ruby ---
 install_rbenv_ruby() {
-  git clone https://github.com/rbenv/rbenv.git "$HOME/.rbenv"
-  mkdir -p "$HOME/.rbenv/plugins"
-  git clone https://github.com/rbenv/ruby-build.git "$HOME/.rbenv/plugins/ruby-build"
+  git clone https://github.com/rbenv/rbenv.git "$HOME/.rbenv" || return
+  mkdir -p "$HOME/.rbenv/plugins" || return
+  git clone https://github.com/rbenv/ruby-build.git "$HOME/.rbenv/plugins/ruby-build" || return
 
   export PATH="$HOME/.rbenv/bin:$PATH"
   eval "$(rbenv init - bash)"
 
   LATEST_RUBY=$(rbenv install -l 2>/dev/null | grep -E '^[[:space:]]*[0-9]+\.[0-9]+\.[0-9]+$' | tail -1 | tr -d '[:space:]')
   if [ -n "$LATEST_RUBY" ]; then
-    rbenv install "$LATEST_RUBY"
-    rbenv global "$LATEST_RUBY"
+    rbenv install "$LATEST_RUBY" || return
+    rbenv global "$LATEST_RUBY" || return
+    "$HOME/.rbenv/versions/$LATEST_RUBY/bin/ruby" --version
+  else
+    return 1
   fi
 }
 measure_install "rbenv + Ruby (latest)" "Runtime" install_rbenv_ruby
