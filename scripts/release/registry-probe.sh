@@ -202,11 +202,19 @@ registry_probe_headers() {
   printf '%s' "${head#*$'\n'}"
 }
 
-# registry_probe_header NAME RESPONSE - one header value, or "".
+# Discard ambiguous singleton fields (especially Location). Authentication
+# challenges may span several fields and must all reach the scope check.
 registry_probe_header() {
   registry_probe_headers "$2" \
-    | awk -v name="$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')" '
-        { line = $0; sub(/:.*/, "", line); if (tolower(line) == name) { sub(/^[^:]*:[[:space:]]*/, "", $0); print; exit } }'
+    | awk -v name="${1,,}" '
+        index(tolower($0), name ":") == 1 {
+          sub(/^[^:]*:[[:space:]]*/, "")
+          sub(/[[:space:]]+$/, "")
+          value = $0
+          count++
+          if (name == "www-authenticate") print
+        }
+        END { if (name != "www-authenticate" && count == 1) print value }'
 }
 
 # registry_probe_body RESPONSE - everything after the blank line.
@@ -229,12 +237,16 @@ registry_probe_valid_manifest() {
   jq -se '
     def descriptor: .digest | strings | test("^[a-zA-Z0-9_+-]+:[a-zA-Z0-9_=-]+$");
     def optional_object: . == null or type == "object";
-    length == 1 and (.[0] | .schemaVersion == 2 and
+    length == 1 and (.[0] | .schemaVersion == 2 and .artifactType == null and
       (if has("manifests") then
+         (.mediaType == null or .mediaType == "application/vnd.oci.image.index.v1+json" or
+          .mediaType == "application/vnd.docker.distribution.manifest.list.v2+json") and
          (has("config") or has("layers") | not) and
          (.manifests | type == "array" and length > 0 and
            all(.[]; (descriptor // false) and (.platform | optional_object) and (.annotations | optional_object)))
        else
+         (.mediaType == null or .mediaType == "application/vnd.oci.image.manifest.v1+json" or
+          .mediaType == "application/vnd.docker.distribution.manifest.v2+json") and
          (.config | descriptor) and (.layers | type == "array" and all(.[]; descriptor // false))
        end))' <<<"$1" >/dev/null 2>&1
 }
@@ -244,8 +256,13 @@ registry_probe_valid_manifest() {
 registry_probe_manifest_platforms() {
   jq -r '
     def component: strings | select(test("^[a-zA-Z0-9_-]+$") and . != "unknown");
-    [.manifests[]? | select(.annotations["vnd.docker.reference.type"] != "attestation-manifest")
-      | .platform | (.os | component) + "/" + (.architecture | component)]
+    [.manifests[]?
+      | select(.artifactType == null and .annotations["vnd.docker.reference.type"] != "attestation-manifest")
+      | select(.mediaType == null or .mediaType == "application/vnd.oci.image.manifest.v1+json" or
+               .mediaType == "application/vnd.docker.distribution.manifest.v2+json")
+      | {digest, platform: ((.platform.os | component) + "/" + (.platform.architecture | component))}]
+    # One image config cannot prove two different architectures.
+    | group_by(.digest) | map(map(.platform) | unique | select(length == 1) | .[])
     | unique | join(" ")' <<<"$1"
 }
 
@@ -463,7 +480,7 @@ registry_probe_pull() {
 # second fails a release - and collapsing them would put the false claim of
 # issue #117 back, pointed the other way.
 registry_probe_platforms() {
-  local ref="$1" endpoints api response status body digest architecture os
+  local ref="$1" endpoints api response status body digest
 
   registry_probe_pull "$ref"
   [ "$REGISTRY_PROBE_STATE" = "published" ] || return 0
@@ -490,11 +507,14 @@ registry_probe_platforms() {
     return 0
   fi
 
-  architecture="$(jq -r '.architecture | strings | select(test("^[a-zA-Z0-9_-]+$"))' <<<"$body" 2>/dev/null)" || return 0
-  os="$(jq -r '.os | strings | select(test("^[a-zA-Z0-9_-]+$"))' <<<"$body" 2>/dev/null)" || return 0
-  if [ -n "$architecture" ] && [ -n "$os" ]; then
-    REGISTRY_PROBE_PLATFORMS="${os}/${architecture}"
-    REGISTRY_PROBE_DETAIL="${REGISTRY_PROBE_DETAIL}; a plain manifest for ${os}/${architecture}, not a multi-arch index"
+  if REGISTRY_PROBE_PLATFORMS="$(jq -ser '
+    def component: strings | select(test("^[a-zA-Z0-9_-]+$") and . != "unknown");
+    select(length == 1) | .[0] | (.os | component) + "/" + (.architecture | component)
+  ' <<<"$body" 2>/dev/null)"; then
+    REGISTRY_PROBE_DETAIL+="; a plain manifest for ${REGISTRY_PROBE_PLATFORMS}, not a multi-arch index"
+  else
+    REGISTRY_PROBE_PLATFORMS=""
+    REGISTRY_PROBE_DETAIL+="; no usable platform in the config blob"
   fi
 }
 
@@ -592,7 +612,7 @@ registry_probe_push() {
         # Classify the rejected shape without logging a signed URL, its
         # query or any part of the session identifier.
         case "$location" in
-          "$collection") registry_probe_trace "cleanup skipped: missing Location or empty session" ;;
+          "$collection") registry_probe_trace "cleanup skipped: missing, ambiguous or empty Location" ;;
           "$collection"*)
             case "$session" in
               "") registry_probe_trace "cleanup skipped: no session before query" ;;
@@ -613,7 +633,7 @@ registry_probe_push() {
       # Honor the registry challenge before suggesting credential rotation.
       local challenge
       challenge="$(registry_probe_header WWW-Authenticate "$response")"
-      if [[ "$challenge" =~ (^|[[:space:],])error[[:space:]]*=[[:space:]]*\"?insufficient_scope\"?([[:space:],]|$) ]]; then
+      if [[ "${challenge,,}" =~ (^|[[:space:],])error[[:space:]]*=[[:space:]]*\"?insufficient_scope\"?([[:space:],]|$) ]]; then
         REGISTRY_PROBE_DETAIL="${registry} denied push scope on ${repository} (HTTP 401)"
         REGISTRY_PROBE_STATE="insufficient-scope"
       else

@@ -90,7 +90,7 @@ if [ "$1 $2 $3" = "buildx imagetools inspect" ]; then
   if [ -n "${INSPECT_RAW:-}" ]; then echo "$INSPECT_RAW"; exit 0; fi
   children=""
   for platform in ${line#* }; do
-    children="${children}{\"digest\":\"sha256:example\",\"platform\":{\"architecture\":\"${platform#*/}\",\"os\":\"${platform%%/*}\"}},"
+    children="${children}{\"digest\":\"sha256:${platform#*/}\",\"platform\":{\"architecture\":\"${platform#*/}\",\"os\":\"${platform%%/*}\"}},"
   done
   printf '{"schemaVersion":2,"mediaType":"application/vnd.oci.image.index.v1+json","manifests":[%s]}\n' "${children%,}"
   exit 0
@@ -148,6 +148,13 @@ if [ "$STATUS" -eq 0 ] && [[ "$OUT" == *"verified ["* ]]; then
 else
   fail "inspection warnings do not corrupt valid JSON"
 fi
+run 0 "" 'INSPECT_RAW={"schemaVersion":2,"manifests":[{"digest":"sha256:a","platform":{"architecture":"amd64","os":"linux"}},{"digest":"sha256:b","artifactType":"application/example","platform":{"architecture":"arm64","os":"linux"}}]}' -- example/box latest
+if [ "$STATUS" -eq 1 ] && [[ "$OUT" == *"missing linux/arm64"* ]]; then
+  pass "artifact descriptors cannot prove arm64 coverage"
+else
+  fail "an artifact claiming arm64 cannot satisfy the manifest gate"
+fi
+
 run 0 "" 'INSPECT_RAW={"manifests":[{"platform":{"architecture":"amd64","os":"linux"}},{"platform":{"architecture":"arm64","os":"linux"}}]}' -- example/box latest
 if [ "$STATUS" -ne 0 ] && [[ "$OUT" != *"verified ["* ]]; then
   pass "platform labels without a valid index cannot prove publication"
