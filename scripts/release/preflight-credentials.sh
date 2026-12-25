@@ -209,7 +209,7 @@ check_push() {
   else
     remedy="Create a Read & Write Docker Hub personal access token for DOCKERHUB_USERNAME and replace the effective DOCKERHUB_TOKEN Actions secret (repository override or organization secret)."
   fi
-  remedy+=" See docs/RELEASING.md and rerun all jobs on the latest applicable release push."
+  remedy+=" Verify with preflight-only on main, then rerun all jobs on the latest applicable release push. See docs/RELEASING.md."
   [ "$required" = "1" ] || level="warning"
 
   # Raw xtrace cannot be used in a function whose positional parameters hold

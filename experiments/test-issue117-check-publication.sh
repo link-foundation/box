@@ -170,6 +170,13 @@ else
   sed 's/^/      /' "$OUT" >&2
 fi
 
+run published missing DOCKERHUB_REQUIRED=typo
+if [ "$STATUS" -eq 2 ] && [ ! -s "$STUB_LOG" ]; then
+  pass "invalid mirror policy stops before the first publication probe"
+else
+  fail "a misspelled mirror policy must never become optional"
+fi
+
 run published published DOCKERHUB_REQUIRED=1 STUB_LATEST=missing
 if [ "$STATUS" -eq 1 ] && grep -q 'incomplete' "$OUT"; then
   pass "one missing tag blocks a required mirror"

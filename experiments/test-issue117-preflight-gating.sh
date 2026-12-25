@@ -80,13 +80,37 @@ check("the preflight runs preflight-credentials.sh in release mode") do
   [run_blocks.include?("preflight-credentials.sh --mode release"), run_blocks]
 end
 
-check("only publishing events get a live write probe") do
+check("only main pushes and explicit registry dispatches get a live write probe") do
   condition = preflight.fetch("if", "")
   [condition.include?("github.event_name == 'push'") &&
    condition.include?("github.event_name == 'workflow_dispatch'") &&
    condition.include?("inputs.release_mode == 'bump-and-release'") &&
    condition.include?("inputs.release_mode == 'release-only'") &&
    !condition.include?("pull_request"), condition]
+end
+
+triggers = caller_doc.fetch("on") { caller_doc.fetch(true) }
+check("a release action change reaches the main push gate") do
+  paths = triggers.dig("push", "paths")
+  actions = [CALLER, *FAMILIES].flat_map { |file| File.read(file).scan(%r{uses: \./(\.github/actions/[\w-]+)}).flatten }.uniq
+  missed = actions.reject { |action| paths.any? { |glob| File.fnmatch?(glob, "#{action}/action.yml") } }
+  [!actions.empty? && missed.empty?, missed]
+end
+
+check("preflight-only checks the main credentials without starting a release") do
+  mode = triggers.dig("workflow_dispatch", "inputs", "release_mode")
+  [mode["options"].include?("preflight-only") && mode["default"] == "build-only" &&
+   preflight["if"].include?("inputs.release_mode == 'preflight-only'") &&
+   steps.first["if"].include?("github.ref != 'refs/heads/main'") &&
+   steps.first["run"].include?("exit 1") &&
+   jobs.fetch("detect-changes")["if"].include?("inputs.release_mode != 'preflight-only'") &&
+   jobs.fetch("version-bump")["if"].include?("== 'bump-and-release'") &&
+   jobs.fetch("apply-changesets")["if"].include?("github.event_name == 'push'") &&
+   %w[js essentials languages full dind create-release].all? { |name|
+     jobs.fetch(name)["if"].include?("needs.detect-changes.result == 'success'") &&
+       jobs.fetch(name)["if"].include?("inputs.release_mode == 'release-only'") &&
+       jobs.fetch(name)["if"].include?("inputs.release_mode == 'bump-and-release'")
+   }, mode]
 end
 
 check("manual build-only dispatch reaches the non-publishing test matrix") do

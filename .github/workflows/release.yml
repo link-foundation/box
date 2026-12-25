@@ -20,6 +20,9 @@ on:
       - '.github/workflows/release-full.yml'
       - '.github/workflows/release-dind.yml'
       - '.github/workflows/pr-tests.yml'
+      - '.github/actions/dockerhub-login/**'
+      - '.github/actions/free-disk-space/**'
+      - '.github/actions/setup-buildx-resilient/**'
       - '.changeset/**'
       - 'VERSION'
   pull_request:
@@ -28,12 +31,13 @@ on:
   workflow_dispatch:
     inputs:
       release_mode:
-        description: 'Release mode: build-only (no push/release), bump-and-release (bump version then build+release), release-only (build+release current VERSION without bumping)'
+        description: 'Choose a local build, check registry permissions on main, or release with or without a version bump'
         required: true
         type: choice
         default: 'build-only'
         options:
           - build-only
+          - preflight-only
           - bump-and-release
           - release-only
       bump_type:
@@ -64,7 +68,7 @@ concurrency:
   # than the cure. Supersession is handled explicitly instead, by the
   # `cancel-superseded` job below plus the per-job guard in every expensive job
   # (scripts/ci/supersede.sh).
-  group: ${{ github.event_name == 'pull_request' && format('{0}-pr-{1}-run-{2}', github.workflow, github.event.pull_request.number, github.run_id) || format('{0}-{1}-{2}', github.workflow, github.ref, inputs.release_mode == 'build-only' && github.run_id || 'publish') }}
+  group: ${{ github.event_name == 'pull_request' && format('{0}-pr-{1}-run-{2}', github.workflow, github.event.pull_request.number, github.run_id) || format('{0}-{1}-{2}', github.workflow, github.ref, (inputs.release_mode == 'build-only' || inputs.release_mode == 'preflight-only') && github.run_id || 'publish') }}
   # A newer commit must not cancel a partially published release.
   cancel-in-progress: false
 
@@ -359,7 +363,7 @@ jobs:
       !cancelled() && (
         github.event_name == 'push' ||
         (github.event_name == 'workflow_dispatch' &&
-          (inputs.release_mode == 'bump-and-release' || inputs.release_mode == 'release-only'))
+          (inputs.release_mode == 'preflight-only' || inputs.release_mode == 'bump-and-release' || inputs.release_mode == 'release-only'))
       )
     permissions:
       contents: read
@@ -376,7 +380,7 @@ jobs:
       - name: Require main for publishing
         if: github.ref != 'refs/heads/main'
         run: |
-          echo "::error::Select main for publication or use build-only to test another revision."
+          echo "::error::Select main for preflight or publication or use build-only to test another revision."
           exit 1
 
       - name: Checkout repository
@@ -446,8 +450,8 @@ jobs:
       contents: read
       actions: read
     needs: [apply-changesets, version-bump]
-    # Always run, but wait for version jobs if they're running
-    if: ${{ !cancelled() && (needs.apply-changesets.result == 'success' || needs.apply-changesets.result == 'skipped') && (needs.version-bump.result == 'success' || needs.version-bump.result == 'skipped') }}
+    # A credential check stops before selecting any build or release work.
+    if: ${{ !cancelled() && inputs.release_mode != 'preflight-only' && (needs.apply-changesets.result == 'success' || needs.apply-changesets.result == 'skipped') && (needs.version-bump.result == 'success' || needs.version-bump.result == 'skipped') }}
     outputs:
       compare-base: ${{ steps.detect.outputs.compare-base }}
       # Legacy change detection
@@ -550,7 +554,8 @@ jobs:
       needs.detect-changes.result == 'success' &&
       (
         (github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.detect-changes.outputs.should-build == 'true') ||
-        (github.event_name == 'workflow_dispatch')
+        (github.event_name == 'workflow_dispatch' &&
+          (inputs.release_mode == 'bump-and-release' || inputs.release_mode == 'release-only'))
       )
     permissions:
       contents: read
@@ -571,7 +576,8 @@ jobs:
       needs.detect-changes.result == 'success' &&
       (
         (github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.detect-changes.outputs.should-build == 'true') ||
-        (github.event_name == 'workflow_dispatch')
+        (github.event_name == 'workflow_dispatch' &&
+          (inputs.release_mode == 'bump-and-release' || inputs.release_mode == 'release-only'))
       )
     permissions:
       contents: read
@@ -596,7 +602,8 @@ jobs:
       needs.detect-changes.result == 'success' &&
       (
         (github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.detect-changes.outputs.should-build == 'true') ||
-        (github.event_name == 'workflow_dispatch')
+        (github.event_name == 'workflow_dispatch' &&
+          (inputs.release_mode == 'bump-and-release' || inputs.release_mode == 'release-only'))
       )
     permissions:
       contents: read
@@ -621,7 +628,8 @@ jobs:
       needs.detect-changes.result == 'success' &&
       (
         (github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.detect-changes.outputs.should-build == 'true') ||
-        (github.event_name == 'workflow_dispatch')
+        (github.event_name == 'workflow_dispatch' &&
+          (inputs.release_mode == 'bump-and-release' || inputs.release_mode == 'release-only'))
       )
     permissions:
       contents: read
@@ -648,7 +656,8 @@ jobs:
       needs.detect-changes.result == 'success' &&
       (
         (github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.detect-changes.outputs.should-build == 'true') ||
-        (github.event_name == 'workflow_dispatch')
+        (github.event_name == 'workflow_dispatch' &&
+          (inputs.release_mode == 'bump-and-release' || inputs.release_mode == 'release-only'))
       )
     permissions:
       contents: read
@@ -707,7 +716,8 @@ jobs:
       needs.detect-changes.result == 'success' &&
       (
         (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
-        (github.event_name == 'workflow_dispatch')
+        (github.event_name == 'workflow_dispatch' &&
+          (inputs.release_mode == 'bump-and-release' || inputs.release_mode == 'release-only'))
       )
     permissions:
       contents: write

@@ -95,6 +95,13 @@ read -r -a TAGS <<<"${CHECK_TAGS:-${VERSION} latest}"
 EXPECTED_PLATFORMS="${EXPECTED_PLATFORMS-linux/amd64 linux/arm64}"
 PREVIOUS_VERSION="${PREVIOUS_VERSION:-}"
 DOCKERHUB_REQUIRED="${DOCKERHUB_REQUIRED:-0}"
+case "$DOCKERHUB_REQUIRED" in
+  0 | 1) ;;
+  *)
+    echo "::error title=Publication check::DOCKERHUB_REQUIRED must be 0 or 1" >&2
+    exit 2
+    ;;
+esac
 
 SUMMARY="${GITHUB_STEP_SUMMARY:-/dev/null}"
 
