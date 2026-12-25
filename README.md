@@ -465,6 +465,7 @@ A missing or rejected required token stops publication on `main` **before the ve
 - [REQUIREMENTS.md](REQUIREMENTS.md) - Project requirements and constraints
 - [docs/RELEASING.md](docs/RELEASING.md) - Release credentials, trusted publishing, and package visibility
 - [docs/LOCAL-CHECKS.md](docs/LOCAL-CHECKS.md) - Running CI's gates locally, and the pre-commit hook
+- [Box and t3os](docs/case-studies/issue-149/CASE-STUDY.md) - Image sizes, installed tools and choosing an environment for agent work
 - [docs/case-studies/](docs/case-studies/) - Case studies and incident analysis
 
 ## License
