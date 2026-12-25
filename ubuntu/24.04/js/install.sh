@@ -113,7 +113,7 @@ bootstrap_nvm() (
       echo "attempt=$attempt curl=$result" >&2
     fi
     if [[ $result == 0 ]] && head -n 1 "$installer" | grep -Eq '^#!.*bash' && bash -n "$installer" 2>/dev/null; then
-      bash "$installer" || exit $?
+      bash <"$installer" || exit $?
       [[ -s "$HOME/.nvm/nvm.sh" ]] || {
         echo "Missing nvm.sh after installation" >&2
         exit 1

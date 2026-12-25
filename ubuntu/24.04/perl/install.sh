@@ -22,7 +22,12 @@ if [ ! -d "$HOME/.perl5" ]; then
   log_info "Installing Perlbrew (Perl version manager)..."
 
   export PERLBREW_ROOT="$HOME/.perl5"
-  curl -L https://install.perlbrew.pl | bash
+  (
+    installer=$(mktemp) || exit 1
+    trap 'rm -f "$installer"' EXIT
+    curl -fsSL "https://install.perlbrew.pl" >"$installer" || exit 1
+    [[ -s "$installer" ]] && bash -n "$installer" && bash <"$installer"
+  )
 
   if ! grep -q 'perlbrew' "$HOME/.bashrc" 2>/dev/null; then
     {

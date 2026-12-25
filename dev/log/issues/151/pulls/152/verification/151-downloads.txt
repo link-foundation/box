@@ -1,0 +1,12 @@
+PASS: ubuntu/24.04/java/install.sh get.sdkman.io executes only a valid download
+PASS: ubuntu/24.04/kotlin/install.sh get.sdkman.io executes only a valid download
+PASS: ubuntu/24.04/perl/install.sh install.perlbrew.pl executes only a valid download
+PASS: ubuntu/24.04/full-box/install.sh get.sdkman.io executes only a valid download
+PASS: ubuntu/24.04/full-box/install.sh install.perlbrew.pl executes only a valid download
+PASS: scripts/ubuntu-24-server-install.sh get.sdkman.io executes only a valid download
+PASS: scripts/ubuntu-24-server-install.sh install.perlbrew.pl executes only a valid download
+PASS: scripts/measure-disk-space.sh get.sdkman.io executes only a valid download
+PASS: scripts/measure-disk-space.sh install.perlbrew.pl executes only a valid download
+PASS: install_bun reports failed download
+PASS: install_deno reports failed download
+PASS: install_nvm_node reports failed download

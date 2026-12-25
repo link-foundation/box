@@ -30,7 +30,12 @@ log_step "Installing Java ${JAVA_MAJOR} LTS via SDKMAN"
 # --- SDKMAN ---
 if [ ! -d "$HOME/.sdkman" ]; then
   log_info "Installing SDKMAN (Java version manager)..."
-  curl -s "https://get.sdkman.io?rcupdate=false&ci=true" | bash
+  (
+    installer=$(mktemp) || exit 1
+    trap 'rm -f "$installer"' EXIT
+    curl -fsSL "https://get.sdkman.io?rcupdate=false&ci=true" >"$installer" || exit 1
+    [[ -s "$installer" ]] && bash -n "$installer" && bash <"$installer"
+  )
   if ! grep -q 'sdkman-init.sh' "$HOME/.bashrc" 2>/dev/null; then
     {
       echo ''

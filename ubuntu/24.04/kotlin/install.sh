@@ -30,7 +30,12 @@ log_step "Installing Kotlin via SDKMAN"
 # Ensure SDKMAN is installed
 if [ ! -d "$HOME/.sdkman" ]; then
   log_info "SDKMAN not found, installing..."
-  curl -s "https://get.sdkman.io?rcupdate=false&ci=true" | bash
+  (
+    installer=$(mktemp) || exit 1
+    trap 'rm -f "$installer"' EXIT
+    curl -fsSL "https://get.sdkman.io?rcupdate=false&ci=true" >"$installer" || exit 1
+    [[ -s "$installer" ]] && bash -n "$installer" && bash <"$installer"
+  )
   if ! grep -q 'sdkman-init.sh' "$HOME/.bashrc" 2>/dev/null; then
     {
       echo ''

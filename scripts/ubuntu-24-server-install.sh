@@ -605,7 +605,7 @@ bootstrap_nvm() (
       echo "attempt=$attempt curl=$result" >&2
     fi
     if [[ $result == 0 ]] && head -n 1 "$installer" | grep -Eq '^#!.*bash' && bash -n "$installer" 2>/dev/null; then
-      bash "$installer" || exit $?
+      bash <"$installer" || exit $?
       [[ -s "$HOME/.nvm/nvm.sh" ]] || {
         echo "Missing nvm.sh after installation" >&2
         exit 1
@@ -767,7 +767,12 @@ fi
 # --- Java (SDKMAN + OpenJDK) ---
 if [ ! -d "$HOME/.sdkman" ]; then
   log_info "Installing SDKMAN (Java version manager)..."
-  curl -s "https://get.sdkman.io?rcupdate=false&ci=true" | bash
+  (
+    installer=$(mktemp) || exit 1
+    trap 'rm -f "$installer"' EXIT
+    curl -fsSL "https://get.sdkman.io?rcupdate=false&ci=true" >"$installer" || exit 1
+    [[ -s "$installer" ]] && bash -n "$installer" && bash <"$installer"
+  )
   if ! grep -q 'sdkman-init.sh' "$HOME/.bashrc" 2>/dev/null; then
     {
       echo ''
@@ -992,7 +997,12 @@ if [ ! -d "$HOME/.perl5" ]; then
   log_info "Installing Perlbrew (Perl version manager)..."
 
   export PERLBREW_ROOT="$HOME/.perl5"
-  curl -L https://install.perlbrew.pl | bash
+  (
+    installer=$(mktemp) || exit 1
+    trap 'rm -f "$installer"' EXIT
+    curl -fsSL "https://install.perlbrew.pl" >"$installer" || exit 1
+    [[ -s "$installer" ]] && bash -n "$installer" && bash <"$installer"
+  )
 
   if ! grep -q 'perlbrew' "$HOME/.bashrc" 2>/dev/null; then
     {

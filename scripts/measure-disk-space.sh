@@ -593,7 +593,7 @@ measure_install() {
 
 # --- Bun ---
 install_bun() {
-  curl -fsSL https://bun.sh/install | bash
+  curl -fsSL https://bun.sh/install | bash || return
   export BUN_INSTALL="$HOME/.bun"
   export PATH="$BUN_INSTALL/bin:$PATH"
 }
@@ -617,7 +617,7 @@ measure_install "glab-setup-git-identity" "Development Tools" install_glab_ident
 
 # --- Deno ---
 install_deno() {
-  curl -fsSL https://deno.land/install.sh | sh -s -- -y
+  curl -fsSL https://deno.land/install.sh | sh -s -- -y || return
   export DENO_INSTALL="$HOME/.deno"
   export PATH="$DENO_INSTALL/bin:$PATH"
 }
@@ -645,7 +645,7 @@ bootstrap_nvm() (
       echo "attempt=$attempt curl=$result" >&2
     fi
     if [[ $result == 0 ]] && head -n 1 "$installer" | grep -Eq '^#!.*bash' && bash -n "$installer" 2>/dev/null; then
-      bash "$installer" || exit $?
+      bash <"$installer" || exit $?
       [[ -s "$HOME/.nvm/nvm.sh" ]] || {
         echo "Missing nvm.sh after installation" >&2
         exit 1
@@ -663,8 +663,8 @@ install_nvm_node() {
   bootstrap_nvm || return
   export NVM_DIR="$HOME/.nvm"
   [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
-  nvm install "$NODE_MAJOR"
-  nvm alias default "$NODE_MAJOR"
+  nvm install "$NODE_MAJOR" || return
+  nvm alias default "$NODE_MAJOR" || return
   npm install -g npm@latest --no-fund --silent
 }
 measure_install "NVM + Node.js ${NODE_MAJOR}" "Runtime" install_nvm_node
@@ -801,7 +801,12 @@ fi
 
 # --- SDKMAN + Java ---
 install_sdkman_java() {
-  curl -s "https://get.sdkman.io?rcupdate=false&ci=true" | bash
+  (
+    installer=$(mktemp) || exit 1
+    trap 'rm -f "$installer"' EXIT
+    curl -fsSL "https://get.sdkman.io?rcupdate=false&ci=true" >"$installer" || exit 1
+    [[ -s "$installer" ]] && bash -n "$installer" && bash <"$installer"
+  ) || return
   export SDKMAN_DIR="$HOME/.sdkman"
   set +u
   [ -s "$SDKMAN_DIR/bin/sdkman-init.sh" ] && source "$SDKMAN_DIR/bin/sdkman-init.sh"
@@ -944,7 +949,12 @@ measure_install "PHP (via Homebrew)" "Runtime" install_php
 # --- Perlbrew + Perl ---
 install_perlbrew_perl() {
   export PERLBREW_ROOT="$HOME/.perl5"
-  curl -L https://install.perlbrew.pl | bash
+  (
+    installer=$(mktemp) || exit 1
+    trap 'rm -f "$installer"' EXIT
+    curl -fsSL "https://install.perlbrew.pl" >"$installer" || exit 1
+    [[ -s "$installer" ]] && bash -n "$installer" && bash <"$installer"
+  ) || return
 
   if [ -f "$PERLBREW_ROOT/etc/bashrc" ]; then
     sed -i 's/\$1/${1:-}/g' "$PERLBREW_ROOT/etc/bashrc" 2>/dev/null || true
