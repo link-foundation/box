@@ -1,0 +1,32 @@
+{
+  "tag_name": "v0.0.4",
+  "html_url": "https://github.com/pingdotgg/t3os/releases/tag/v0.0.4",
+  "published_at": "2026-12-25T18:30:28Z",
+  "assets": [
+    {
+      "name": "t3os-packages.squashfs",
+      "size": 1204457472,
+      "digest": "sha256:44a917aa463116c9f4155f88ad96f6875189b0aebdd9f2f3d09d8a67e25a95e8"
+    },
+    {
+      "name": "t3os-packages.txt",
+      "size": 46071,
+      "digest": "sha256:3f76c5f468e7febe5c786709cf7cf5a90d528f26c77e2e5e66284efbe3aa1963"
+    },
+    {
+      "name": "t3os.tar.gz",
+      "size": 282583,
+      "digest": "sha256:406905cae9e15f3673722ec57b18cadcb776491c4b72a0608a6750a1f96430d9"
+    },
+    {
+      "name": "t3os.tar.gz.sha256",
+      "size": 78,
+      "digest": "sha256:236e3b1deda88a6847f4cdcb9e6ff6942dfcf5dd66bc84e1438f00720a0b5c11"
+    },
+    {
+      "name": "VERSION",
+      "size": 74,
+      "digest": "sha256:8d99619cc5fa9ad3d0c07ed1b117166661022ef15ef9488c79eda7271fc0f512"
+    }
+  ]
+}

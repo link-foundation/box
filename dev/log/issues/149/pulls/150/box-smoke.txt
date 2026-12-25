@@ -1,0 +1,42 @@
+Digest: sha256:9066881af515e624d36cdb9205bcb1b69d1d957a31d6d4bdd71ce1f8b5d05f82
+Status: Downloaded newer image for ghcr.io/link-foundation/box:2.10.7-amd64
+v26.14.0
+1.4.5
+deno 2.9.8 (stable, release, x86_64-unknown-linux-gnu)
+Python 3.15.2
+pip 26.2.2 from /home/box/.pyenv/versions/3.15.2/lib/python3.15/site-packages/pip (python 3.15)
+--- Claude Code global npm install (issue #137) ---
+12.2.3
+2.1.335 (Claude Code)
+go version go1.27.4 linux/amd64
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+rustup 1.29.3 (edbc831ce 2026-11-02)
+openjdk version "25" 2025-09-16 LTS
+Kotlin version 2.5.0 (JRE 25+36-LTS)
+ruby 4.0.10 (2026-11-19 revision a704b7cd95) +PRISM [x86_64-linux]
+PHP 8.6.0 (cli) (built: Nov 17 2026 14:21:54) (NTS)
+Built by Homebrew
+This is perl 5, version 44, subversion 0 (v5.44.0) built for x86_64-linux-thread-multi
+Swift version 6.4.3 (swift-6.4.3-RELEASE)
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+The Rocq Prover, version 9.3.0
+compiled with OCaml 5.4.1
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+cmake version 3.28.3
+clang version 21.0.0 (https://github.com/swiftlang/llvm-project.git fb5f84d903a3b4e7aea15cd5666598a46f56c833)
+InstalledDir: /home/box/.swift/usr/bin
+LLD 21.0.0 (https://github.com/swiftlang/llvm-project.git fb5f84d903a3b4e7aea15cd5666598a46f56c833) (compatible with GNU linkers)
+NASM version 2.16.01
+flat assembler  version 1.73.32
+10.0.115
+Rscript (R) version 4.6.2 (2026-10-29)
+gh version 2.106.0 (2026-11-25)
+glab version 1.36.0
+file-5.45
+expect version 5.45.4
+=== full box tests passed for ghcr.io/link-foundation/box:2.10.7-amd64 (40 checks) ===
+#13 0.061 Docker version 29.10.1, build c48360f
+#13 0.085 Docker version 29.10.1, build 54cd494
+#13 0.127 github.com/docker/buildx v0.39.1 334b63fe2bb0f0e89a8fd067704a0d113f57ec25
+#13 0.156 Docker Compose version v5.8.1
