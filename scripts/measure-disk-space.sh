@@ -623,9 +623,44 @@ install_deno() {
 }
 measure_install "Deno" "Runtime" install_deno
 
+# These three entry points also run standalone. test-issue151-nvm.sh checks each.
+# Retry only downloads. Running the installer twice can leave a partial checkout.
+bootstrap_nvm() (
+  local installer attempt result url report=''
+  if [[ ${BOX_VERBOSE:-0} == 1 ]]; then
+    report='%{stderr}NVM download HTTP=%{http_code} bytes=%{size_download} '
+  fi
+  installer=$(mktemp) || exit 1
+  trap 'rm -f "$installer"' EXIT
+  for attempt in 1 2 3; do
+    result=0
+    url="https://raw.githubusercontent.com/nvm-sh/nvm/${NVM_INSTALL_VERSION}/install.sh"
+    # A cached error page can persist across retries. Request the same tag via
+    # GitHub's contents API on the second attempt.
+    if [[ $attempt == 2 ]]; then
+      url="https://api.github.com/repos/nvm-sh/nvm/contents/install.sh?ref=${NVM_INSTALL_VERSION}"
+    fi
+    curl -fsSL --connect-timeout 15 --max-time 60 -w "$report" -H 'Accept: application/vnd.github.raw+json' "$url" >"$installer" || result=$?
+    if [[ ${BOX_VERBOSE:-0} == 1 ]]; then
+      echo "attempt=$attempt curl=$result" >&2
+    fi
+    if [[ $result == 0 ]] && head -n 1 "$installer" | grep -Eq '^#!.*bash' && bash -n "$installer" 2>/dev/null; then
+      bash "$installer" || exit $?
+      [[ -s "$HOME/.nvm/nvm.sh" ]] || {
+        echo "Missing nvm.sh after installation" >&2
+        exit 1
+      }
+      exit 0
+    fi
+    echo "Invalid NVM installer download (attempt $attempt/3)" >&2
+    if [[ $attempt -lt 3 ]]; then sleep "$((attempt * 2))"; fi
+  done
+  exit 1
+)
+
 # --- NVM + Node.js ---
 install_nvm_node() {
-  curl -o- "https://raw.githubusercontent.com/nvm-sh/nvm/${NVM_INSTALL_VERSION}/install.sh" | bash
+  bootstrap_nvm || return
   export NVM_DIR="$HOME/.nvm"
   [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
   nvm install "$NODE_MAJOR"
