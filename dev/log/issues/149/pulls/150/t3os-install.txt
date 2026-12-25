@@ -1,0 +1,16 @@
+2026-12-25T18:14:49.0890681Z ISO image produced: 2013151 sectors
+2026-12-25T18:14:49.0891207Z Written to medium : 2013328 sectors at LBA 48
+2026-12-25T18:14:49.0940510Z built /home/runner/work/t3os/t3os/t3os/stick/.cache/vm/t3os.iso: t3os Alpha Release 0.0.4 (dcbf156) (build 20261225-181409)
+2026-12-25T18:28:33.9026172Z   t3os: ready: ssh tester@t3os-vm (no Tailscale key on the stick: local network only)
+2026-12-25T18:28:36.4214111Z == kernel
+2026-12-25T18:28:36.7822287Z 7.3.0-23-generic
+2026-12-25T18:28:37.2204879Z 7.0.0-56-generic
+2026-12-25T18:28:52.8923119Z Filesystem                         Size  Used Avail Use% Mounted on
+2026-12-25T18:28:52.8926045Z /dev/mapper/ubuntu--vg-ubuntu--lv   98G  5.3G   88G   6% /
+2026-12-25T18:28:52.8926571Z /dev/mapper/ubuntu--vg-home         90G  4.7G   86G   6% /home
+2026-12-25T18:28:52.8929261Z /dev/mapper/ubuntu--vg-t3           32G  1.2G   31G   4% /home/tester/.t3/userdata
+2026-12-25T18:28:54.2033671Z == doctor
+2026-12-25T18:28:57.4822503Z 51 checks
+2026-12-25T18:28:57.4823291Z WARN sandbox.harness claude default
+2026-12-25T18:28:57.4826504Z FAIL screen.desktop-mcp not set up in Claude Code; not set up in Codex (expected)
+2026-12-25T18:28:59.5673309Z the same 51 checks on the PC itself

@@ -1,0 +1,8 @@
+{
+  "body": "We need to make deep research, and see how exactly t3os is different from our images, can we learn from it something, or is our system already good enough?\n\nDo t3os has any docker image or something?\n\nWe need full comparison, size, installed software and so on.\n\nThe scope of that issue - is analysis only.\n\nWe need to collect data related about the issue to this repository, make sure we compile that data to `./dev/log/issues/{i-id}/pulls/{p-id}` folder, and use it to do deep case study analysis (also make sure to search online for additional facts and data), list of each and all requirements from the issue, and propose possible solutions and solution plans for each requirement (we should also check known existing components/libraries online, that solve similar problem or can help in solutions).\n\nPlease plan and execute everything in this single pull request and a single working session, you have unlimited time and context, as context auto-compacts and you can continue indefinitely, until each and every requirement fully addressed, and everything is totally done.\n\n",
+  "createdAt": "2026-12-25T21:17:49Z",
+  "number": 149,
+  "state": "OPEN",
+  "title": "Compare our images to https://github.com/pingdotgg/t3os",
+  "url": "https://github.com/link-foundation/box/issues/149"
+}

@@ -1,0 +1,4 @@
+HTTP/1.1 200 OK
+Last-Modified: Mon, 20 Apr 2026 18:39:18 GMT
+Content-Length: 2918598656
+dec49008a71f6098d0bcfc822021f4d042d5f2db279e4d75bdd981304f1ca5d9 *ubuntu-26.04-live-server-amd64.iso

@@ -1,0 +1,10 @@
+amd64 sha256:98a53ae6d992fbb5986c34211582545d4395df72782e2896804501a87e549fe2
+8 RUN /bin/bash -o pipefail -c chmod +x /tmp/install.sh /tmp/common.sh &&     su - box -c "bash /tmp/install.sh" &&     rm -f /tmp/install.sh /tmp/common.sh # buildkit
+16 RUN /bin/bash -o pipefail -c . /tmp/common.sh &&     apt_update_with_retry &&     apt-get install -y --no-install-recommends acl &&     apt-get clean && rm -rf /var/lib/apt/lists/* &&     rm -f /tmp/common.sh &&     setfacl -R -m g:box:rwx /home/box &&     setfacl -d -m g:box:rwx /home/box # buildkit
+33 COPY --chown=box:box /home/box/.swift /home/box/.swift # buildkit
+34 COPY --chown=box:box /home/box/.elan /home/box/.elan # buildkit
+arm64 sha256:52bfbf43f24aac396df7dae92b8c872c7053278fd724a7c8f1dd59a9c9e85de2
+8 RUN /bin/bash -o pipefail -c chmod +x /tmp/install.sh /tmp/common.sh &&     su - box -c "bash /tmp/install.sh" &&     rm -f /tmp/install.sh /tmp/common.sh # buildkit
+16 RUN /bin/bash -o pipefail -c . /tmp/common.sh &&     apt_update_with_retry &&     apt-get install -y --no-install-recommends acl &&     apt-get clean && rm -rf /var/lib/apt/lists/* &&     rm -f /tmp/common.sh &&     setfacl -R -m g:box:rwx /home/box &&     setfacl -d -m g:box:rwx /home/box # buildkit
+33 COPY --chown=box:box /home/box/.swift /home/box/.swift # buildkit
+34 COPY --chown=box:box /home/box/.elan /home/box/.elan # buildkit
