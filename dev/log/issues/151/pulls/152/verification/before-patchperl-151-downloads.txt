@@ -1,0 +1,4 @@
+PASS: ubuntu/24.04/java/install.sh get.sdkman.io executes only a valid download
+PASS: ubuntu/24.04/kotlin/install.sh get.sdkman.io executes only a valid download
+PASS: ubuntu/24.04/perl/install.sh install.perlbrew.pl executes only a valid download
+ubuntu/24.04/perl/install.sh patchperl status=4 retries=0

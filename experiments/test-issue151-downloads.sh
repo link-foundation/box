@@ -10,6 +10,12 @@ mkdir "$TMPDIR"
 curl() {
   local body='touch "$HOME/ran"' status=0
   case $scenario in
+    patchperl | persistent | unrelated)
+      body='echo install >>"$HOME/installer-runs"
+if [[ $scenario == unrelated ]]; then exit 3; fi
+echo "Page not retrieved; HTTP error code 400 or above." >&2
+exit 4'
+      ;;
     partial) status=18 ;;
     http) status=22 ;;
     empty) body='' ;;
@@ -18,6 +24,18 @@ curl() {
   printf '%s' "$body"
   return "$status"
 }
+sleep() { :; }
+export PERLBREW_ROOT="$HOME/.perl5"
+mkdir -p "$PERLBREW_ROOT/bin"
+cat >"$PERLBREW_ROOT/bin/perlbrew" <<'STUB'
+#!/usr/bin/env bash
+[[ $* == '-f -q install-patchperl' ]] || exit 1
+echo retry >>"$HOME/retries"
+[[ $scenario == patchperl ]] || exit 1
+ln -s "$(type -P true)" "$PERLBREW_ROOT/bin/patchperl"
+STUB
+chmod +x "$PERLBREW_ROOT/bin/perlbrew"
+
 for file in ubuntu/24.04/{java,kotlin,perl,full-box}/install.sh scripts/{ubuntu-24-server-install,measure-disk-space}.sh; do
   case $file in
     */java/* | */kotlin/*) urls=(get.sdkman.io) ;;
@@ -44,6 +62,25 @@ for file in ubuntu/24.04/{java,kotlin,perl,full-box}/install.sh scripts/{ubuntu-
       [[ -z $(ls -A "$TMPDIR") ]]
     done
     echo "PASS: $file $url executes only a valid download"
+    if [[ $url == install.perlbrew.pl ]]; then
+      for scenario in patchperl persistent unrelated; do
+        export scenario
+        : >"$HOME/installer-runs"
+        : >"$HOME/retries"
+        rm -f "$PERLBREW_ROOT/bin/patchperl"
+        status=0
+        # shellcheck source=/dev/null
+        source "$work/bootstrap" 2>"$work/error" || status=$?
+        count=$(wc -l <"$HOME/retries")
+        echo "$file $scenario status=$status retries=$count"
+        [[ $(wc -l <"$HOME/installer-runs") == 1 ]]
+        case $scenario in
+          patchperl) [[ $status == 0 && $count == 1 && -x "$PERLBREW_ROOT/bin/patchperl" ]] ;;
+          persistent) [[ $status == 4 && $count == 2 ]] ;;
+          unrelated) [[ $status == 3 && $count == 0 ]] ;;
+        esac
+      done
+    fi
   done
 done
 

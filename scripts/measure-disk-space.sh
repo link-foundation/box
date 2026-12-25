@@ -965,7 +965,20 @@ install_perlbrew_perl() {
     installer=$(mktemp) || exit 1
     trap 'rm -f "$installer"' EXIT
     curl -fsSL "https://install.perlbrew.pl" >"$installer" || exit 1
-    [[ -s "$installer" ]] && bash -n "$installer" && bash <"$installer"
+    [[ -s "$installer" ]] && bash -n "$installer" || exit 1
+    bash <"$installer" && exit 0
+    status=$?
+    # install.perlbrew.pl exits 4 if its final patchperl fetch fails.
+    # Retry that step alone, preserving perlbrew's pinned URL and checks.
+    [[ $status == 4 && -x "$PERLBREW_ROOT/bin/perlbrew" ]] || exit "$status"
+    for delay in 2 4; do
+      echo "Retrying perlbrew install-patchperl in ${delay}s" >&2
+      sleep "$delay"
+      if "$PERLBREW_ROOT/bin/perlbrew" -f -q install-patchperl && [[ -x "$PERLBREW_ROOT/bin/patchperl" ]]; then
+        exit 0
+      fi
+    done
+    exit 4
   ) || return
 
   if [ -f "$PERLBREW_ROOT/etc/bashrc" ]; then

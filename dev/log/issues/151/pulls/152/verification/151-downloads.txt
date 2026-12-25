@@ -1,12 +1,24 @@
 PASS: ubuntu/24.04/java/install.sh get.sdkman.io executes only a valid download
 PASS: ubuntu/24.04/kotlin/install.sh get.sdkman.io executes only a valid download
 PASS: ubuntu/24.04/perl/install.sh install.perlbrew.pl executes only a valid download
+ubuntu/24.04/perl/install.sh patchperl status=0 retries=1
+ubuntu/24.04/perl/install.sh persistent status=4 retries=2
+ubuntu/24.04/perl/install.sh unrelated status=3 retries=0
 PASS: ubuntu/24.04/full-box/install.sh get.sdkman.io executes only a valid download
 PASS: ubuntu/24.04/full-box/install.sh install.perlbrew.pl executes only a valid download
+ubuntu/24.04/full-box/install.sh patchperl status=0 retries=1
+ubuntu/24.04/full-box/install.sh persistent status=4 retries=2
+ubuntu/24.04/full-box/install.sh unrelated status=3 retries=0
 PASS: scripts/ubuntu-24-server-install.sh get.sdkman.io executes only a valid download
 PASS: scripts/ubuntu-24-server-install.sh install.perlbrew.pl executes only a valid download
+scripts/ubuntu-24-server-install.sh patchperl status=0 retries=1
+scripts/ubuntu-24-server-install.sh persistent status=4 retries=2
+scripts/ubuntu-24-server-install.sh unrelated status=3 retries=0
 PASS: scripts/measure-disk-space.sh get.sdkman.io executes only a valid download
 PASS: scripts/measure-disk-space.sh install.perlbrew.pl executes only a valid download
+scripts/measure-disk-space.sh patchperl status=0 retries=1
+scripts/measure-disk-space.sh persistent status=4 retries=2
+scripts/measure-disk-space.sh unrelated status=3 retries=0
 PASS: install_bun reports failed download
 PASS: install_deno reports failed download
 PASS: install_nvm_node reports failed download
