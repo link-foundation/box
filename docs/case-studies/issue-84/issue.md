@@ -6,7 +6,7 @@ Opened: 2026-04-30 07:15:14 UTC
 
 ## Body
 
-https://github.com/link-foundation/box/actions/runs/25125551441/job/73637479652
+[job 73637479652](ci-logs/run-25125551441-summary.json)
 
 Use all the best practices from CI/CD templates (check full file tree to compare for all GitHub workflow and CI/CD scripts file), if the same issue is found in template report issue also in templates:
 - https://github.com/link-foundation/js-ai-driven-development-pipeline-template

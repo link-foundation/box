@@ -2,7 +2,7 @@
 
 _Opened by @konard on 2026-06-11T07:04:04Z_
 
-https://github.com/link-foundation/box/actions/runs/27314587149
+[run 27314587149](../../../dev/log/issues/151/pulls/152/pr-checks/27314587149.json)
 
 Use all the best practices from CI/CD templates (check full file tree to compare for all GitHub workflow and CI/CD scripts file), if the same issue is found in template report issue also in templates:
 - https://github.com/link-foundation/js-ai-driven-development-pipeline-template

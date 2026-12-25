@@ -2,7 +2,7 @@
 
 ## Summary
 
-The CI/CD release workflow ([run #25073172386](https://github.com/link-foundation/box/actions/runs/25073172386)) failed on **2026-04-28 at 19:26 UTC** when the `da0c1f3` merge commit was pushed to `main` (PR #81 merge commit for the `dind-box` family from issue #80). **Every** Docker build job failed at the same step — `Log in to Docker Hub` — with the identical error:
+The CI/CD release workflow ([run #25073172386](ci-logs/run-25073172386-summary.json)) failed on **2026-04-28 at 19:26 UTC** when the `da0c1f3` merge commit was pushed to `main` (PR #81 merge commit for the `dind-box` family from issue #80). **Every** Docker build job failed at the same step — `Log in to Docker Hub` — with the identical error:
 
 ```
 ##[error]Error response from daemon: Get "https://registry-1.docker.io/v2/":
@@ -157,7 +157,7 @@ Add a "Releasing" section to the project `README.md` and to `docs/case-studies/i
 
 ## Follow-up: second CI/CD bug surfaced by this PR's own CI
 
-After the initial fix in this PR (PAT-tolerance), the next PR-event run [`25075335426`](https://github.com/link-foundation/box/actions/runs/25075335426) failed in the `docker-build-test` job with a different error:
+After the initial fix in this PR (PAT-tolerance), the next PR-event run [`25075335426`](../../../dev/log/issues/151/pulls/152/pr-checks/25075335426.json) failed in the `docker-build-test` job with a different error:
 
 ```
 #37 ERROR: failed to copy files: copy file range failed: no space left on device
@@ -212,7 +212,7 @@ In addition, every build job that lacked it now has the `jlumbroso/free-disk-spa
 
 * **Per-image VM isolation.** Every leaf image build runs on a fresh `ubuntu-24.04` runner with ~30 GB freed up front, so a heavy image (e.g. `lean`, `rocq`, `swift`, or any `dind-*` variant) cannot starve disk for any other image.
 * **Parallel wall clock, not serial.** The 11 languages and 14 dind variants run concurrently rather than sequentially, trading CPU minutes for iteration speed.
-* **Each VM rebuilds its required base chain locally** with plain `docker build` against the host Docker daemon. We deliberately do **not** use buildx's `docker-container` driver here — that driver runs in an isolated container that cannot see images in the host daemon, so `FROM box-js:pr` resolves against `docker.io/library/box-js:pr` and fails (observed on the first attempt of this matrix, run [`25117130513`](https://github.com/link-foundation/box/actions/runs/25117130513)). With the default `docker` driver every `FROM box-*` resolves locally. The cost is that each VM rebuilds JS and essentials from source, which is acceptable because each VM starts with 30 GB freed up front and the parallel matrix bounds wall-clock by the slowest single image, not by the depth of the chain.
+* **Each VM rebuilds its required base chain locally** with plain `docker build` against the host Docker daemon. We deliberately do **not** use buildx's `docker-container` driver here — that driver runs in an isolated container that cannot see images in the host daemon, so `FROM box-js:pr` resolves against `docker.io/library/box-js:pr` and fails (observed on the first attempt of this matrix, run [`25117130513`](../../../dev/log/issues/151/pulls/152/pr-checks/25117130513.json)). With the default `docker` driver every `FROM box-*` resolves locally. The cost is that each VM rebuilds JS and essentials from source, which is acceptable because each VM starts with 30 GB freed up front and the parallel matrix bounds wall-clock by the slowest single image, not by the depth of the chain.
 * **`pr-test-full` and the `full` dind variant must build the chain locally** because `Dockerfile`'s `full-box` uses `COPY --from=python-stage`, `--from=ruby-stage`, etc., which requires every language image in the local Docker daemon. This is the only place where multiple images share a VM, and it is justified by the multi-stage Docker constraint.
 * **`fail-fast: false`** on both matrices so a single language failure does not mask the others — when fixing CI, you want to see every broken variant at once.
 * **Aggregator pattern** (`docker-build-test` → `needs: [pr-test-*]`) preserves the existing branch-protection check name. No GitHub settings changes are required.

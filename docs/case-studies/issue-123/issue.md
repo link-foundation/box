@@ -9,15 +9,15 @@
 
 | Workflow | Status | Conclusion | Commit | Run |
 | --- | --- | --- | --- | --- |
-| Security | completed | success | `1d9fb3e` | [run](https://github.com/link-foundation/box/actions/runs/34366975942) |
-| Scripts | completed | success | `1d9fb3e` | [run](https://github.com/link-foundation/box/actions/runs/34366975837) |
-| File sizes | completed | success | `1d9fb3e` | [run](https://github.com/link-foundation/box/actions/runs/34366975992) |
-| Docs | completed | success | `1d9fb3e` | [run](https://github.com/link-foundation/box/actions/runs/34366975852) |
-| Dockerfiles | completed | success | `1d9fb3e` | [run](https://github.com/link-foundation/box/actions/runs/34366975962) |
-| Links | completed | success | `1d9fb3e` | [run](https://github.com/link-foundation/box/actions/runs/34366976068) |
-| Workflows | completed | success | `1d9fb3e` | [run](https://github.com/link-foundation/box/actions/runs/34366975873) |
-| Measure Disk Space and Update README | completed | cancelled | `1d9fb3e` | [run](https://github.com/link-foundation/box/actions/runs/34366975927) |
-| Build and Release Docker Image | completed | success | `1d9fb3e` | [run](https://github.com/link-foundation/box/actions/runs/34366976358) |
+| Security | completed | success | `1d9fb3e` | [run](../../../dev/log/issues/123/pulls/124/ci-logs/34366975942.log.gz) |
+| Scripts | completed | success | `1d9fb3e` | [run](../../../dev/log/issues/123/pulls/124/ci-logs/34366975837.log.gz) |
+| File sizes | completed | success | `1d9fb3e` | [run](../../../dev/log/issues/123/pulls/124/ci-logs/34366975992.log.gz) |
+| Docs | completed | success | `1d9fb3e` | [run](../../../dev/log/issues/123/pulls/124/ci-logs/34366975852.log.gz) |
+| Dockerfiles | completed | success | `1d9fb3e` | [run](../../../dev/log/issues/123/pulls/124/ci-logs/34366975962.log.gz) |
+| Links | completed | success | `1d9fb3e` | [run](../../../dev/log/issues/123/pulls/124/ci-logs/34366976068.log.gz) |
+| Workflows | completed | success | `1d9fb3e` | [run](../../../dev/log/issues/123/pulls/124/ci-logs/34366975873.log.gz) |
+| Measure Disk Space and Update README | completed | cancelled | `1d9fb3e` | [run](../../../dev/log/issues/123/pulls/124/ci-logs/34366975927.log.gz) |
+| Build and Release Docker Image | completed | success | `1d9fb3e` | [run](../../../dev/log/issues/123/pulls/124/ci-logs/34366976358.log.gz) |
 
 Use all the best practices from CI/CD templates (check full file tree to compare for all GitHub workflow and CI/CD scripts file), if the same issue is found in template report issue also in templates:
 

@@ -4,8 +4,8 @@
 
 Issue [#90](https://github.com/link-foundation/box/issues/90) reported that CI/CD was broken after PR
 [#89](https://github.com/link-foundation/box/pull/89) merged. The linked failure was release run
-[`26966607948`](https://github.com/link-foundation/box/actions/runs/26966607948), job
-[`79583415202`](https://github.com/link-foundation/box/actions/runs/26966607948/job/79583415202)
+[`26966607948`](ci-logs/run-26966607948-jobs.json), job
+[`79583415202`](ci-logs/run-26966607948-jobs.json)
 (`dind-manifest (perl)`), created on **2026-06-04 at 16:56:26 UTC** for merge commit
 `cb1f4c9ef1dd01c615db680f0ac9876c1bc4296c`.
 

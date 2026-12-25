@@ -9,7 +9,7 @@ a Markdown doc, or a changeset. The worked example from the issue is commit
 [`eaeed07`](https://github.com/link-foundation/box/pull/107/commits/eaeed07bcfc8b5b9069a0c5bb8d2307f2bc6744b)
 in PR #107 — a `Revert "Initial commit with task details"` that deleted a single
 line from `.gitkeep` — whose PR check run
-([27826090748](https://github.com/link-foundation/box/actions/runs/27826090748))
+([27826090748](data/false-positive-run-27826090748-jobs.json))
 executed **32 non-skipped jobs**, the longest being `pr-test / dind-full` at
 **32 m 48 s** and `pr-test / full` at **32 m 21 s**.
 
@@ -29,7 +29,7 @@ canonical `detect-code-changes` scripts already shipped by all four
 link-foundation pipeline templates.
 
 The referenced run
-[27826405731](https://github.com/link-foundation/box/actions/runs/27826405731)
+[27826405731](../../../dev/log/issues/151/pulls/152/pr-checks/27826405731.json)
 was audited end-to-end: **0 errors**, and every "warning" is benign/by-design
 (see §5). The run itself is *not* a false positive — it is the legitimate
 push/release build for the merge of PR #107.

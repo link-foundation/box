@@ -12,7 +12,7 @@ Issue 92 asked for a full CI/CD investigation, not only a patch for one failed
 job. The requested scope was:
 
 - Investigate the linked main-branch failure:
-  https://github.com/link-foundation/box/actions/runs/26983601067/job/79634413995
+  [job 79634413995](raw/run-26983601067-metadata.json)
 - Re-check PR 89 and PR 91 runs for false positives and hidden failures.
 - Download logs and data into `docs/case-studies/issue-92`.
 - Compare this repository with the link-foundation CI/CD templates.

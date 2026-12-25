@@ -82,6 +82,17 @@ else
   fail "link to the archived Playwright warning and keep its source ID"
 fi
 
+# Run 24024582176 now returns 404. Keep a working citation to the actual
+# push errors, with the original ID so it can be matched to the job summary.
+study=docs/case-studies/issue-78
+if grep -qF '[#24024582176](./ci-errors-extract.txt)' "$study/README.md" \
+  && grep -qF '403 Forbidden' "$study/ci-errors-extract.txt" \
+  && ! grep -qF 'https://github.com/link-foundation/box/actions/runs/24024582176' "$study/README.md"; then
+  pass "the issue 78 citation leads to the recorded GHCR failures"
+else
+  fail "link run 24024582176 to its archived GHCR errors"
+fi
+
 WORKFLOW_SRC="$(cat "$WORKFLOW")"
 
 # --- the gate is wired to files that exist ------------------------------------

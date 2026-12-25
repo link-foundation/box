@@ -10,7 +10,7 @@ This blocks link-assistant/hive-mind#2187, which is the downstream side of #112:
 
 ## What is delivered
 
-Release run [`34011750193`](https://github.com/link-foundation/box/actions/runs/34011750193), job `full / docker-build-push`, prints exactly what #112 asked for:
+Release run [`34011750193`](../../../dev/log/issues/151/pulls/152/pr-checks/34011750193.json), job `full / docker-build-push`, prints exactly what #112 asked for:
 
 ```
 image ships Node v24.20.0, expected major 24
