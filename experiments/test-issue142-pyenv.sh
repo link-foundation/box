@@ -9,7 +9,21 @@ mkdir "$HOME"
 
 # Simulate a plugin checkout failing after the installer created the root.
 curl() {
+  case "$SCENARIO:${!#}" in
+    fallback:https://raw.githubusercontent.com/* | unavailable:* | malformed:https://raw.githubusercontent.com/*)
+      echo "curl: (22) The requested URL returned error: 503" >&2
+      echo 'touch "$HOME/partial"'
+      return 22
+      ;;
+    'fallback:https://api.github.com/repos/pyenv/pyenv-installer/contents/bin/pyenv-installer?ref=master') ;;
+    fallback:*) return 1 ;;
+    malformed:*)
+      echo '<?xml version="1.0"?>'
+      return
+      ;;
+  esac
   cat <<'INSTALLER'
+#!/usr/bin/env bash
 set -eu
 root=${PYENV_ROOT:-"$HOME/.pyenv"}
 mkdir "$root" || exit 1
@@ -33,13 +47,18 @@ for file in ubuntu/24.04/{python,full-box}/install.sh scripts/{ubuntu-24-server-
   grep -q '^  bootstrap_pyenv' "$file"
   # shellcheck source=/dev/null
   source "$work/bootstrap"
-  for scenario in recovered refused exhausted empty; do
+  for scenario in recovered refused exhausted empty fallback unavailable malformed; do
     export SCENARIO="$scenario"
     : >"$HOME/attempts"
     status=0
     bootstrap_pyenv || status=$?
     count=$(wc -l <"$HOME/attempts")
-    if [[ $scenario == recovered ]]; then
+    [[ ! -e "$HOME/partial" ]]
+    if [[ $scenario == fallback ]]; then
+      echo "$file fallback status=$status attempts=$count"
+      [[ $status == 0 && $count == 1 && -x "$HOME/.pyenv/bin/pyenv" ]]
+      rm -rf "$HOME/.pyenv"
+    elif [[ $scenario == recovered ]]; then
       echo "After the simulated timeout: status=$status attempts=$count"
       [[ $status == 0 && $count == 2 && -x "$HOME/.pyenv/bin/pyenv" ]]
       touch "$HOME/.pyenv/preserve"
@@ -50,6 +69,8 @@ for file in ubuntu/24.04/{python,full-box}/install.sh scripts/{ubuntu-24-server-
       [[ $status != 0 && ! -e "$HOME/.pyenv" ]]
       if [[ $scenario == exhausted ]]; then
         [[ $count == 3 ]]
+      elif [[ $scenario == unavailable || $scenario == malformed ]]; then
+        [[ $count == 0 ]]
       else
         [[ $count == 1 ]]
       fi

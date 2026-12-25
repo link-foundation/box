@@ -36,11 +36,13 @@ ln -s "$(type -P true)" "$PERLBREW_ROOT/bin/patchperl"
 STUB
 chmod +x "$PERLBREW_ROOT/bin/perlbrew"
 
-for file in ubuntu/24.04/{java,kotlin,perl,full-box}/install.sh scripts/{ubuntu-24-server-install,measure-disk-space}.sh; do
+for file in ubuntu/24.04/{js,java,kotlin,perl,full-box}/install.sh scripts/{ubuntu-24-server-install,measure-disk-space}.sh; do
   case $file in
     */java/* | */kotlin/*) urls=(get.sdkman.io) ;;
     */perl/*) urls=(install.perlbrew.pl) ;;
-    *) urls=(get.sdkman.io install.perlbrew.pl) ;;
+    */js/*) urls=(bun.sh/install deno.land/install.sh) ;;
+    */full-box/*) urls=(get.sdkman.io install.perlbrew.pl) ;;
+    *) urls=(get.sdkman.io install.perlbrew.pl bun.sh/install deno.land/install.sh) ;;
   esac
   for url in "${urls[@]}"; do
     awk -v url="$url" '
@@ -98,5 +100,38 @@ for install in install_bun install_deno install_nvm_node; do
     echo "FAIL: $install masked a failed download"
     exit 1
   fi
+  [[ ! -e "$HOME/ran" ]]
   echo "PASS: $install reports failed download"
+done
+
+curl() {
+  case "$scenario:${!#}" in
+    *:https://raw.githubusercontent.com/*)
+      echo 'touch "$HOME/partial"'
+      return 22
+      ;;
+    'fallback:https://api.github.com/repos/Homebrew/install/contents/install.sh?ref=HEAD')
+      printf '%s\n' '#!/bin/bash' '[[ $NONINTERACTIVE == 1 ]] && touch "$HOME/ran"'
+      ;;
+    malformed:*) echo '<?xml version="1.0"?>' ;;
+    *) return 22 ;;
+  esac
+}
+for file in ubuntu/24.04/{php,full-box}/install.sh scripts/{ubuntu-24-server-install,measure-disk-space}.sh; do
+  sed -n '/^bootstrap_homebrew() ($/,/^)/p' "$file" >"$work/bootstrap"
+  [[ -s "$work/bootstrap" ]]
+  # shellcheck source=/dev/null
+  source "$work/bootstrap"
+  for scenario in unavailable malformed fallback; do
+    status=0
+    bootstrap_homebrew 2>"$work/error" || status=$?
+    [[ ! -f "$HOME/partial" ]]
+    if [[ $scenario == fallback ]]; then
+      [[ $status == 0 && -f "$HOME/ran" ]]
+      rm "$HOME/ran"
+    else
+      [[ $status != 0 && ! -f "$HOME/ran" ]]
+    fi
+  done
+  echo "PASS: $file retries Homebrew over the contents API"
 done

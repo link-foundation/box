@@ -61,7 +61,12 @@ log_step "Installing JavaScript/TypeScript runtimes"
 # --- Bun ---
 if ! command_exists bun; then
   log_info "Installing Bun..."
-  curl -fsSL https://bun.sh/install | bash
+  (
+    installer=$(mktemp) || exit 1
+    trap 'rm -f "$installer"' EXIT
+    curl -fsSL "https://bun.sh/install" >"$installer" || exit 1
+    [[ -s "$installer" ]] && bash -n "$installer" && bash <"$installer"
+  )
   export BUN_INSTALL="$HOME/.bun"
   export PATH="$BUN_INSTALL/bin:$PATH"
   log_success "Bun installed"
@@ -75,7 +80,12 @@ export PATH="$BUN_INSTALL/bin:$PATH"
 # --- Deno ---
 if ! command_exists deno; then
   log_info "Installing Deno..."
-  curl -fsSL https://deno.land/install.sh | sh -s -- -y
+  (
+    installer=$(mktemp) || exit 1
+    trap 'rm -f "$installer"' EXIT
+    curl -fsSL "https://deno.land/install.sh" >"$installer" || exit 1
+    [[ -s "$installer" ]] && sh -n "$installer" && sh -s -- -y <"$installer"
+  )
   export DENO_INSTALL="$HOME/.deno"
   export PATH="$DENO_INSTALL/bin:$PATH"
   if ! grep -q 'DENO_INSTALL' "$HOME/.bashrc" 2>/dev/null; then
