@@ -1,0 +1,32 @@
+jq 'del(.manifests[1])'
+Published manifest test/image:latest must include linux/amd64 and linux/arm64
+js exit=1
+Platform: linux/amd64
+rust exit=1
+python exit=1
+Box platforms: [linux/amd64]
+jq '.'
+js exit=0
+Platform: linux/amd64
+Platform: linux/arm64
+rust exit=0
+python exit=0
+Box platforms: [linux/amd64]
+jq 'del(.manifests[1].artifactType)|.manifests[1].digest=.manifests[0].digest'
+js exit=0
+Platform: linux/amd64
+Platform: linux/arm64
+rust exit=0
+python exit=0
+Box platforms: []
+jq 'del(.manifests[1].artifactType)'
+js exit=0
+Platform: linux/amd64
+Platform: linux/arm64
+rust exit=0
+python exit=0
+Box platforms: [linux/amd64 linux/arm64]
+js Location: [/v2/test/image/blobs/uploads/last]
+python Location: [/v2/test/image/blobs/uploads/first]
+rust Location: []
+Box Location: []

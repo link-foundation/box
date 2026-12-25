@@ -1,0 +1,31 @@
+== Part 1: a release nobody can pull is not a success ==
+PASS: the v2.6.0 shape (GHCR private, Docker Hub empty) fails the run
+PASS: the annotation names the actual cause: a private package
+PASS: nothing pushed at all is reported as nothing pushed, not as a visibility problem
+PASS: unknown probes do not claim an empty registry
+PASS: a registry that would not answer does not count as a successful publication
+
+== Part 2: a reachable release passes, and a lagging mirror is a warning ==
+PASS: a fully published release passes
+PASS: an empty Docker Hub mirror warns while GHCR carries the release
+FAIL: a misspelled mirror policy must never become optional
+PASS: one missing tag blocks a required mirror
+PASS: DOCKERHUB_REQUIRED=1 turns the mirror warning into a failure
+
+== Part 3: it checks what it says it checks ==
+PASS: both registries are probed for all 28 images, at both tags
+PASS: the inventory spans both registries, language images, and dind layers
+PASS: CHECK_SUFFIXES narrows the sample (and always keeps the base image)
+PASS: the step summary records the state of each reference
+
+== Part 4: misuse is refused, not guessed at ==
+PASS: a missing VERSION exits 2 with an annotation, distinct from a failed check
+PASS: a missing GHCR_IMAGE exits 2 with an annotation, distinct from a failed check
+PASS: a missing DOCKERHUB_IMAGE exits 2 with an annotation, distinct from a failed check
+
+== Part 5: the check holds no credential (issue #117, claim 4) ==
+PASS: check-publication.sh reads no registry credential of any kind
+PASS: the workflow step passes no secret to the publication check
+
+passed: 18
+failed: 1

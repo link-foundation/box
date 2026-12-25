@@ -1,0 +1,69 @@
+https://github.com/link-foundation/js-ai-driven-development-pipeline-template/issues/386	open	Passing BuildKit fallback tests print simulated Docker outages as real errors
+https://github.com/link-foundation/js-ai-driven-development-pipeline-template/issues/385	open	Reject invalid PREFLIGHT_MODE values before running release checks
+https://github.com/link-foundation/js-ai-driven-development-pipeline-template/issues/383	open	Reject failed stored CodeQL analyses even when the upload and local report checks succeed
+https://github.com/link-foundation/js-ai-driven-development-pipeline-template/issues/371	closed	Manifest verification counts a descriptor annotation as a published architecture
+https://github.com/link-foundation/js-ai-driven-development-pipeline-template/issues/367	closed	Resolve relative upload session locations against the Docker write probe URL
+https://github.com/link-foundation/js-ai-driven-development-pipeline-template/issues/366	closed	Docker Hub preflight reads the proxy status instead of the registry response
+https://github.com/link-foundation/js-ai-driven-development-pipeline-template/issues/352	closed	Classify Docker Hub token endpoint HTTP 401 as rejected release credentials
+https://github.com/link-foundation/js-ai-driven-development-pipeline-template/issues/344	closed	Give the root npm cache one default-branch writer per platform
+https://github.com/link-foundation/js-ai-driven-development-pipeline-template/issues/334	closed	Report registry upload cancellation separately from Docker Hub write access
+https://github.com/link-foundation/js-ai-driven-development-pipeline-template/issues/323	closed	npm preflight reports token exchange as verified for stage-only publishers
+https://github.com/link-foundation/js-ai-driven-development-pipeline-template/issues/315	closed	CI can skip required checks for cumulative changes and configured Dockerfiles
+https://github.com/link-foundation/js-ai-driven-development-pipeline-template/issues/314	closed	Limit release credential preflight to trusted default-branch events
+https://github.com/link-foundation/js-ai-driven-development-pipeline-template/issues/313	closed	Dependency graph preflight diagnoses every non-rate-limit 403 as a disabled graph
+https://github.com/link-foundation/js-ai-driven-development-pipeline-template/issues/310	closed	Pages retry can adopt an earlier upload from the same source commit
+https://github.com/link-foundation/js-ai-driven-development-pipeline-template/issues/248	closed	release.yml bump_type has no default (HTTP 422); links.yml --cache is never persisted and its report artifact is never uploaded; prettier || true hides errors
+https://github.com/link-foundation/js-ai-driven-development-pipeline-template/issues/247	closed	Skipped matrix jobs are listed as 'Build Docker Image (${{ matrix.platform }})': names with matrix expressions are never expanded for skipped jobs
+https://github.com/link-foundation/js-ai-driven-development-pipeline-template/issues/239	closed	Release preflight fails every fresh fork with 'npm OIDC package exchange rejected (404); configure a trusted publisher or bootstrap token' without saying which action applies
+https://github.com/link-foundation/js-ai-driven-development-pipeline-template/issues/207	closed	Release preflight marks npm OIDC verified without checking the package token exchange
+https://github.com/link-foundation/js-ai-driven-development-pipeline-template/issues/185	closed	docker-publish writes :latest and :${VERSION} without reading back what they serve; the python template verifies and this one does not
+https://github.com/link-foundation/js-ai-driven-development-pipeline-template/issues/181	closed	`release.yml` first exercises `NPM_TOKEN` and `DOCKERHUB_TOKEN` at publish time, 30 capped minutes into the run, so a revoked token costs the whole build (no `release-preflight` job)
+https://github.com/link-foundation/js-ai-driven-development-pipeline-template/issues/176	closed	CI/CD: prove the release can be published before building it (preflight credentials on main)
+https://github.com/link-foundation/js-ai-driven-development-pipeline-template/issues/165	closed	docker/build-push-action writes to the default GitHub Actions cache scope, so separate builds overwrite each other and crowd out actions/cache entries
+https://github.com/link-foundation/js-ai-driven-development-pipeline-template/issues/129	closed	Template publishes single-architecture Docker images (no linux/arm64)
+https://github.com/link-foundation/js-ai-driven-development-pipeline-template/issues/106	closed	CI: Dockerfile is only built after publish, so a broken image cannot fail a pull request
+https://github.com/link-foundation/js-ai-driven-development-pipeline-template/issues/75	closed	CI: buildx boot in publish-dockerhub pulls moby/buildkit from Docker Hub with no mirror fallback — transient registry outage fails publishing
+https://github.com/link-foundation/js-ai-driven-development-pipeline-template/issues/64	closed	CI: cancel-in-progress condition is reversed, and preview-regen job lacks failure-artifact upload
+https://github.com/link-foundation/js-ai-driven-development-pipeline-template/issues/54	closed	Add optional Docker Hub publishing tied to npm releases
+https://github.com/link-foundation/rust-ai-driven-development-pipeline-template/issues/329	open	Manifest verification counts a descriptor annotation as a published architecture
+https://github.com/link-foundation/rust-ai-driven-development-pipeline-template/issues/328	open	Limit credentialed release preflight to trusted publication events
+https://github.com/link-foundation/rust-ai-driven-development-pipeline-template/issues/313	closed	Report Docker Hub token endpoint HTTP 401 as a credential rejection
+https://github.com/link-foundation/rust-ai-driven-development-pipeline-template/issues/289	closed	Report registry upload cancellation separately from Docker Hub write access
+https://github.com/link-foundation/rust-ai-driven-development-pipeline-template/issues/261	closed	Workspace discovery silently skips unreadable member manifests and can choose the wrong release package
+https://github.com/link-foundation/rust-ai-driven-development-pipeline-template/issues/239	closed	examples/javascript-first/Dockerfile pins rust:1.96.0 and nothing reports the stale base image
+https://github.com/link-foundation/rust-ai-driven-development-pipeline-template/issues/206	closed	auto-release does not wait for coverage/docker-build/secrets-scan; bump_type has no default (HTTP 422); lychee cache never persisted; windows-latest unpinned
+https://github.com/link-foundation/rust-ai-driven-development-pipeline-template/issues/202	closed	dtolnay/rust-toolchain is pinned before its input-handling fix (#187), and actions/checkout, cache, upload-artifact and download-artifact are a major behind or mixed
+https://github.com/link-foundation/rust-ai-driven-development-pipeline-template/issues/183	closed	Cargo credential preflight uses the cookie-only /api/v1/me endpoint and rejects valid API tokens
+https://github.com/link-foundation/rust-ai-driven-development-pipeline-template/issues/181	closed	Cargo's own warnings never fail CI: RUSTFLAGS=-Dwarnings covers rustc lints only, so a manifest warning prints on every build behind a green check
+https://github.com/link-foundation/rust-ai-driven-development-pipeline-template/issues/167	closed	`release.yml` first exercises `CARGO_TOKEN` and `DOCKERHUB_TOKEN` at publish time, 50 capped minutes into the run, so a revoked token costs the whole build (no `release-preflight` job)
+https://github.com/link-foundation/rust-ai-driven-development-pipeline-template/issues/163	closed	CI/CD: prove the release can be published before building it (preflight credentials on main)
+https://github.com/link-foundation/rust-ai-driven-development-pipeline-template/issues/154	closed	docker/build-push-action writes to the default GitHub Actions cache scope, so separate builds overwrite each other and crowd out actions/cache entries
+https://github.com/link-foundation/rust-ai-driven-development-pipeline-template/issues/141	closed	release.yml: multi-arch manifest uses single quotes, so ${DOCKERHUB_IMAGE} is never expanded (SC2016)
+https://github.com/link-foundation/rust-ai-driven-development-pipeline-template/issues/119	closed	release.yml: release Docker builds have no GHA layer cache, so releases time out before creating the GitHub Release
+https://github.com/link-foundation/rust-ai-driven-development-pipeline-template/issues/117	closed	Provide an optional cross-platform desktop-release workflow and /download page
+https://github.com/link-foundation/rust-ai-driven-development-pipeline-template/issues/100	closed	CI: contradictory always() && !cancelled() guards, no Docker PR gate, missing fresh-merge simulation and secrets scan
+https://github.com/link-foundation/rust-ai-driven-development-pipeline-template/issues/79	closed	GitHub Pages root 404s: deploy-docs uploads cargo doc output with no root index.html
+https://github.com/link-foundation/rust-ai-driven-development-pipeline-template/issues/69	closed	CI: buildx boot pulls moby/buildkit from Docker Hub with no mirror fallback — transient registry outage fails the publish job
+https://github.com/link-foundation/rust-ai-driven-development-pipeline-template/issues/46	closed	Add Docker Hub release publishing tied to crates.io releases
+https://github.com/link-foundation/python-ai-driven-development-pipeline-template/issues/222	open	Reject invalid PREFLIGHT_MODE values before running release checks
+https://github.com/link-foundation/python-ai-driven-development-pipeline-template/issues/220	open	Reject failed stored CodeQL analyses even when the upload and local report checks succeed
+https://github.com/link-foundation/python-ai-driven-development-pipeline-template/issues/209	open	Manifest verification counts a descriptor annotation as a published architecture
+https://github.com/link-foundation/python-ai-driven-development-pipeline-template/issues/208	open	Docker Hub preflight misreads proxy headers and passes release with an unverified target
+https://github.com/link-foundation/python-ai-driven-development-pipeline-template/issues/198	closed	Fail release preflight when Docker Hub rejects configured credentials with HTTP 401
+https://github.com/link-foundation/python-ai-driven-development-pipeline-template/issues/163	closed	Pages retry can adopt an earlier upload from the same source commit
+https://github.com/link-foundation/python-ai-driven-development-pipeline-template/issues/146	closed	No distribution size gate before PyPI upload: an oversized wheel or sdist fails with `400 File too large` only at the end of a release
+https://github.com/link-foundation/python-ai-driven-development-pipeline-template/issues/115	closed	Standalone shell scripts are never shellchecked: append_summary drops the release-preflight verdict (SC2034)
+https://github.com/link-foundation/python-ai-driven-development-pipeline-template/issues/113	closed	auto-release does not wait for validate-docs/changelog/docker-build; bump_type has no default (HTTP 422); lychee cache never persisted
+https://github.com/link-foundation/python-ai-driven-development-pipeline-template/issues/111	closed	release.yml dist upload uses if-no-files-found: warn, so an empty dist/ passes the build and fails later in publish
+https://github.com/link-foundation/python-ai-driven-development-pipeline-template/issues/108	closed	Release preflight reports PyPI 422 as "no verdict", so main fails with "verified nothing (1 unknown)" instead of naming the missing trusted publisher
+https://github.com/link-foundation/python-ai-driven-development-pipeline-template/issues/77	closed	`release.yml` first exercises PyPI trusted publishing and `DOCKERHUB_TOKEN` at publish time, up to 85 capped minutes into the run, so a misconfigured publisher costs the whole build (no `release-preflight` job)
+https://github.com/link-foundation/python-ai-driven-development-pipeline-template/issues/74	closed	CI/CD: prove the release can be published before building it (preflight credentials on main)
+https://github.com/link-foundation/python-ai-driven-development-pipeline-template/issues/66	closed	docker/build-push-action writes to the default GitHub Actions cache scope, so separate builds overwrite each other and crowd out actions/cache entries
+https://github.com/link-foundation/python-ai-driven-development-pipeline-template/issues/55	closed	Template publishes single-architecture Docker images (no linux/arm64)
+https://github.com/link-foundation/python-ai-driven-development-pipeline-template/issues/35	closed	CI: contradictory always() && !cancelled() guards, no Docker PR gate, missing fresh-merge simulation and secrets scan
+https://github.com/link-foundation/python-ai-driven-development-pipeline-template/issues/27	closed	Gate Codecov upload to avoid hidden coverage failures
+https://github.com/link-foundation/python-ai-driven-development-pipeline-template/issues/12	closed	docs.yml: bump outdated GitHub Actions (checkout@v4, upload-pages-artifact@v3, deploy-pages@v4) to match the rest of the template fleet
+https://github.com/link-foundation/php-ai-driven-development-pipeline-template/issues/80	open	Release preflight emits an error yet exits successfully with one unknown and one verified check
+https://github.com/link-foundation/php-ai-driven-development-pipeline-template/issues/58	closed	CodeQL upload succeeds without a no-findings or extraction-completeness gate
+https://github.com/link-foundation/php-ai-driven-development-pipeline-template/issues/31	closed	Version guard treats malformed or unavailable manifest evidence as unchanged
+https://github.com/link-foundation/php-ai-driven-development-pipeline-template/issues/11	closed	`wait-for-packagist.php` is the first step that checks Packagist knows the package -- 55 capped minutes in, and after the version tag has already been pushed (no `release-preflight` job)

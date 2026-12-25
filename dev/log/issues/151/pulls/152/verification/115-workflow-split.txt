@@ -1,0 +1,118 @@
+== Part 1: every called workflow is callable and nothing else ==
+PASS: .github/workflows/release-js.yml is triggered by workflow_call and by nothing else
+PASS: .github/workflows/release-essentials.yml is triggered by workflow_call and by nothing else
+PASS: .github/workflows/release-languages.yml is triggered by workflow_call and by nothing else
+PASS: .github/workflows/release-full.yml is triggered by workflow_call and by nothing else
+PASS: .github/workflows/release-dind.yml is triggered by workflow_call and by nothing else
+PASS: .github/workflows/pr-tests.yml is triggered by workflow_call and by nothing else
+
+== Part 2: the caller calls each of them, and each call resolves ==
+PASS: .github/workflows/release.yml job 'js' calls .github/workflows/release-js.yml
+PASS: .github/workflows/release.yml job 'essentials' calls .github/workflows/release-essentials.yml
+PASS: .github/workflows/release.yml job 'languages' calls .github/workflows/release-languages.yml
+PASS: .github/workflows/release.yml job 'full' calls .github/workflows/release-full.yml
+PASS: .github/workflows/release.yml job 'dind' calls .github/workflows/release-dind.yml
+PASS: .github/workflows/release.yml job 'pr-tests' calls .github/workflows/pr-tests.yml
+PASS: job 'js' points at a file that exists
+PASS: job 'essentials' points at a file that exists
+PASS: job 'languages' points at a file that exists
+PASS: job 'full' points at a file that exists
+PASS: job 'dind' points at a file that exists
+PASS: job 'pr-tests' points at a file that exists
+
+== Part 3: every release-*.yml carries the caller's env, with the same values ==
+PASS: .github/workflows/release-js.yml declares the same 9 env values as the caller
+PASS: .github/workflows/release-essentials.yml declares the same 9 env values as the caller
+PASS: .github/workflows/release-languages.yml declares the same 9 env values as the caller
+PASS: .github/workflows/release-full.yml declares the same 9 env values as the caller
+PASS: .github/workflows/release-dind.yml declares the same 9 env values as the caller
+
+== Part 4: editing a called workflow triggers a build ==
+PASS: on.push.paths lists .github/workflows/release.yml
+PASS: on.push.paths lists .github/workflows/release-js.yml
+PASS: on.push.paths lists .github/workflows/release-essentials.yml
+PASS: on.push.paths lists .github/workflows/release-languages.yml
+PASS: on.push.paths lists .github/workflows/release-full.yml
+PASS: on.push.paths lists .github/workflows/release-dind.yml
+PASS: on.push.paths lists .github/workflows/pr-tests.yml
+
+== Part 5: the with:/secrets: contract is complete on both sides ==
+PASS: .github/workflows/release-js.yml: caller passes all 1 required inputs
+PASS: .github/workflows/release-js.yml: caller passes no input the workflow does not declare
+PASS: .github/workflows/release-js.yml: caller passes all 2 declared secrets
+PASS: .github/workflows/release-js.yml: caller passes no secret the workflow does not declare
+PASS: .github/workflows/release-essentials.yml: caller passes all 1 required inputs
+PASS: .github/workflows/release-essentials.yml: caller passes no input the workflow does not declare
+PASS: .github/workflows/release-essentials.yml: caller passes all 2 declared secrets
+PASS: .github/workflows/release-essentials.yml: caller passes no secret the workflow does not declare
+PASS: .github/workflows/release-languages.yml: caller passes all 1 required inputs
+PASS: .github/workflows/release-languages.yml: caller passes no input the workflow does not declare
+PASS: .github/workflows/release-languages.yml: caller passes all 2 declared secrets
+PASS: .github/workflows/release-languages.yml: caller passes no secret the workflow does not declare
+PASS: .github/workflows/release-full.yml: caller passes all 1 required inputs
+PASS: .github/workflows/release-full.yml: caller passes no input the workflow does not declare
+PASS: .github/workflows/release-full.yml: caller passes all 2 declared secrets
+PASS: .github/workflows/release-full.yml: caller passes no secret the workflow does not declare
+PASS: .github/workflows/release-dind.yml: caller passes all 1 required inputs
+PASS: .github/workflows/release-dind.yml: caller passes no input the workflow does not declare
+PASS: .github/workflows/release-dind.yml: caller passes all 2 declared secrets
+PASS: .github/workflows/release-dind.yml: caller passes no secret the workflow does not declare
+PASS: .github/workflows/pr-tests.yml: caller passes all 4 required inputs
+PASS: .github/workflows/pr-tests.yml: caller passes no input the workflow does not declare
+PASS: .github/workflows/pr-tests.yml: caller passes all 0 declared secrets
+PASS: .github/workflows/pr-tests.yml: caller passes no secret the workflow does not declare
+
+== Part 6: every output the caller reads is declared by the callee ==
+PASS: .github/workflows/release-js.yml declares the 5 output(s) the caller reads
+PASS: .github/workflows/release-essentials.yml declares the 5 output(s) the caller reads
+PASS: .github/workflows/release-languages.yml declares the 3 output(s) the caller reads
+PASS: .github/workflows/release-full.yml declares the 1 output(s) the caller reads
+
+== Part 7: the results the caller reads are exported completely ==
+PASS: .github/workflows/release-js.yml: has the status job the caller's 5 read(s) need
+PASS: .github/workflows/release-js.yml: status needs all 3 of its sibling jobs
+PASS: .github/workflows/release-js.yml: status runs even when a sibling fails
+PASS: .github/workflows/release-essentials.yml: has the status job the caller's 5 read(s) need
+PASS: .github/workflows/release-essentials.yml: status needs all 3 of its sibling jobs
+PASS: .github/workflows/release-essentials.yml: status runs even when a sibling fails
+PASS: .github/workflows/release-languages.yml: has the status job the caller's 3 read(s) need
+PASS: .github/workflows/release-languages.yml: status needs all 3 of its sibling jobs
+PASS: .github/workflows/release-languages.yml: status runs even when a sibling fails
+PASS: .github/workflows/release-full.yml: has the status job the caller's 1 read(s) need
+PASS: .github/workflows/release-full.yml: status needs all 3 of its sibling jobs
+PASS: .github/workflows/release-full.yml: status runs even when a sibling fails
+PASS: .github/workflows/release-dind.yml: has a status job
+PASS: .github/workflows/release-dind.yml: status needs all 3 of its sibling jobs
+PASS: .github/workflows/release-dind.yml: status runs even when a sibling fails
+PASS: .github/workflows/release-js.yml: all 5 workflow outputs read jobs that exist
+PASS: .github/workflows/release-essentials.yml: all 5 workflow outputs read jobs that exist
+PASS: .github/workflows/release-languages.yml: all 3 workflow outputs read jobs that exist
+PASS: .github/workflows/release-full.yml: all 3 workflow outputs read jobs that exist
+PASS: .github/workflows/release-dind.yml: all 3 workflow outputs read jobs that exist
+== Part 8: the caller grants at least the permissions the callee's jobs ask for ==
+PASS: .github/workflows/release-js.yml: caller grants {"contents" => "read", "packages" => "write", "id-token" => "write"}
+PASS: .github/workflows/release-essentials.yml: caller grants {"contents" => "read", "packages" => "write", "id-token" => "write"}
+PASS: .github/workflows/release-languages.yml: caller grants {"contents" => "read", "packages" => "write", "id-token" => "write"}
+PASS: .github/workflows/release-full.yml: caller grants {"contents" => "read", "packages" => "write", "id-token" => "write"}
+PASS: .github/workflows/release-dind.yml: caller grants {"contents" => "read", "packages" => "write", "id-token" => "write"}
+PASS: .github/workflows/pr-tests.yml: caller grants {"contents" => "read", "actions" => "write"}
+
+== Part 9: no workflow is back over the line limit ==
+PASS: .github/workflows/dockerfiles.yml: 146 lines
+PASS: .github/workflows/docs.yml: 151 lines
+PASS: .github/workflows/file-sizes.yml: 150 lines
+PASS: .github/workflows/links.yml: 269 lines
+PASS: .github/workflows/measure-disk-space.yml: 399 lines
+PASS: .github/workflows/pr-tests.yml: 773 lines
+PASS: .github/workflows/release-dind.yml: 563 lines
+PASS: .github/workflows/release-essentials.yml: 535 lines
+PASS: .github/workflows/release-full.yml: 734 lines
+PASS: .github/workflows/release-js.yml: 480 lines
+PASS: .github/workflows/release-languages.yml: 664 lines
+PASS: .github/workflows/release.yml: 875 lines
+PASS: .github/workflows/scripts.yml: 446 lines
+PASS: .github/workflows/security.yml: 212 lines
+PASS: .github/workflows/workflows.yml: 286 lines
+
+passed: 99
+failed: 0
