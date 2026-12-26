@@ -54,51 +54,16 @@ else
 fi
 
 # Enhanced logging functions
-log_info() {
-  echo -e "${BLUE}[*]${NC} $1"
-}
-
-log_success() {
-  echo -e "${GREEN}[✓]${NC} $1"
-}
-
-log_warning() {
-  echo -e "${YELLOW}[!]${NC} $1"
-}
-
-log_error() {
-  echo -e "${RED}[✗]${NC} $1"
-}
-
-log_note() {
-  echo -e "${CYAN}[i]${NC} $1"
-}
-
-log_step() {
-  echo -e "\n${GREEN}==>${NC} ${BLUE}$1${NC}\n"
-}
+log_info() { echo -e "${BLUE}[*]${NC} $1"; }
+log_success() { echo -e "${GREEN}[✓]${NC} $1"; }
+log_warning() { echo -e "${YELLOW}[!]${NC} $1"; }
+log_error() { echo -e "${RED}[✗]${NC} $1"; }
+log_note() { echo -e "${CYAN}[i]${NC} $1"; }
+log_step() { echo -e "\n${GREEN}==>${NC} ${BLUE}$1${NC}\n"; }
 
 # Debug output, silent unless --verbose / BOX_VERBOSE=1 (issue #115).
 log_debug() {
   [ "$BOX_VERBOSE" = "1" ] && echo -e "${CYAN}[debug]${NC} $1" || true
-}
-
-# Verification helper
-verify_command() {
-  local tool_name="$1"
-  local command_name="${2:-$1}"
-  local version_flag="${3:---version}"
-
-  if command -v "$command_name" &>/dev/null; then
-    local version
-    # shellcheck disable=SC2086  # $version_flag is deliberately word-split
-    version=$("$command_name" $version_flag 2>/dev/null | head -n1 || echo "installed")
-    log_success "$tool_name: $version"
-    return 0
-  else
-    log_warning "$tool_name: not found in PATH"
-    return 1
-  fi
 }
 
 # Check if a command exists (silent)
@@ -515,16 +480,6 @@ command_exists() {
   command -v "$1" &>/dev/null
 }
 
-maybe_sudo() {
-  if [ "$EUID" -eq 0 ]; then
-    "$@"
-  elif command_exists sudo; then
-    sudo "$@"
-  else
-    "$@"
-  fi
-}
-
 log_step "Installing development tools as box user"
 
 # --- Bun ---
@@ -536,8 +491,6 @@ if ! command -v bun &>/dev/null; then
     curl -fsSL "https://bun.sh/install" >"$installer" || exit 1
     [[ -s "$installer" ]] && bash -n "$installer" && bash <"$installer"
   )
-  export BUN_INSTALL="$HOME/.bun"
-  export PATH="$BUN_INSTALL/bin:$PATH"
   log_success "Bun installed"
 else
   log_info "Bun already installed."
