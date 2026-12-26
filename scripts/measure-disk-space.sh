@@ -593,7 +593,12 @@ measure_install() {
 
 # --- Bun ---
 install_bun() {
-  curl -fsSL https://bun.sh/install | bash
+  (
+    installer=$(mktemp) || exit 1
+    trap 'rm -f "$installer"' EXIT
+    curl -fsSL "https://bun.sh/install" >"$installer" || exit 1
+    [[ -s "$installer" ]] && bash -n "$installer" && bash <"$installer"
+  ) || return
   export BUN_INSTALL="$HOME/.bun"
   export PATH="$BUN_INSTALL/bin:$PATH"
 }
@@ -617,19 +622,59 @@ measure_install "glab-setup-git-identity" "Development Tools" install_glab_ident
 
 # --- Deno ---
 install_deno() {
-  curl -fsSL https://deno.land/install.sh | sh -s -- -y
+  (
+    installer=$(mktemp) || exit 1
+    trap 'rm -f "$installer"' EXIT
+    curl -fsSL "https://deno.land/install.sh" >"$installer" || exit 1
+    [[ -s "$installer" ]] && sh -n "$installer" && sh -s -- -y <"$installer"
+  ) || return
   export DENO_INSTALL="$HOME/.deno"
   export PATH="$DENO_INSTALL/bin:$PATH"
 }
 measure_install "Deno" "Runtime" install_deno
 
+# These three entry points also run standalone. test-issue151-nvm.sh checks each.
+# Retry only downloads. Running the installer twice can leave a partial checkout.
+bootstrap_nvm() (
+  local installer attempt result url report=''
+  if [[ ${BOX_VERBOSE:-0} == 1 ]]; then
+    report='%{stderr}NVM download HTTP=%{http_code} bytes=%{size_download} '
+  fi
+  installer=$(mktemp) || exit 1
+  trap 'rm -f "$installer"' EXIT
+  for attempt in 1 2 3; do
+    result=0
+    url="https://raw.githubusercontent.com/nvm-sh/nvm/${NVM_INSTALL_VERSION}/install.sh"
+    # A cached error page can persist across retries. Request the same tag via
+    # GitHub's contents API on the second attempt.
+    if [[ $attempt == 2 ]]; then
+      url="https://api.github.com/repos/nvm-sh/nvm/contents/install.sh?ref=${NVM_INSTALL_VERSION}"
+    fi
+    curl -fsSL --connect-timeout 15 --max-time 60 -w "$report" -H 'Accept: application/vnd.github.raw+json' "$url" >"$installer" || result=$?
+    if [[ ${BOX_VERBOSE:-0} == 1 ]]; then
+      echo "attempt=$attempt curl=$result" >&2
+    fi
+    if [[ $result == 0 ]] && head -n 1 "$installer" | grep -Eq '^#!.*bash' && bash -n "$installer" 2>/dev/null; then
+      bash <"$installer" || exit $?
+      [[ -s "$HOME/.nvm/nvm.sh" ]] || {
+        echo "Missing nvm.sh after installation" >&2
+        exit 1
+      }
+      exit 0
+    fi
+    echo "Invalid NVM installer download (attempt $attempt/3)" >&2
+    if [[ $attempt -lt 3 ]]; then sleep "$((attempt * 2))"; fi
+  done
+  exit 1
+)
+
 # --- NVM + Node.js ---
 install_nvm_node() {
-  curl -o- "https://raw.githubusercontent.com/nvm-sh/nvm/${NVM_INSTALL_VERSION}/install.sh" | bash
+  bootstrap_nvm || return
   export NVM_DIR="$HOME/.nvm"
   [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
-  nvm install "$NODE_MAJOR"
-  nvm alias default "$NODE_MAJOR"
+  nvm install "$NODE_MAJOR" || return
+  nvm alias default "$NODE_MAJOR" || return
   npm install -g npm@latest --no-fund --silent
 }
 measure_install "NVM + Node.js ${NODE_MAJOR}" "Runtime" install_nvm_node
@@ -648,7 +693,12 @@ bootstrap_pyenv() (
   fi
   stage=$(mktemp -d "$HOME/.pyenv-stage.XXXXXXXX") || exit 1
   trap 'rm -rf "$stage"' EXIT
-  curl -fsSL --retry 2 --retry-delay 2 https://raw.githubusercontent.com/pyenv/pyenv-installer/master/bin/pyenv-installer >"$stage/install" || exit 1
+  # Raw GitHub returned 503 even after retries in run 51861245939.
+  if ! curl -fsSL --retry 2 --retry-delay 2 https://raw.githubusercontent.com/pyenv/pyenv-installer/master/bin/pyenv-installer >"$stage/install"; then
+    echo "Fetching pyenv-installer from the GitHub contents API" >&2
+    curl -fsSL -H 'Accept: application/vnd.github.raw+json' 'https://api.github.com/repos/pyenv/pyenv-installer/contents/bin/pyenv-installer?ref=master' >"$stage/install" || exit 1
+  fi
+  head -n 1 "$stage/install" | grep -Eq '^#!.*bash' && bash -n "$stage/install" || exit 1
   for attempt in 1 2 3; do
     if PYENV_ROOT="$stage/root" PATH="$stage/root/bin:$PATH" bash "$stage/install" >"$stage/log" 2>&1; then
       [[ -x "$stage/root/bin/pyenv" ]] || { echo "Installer did not provide pyenv" >&2; exit 1; }
@@ -698,22 +748,24 @@ install_golang() {
     *) GO_ARCH="" ;;
   esac
 
-  if [ -n "$GO_ARCH" ]; then
-    GO_VERSION=$(curl -sL 'https://go.dev/VERSION?m=text' | head -n1)
-    GO_TARBALL="${GO_VERSION}.linux-${GO_ARCH}.tar.gz"
-    GO_URL="https://go.dev/dl/${GO_TARBALL}"
+  [[ -n "$GO_ARCH" ]] || return 1
+  GO_VERSION=$(curl -fsSL 'https://go.dev/VERSION?m=text' | sed -n '1p') || return
+  [[ $GO_VERSION == go[0-9]* ]] || return 1
+  GO_TARBALL="${GO_VERSION}.linux-${GO_ARCH}.tar.gz"
+  GO_URL="https://go.dev/dl/${GO_TARBALL}"
 
-    TEMP_DIR=$(mktemp -d)
-    curl -sL "$GO_URL" -o "$TEMP_DIR/$GO_TARBALL"
-    mkdir -p "$HOME/.go"
+  (
+    TEMP_DIR=$(mktemp -d) || exit 1
+    trap 'rm -rf "$TEMP_DIR"' EXIT
+    curl -fsSL "$GO_URL" -o "$TEMP_DIR/$GO_TARBALL" || exit 1
+    mkdir -p "$HOME/.go" || exit 1
     tar -xzf "$TEMP_DIR/$GO_TARBALL" -C "$HOME/.go" --strip-components=1
-    rm -rf "$TEMP_DIR"
-
-    export GOROOT="$HOME/.go"
-    export GOPATH="$HOME/.go/path"
-    export PATH="$GOROOT/bin:$GOPATH/bin:$PATH"
-    mkdir -p "$GOPATH"
-  fi
+  ) || return
+  export GOROOT="$HOME/.go"
+  export GOPATH="$HOME/.go/path"
+  export PATH="$GOROOT/bin:$GOPATH/bin:$PATH"
+  mkdir -p "$GOPATH" || return
+  "$GOROOT/bin/go" version
 }
 measure_install "Go (latest)" "Runtime" install_golang
 
@@ -766,12 +818,21 @@ fi
 
 # --- SDKMAN + Java ---
 install_sdkman_java() {
-  curl -s "https://get.sdkman.io?rcupdate=false&ci=true" | bash
+  (
+    installer=$(mktemp) || exit 1
+    trap 'rm -f "$installer"' EXIT
+    curl -fsSL "https://get.sdkman.io?rcupdate=false&ci=true" >"$installer" || exit 1
+    [[ -s "$installer" ]] && bash -n "$installer" && bash <"$installer"
+  ) || return
   export SDKMAN_DIR="$HOME/.sdkman"
   set +u
   [ -s "$SDKMAN_DIR/bin/sdkman-init.sh" ] && source "$SDKMAN_DIR/bin/sdkman-init.sh"
   sdk install java "${JAVA_MAJOR}-tem" < /dev/null || sdk install java "${JAVA_MAJOR}-open" < /dev/null || true
   set -u
+  # SDKMAN may return nonzero for an existing candidate. Verify the actual
+  # binaries under its root so a system tool cannot mask a failed install.
+  [[ -x "$SDKMAN_DIR/candidates/java/current/bin/java" ]] || return 1
+  "$SDKMAN_DIR/candidates/java/current/bin/java" -version
 }
 measure_install "SDKMAN + Java ${JAVA_MAJOR}" "Runtime" install_sdkman_java
 
@@ -786,6 +847,12 @@ install_kotlin() {
   set +u
   sdk install kotlin < /dev/null || true
   set -u
+  local bin="$SDKMAN_DIR/candidates/kotlin/current/bin"
+  if [[ -x "$bin/kotlinr" ]]; then
+    "$bin/kotlinr" -version
+  else
+    [[ -x "$bin/kotlin" ]] && "$bin/kotlin" -version
+  fi
 }
 measure_install "Kotlin (via SDKMAN)" "Runtime" install_kotlin
 
@@ -831,11 +898,19 @@ install_opam_rocq() {
 }
 measure_install "Opam + Rocq/Coq" "Runtime" install_opam_rocq
 
+bootstrap_homebrew() (
+  local installer
+  if ! installer=$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh); then
+    echo "Fetching Homebrew installer from the GitHub contents API" >&2
+    installer=$(curl -fsSL -H 'Accept: application/vnd.github.raw+json' 'https://api.github.com/repos/Homebrew/install/contents/install.sh?ref=HEAD') || exit 1
+  fi
+  [[ $installer == '#!'* ]] && bash -n <<<"$installer" || exit 1
+  PATH="/home/linuxbrew/.linuxbrew/bin:$HOME/.linuxbrew/bin:$PATH" NONINTERACTIVE=1 /bin/bash -c "$installer"
+)
+
 # --- Homebrew ---
 install_homebrew() {
-  local installer
-  installer="$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)" || return
-  PATH="/home/linuxbrew/.linuxbrew/bin:$HOME/.linuxbrew/bin:$PATH" NONINTERACTIVE=1 /bin/bash -c "$installer" || return
+  bootstrap_homebrew || return
 
   if [[ -x /home/linuxbrew/.linuxbrew/bin/brew ]]; then
     eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
@@ -909,7 +984,25 @@ measure_install "PHP (via Homebrew)" "Runtime" install_php
 # --- Perlbrew + Perl ---
 install_perlbrew_perl() {
   export PERLBREW_ROOT="$HOME/.perl5"
-  curl -L https://install.perlbrew.pl | bash
+  (
+    installer=$(mktemp) || exit 1
+    trap 'rm -f "$installer"' EXIT
+    curl -fsSL "https://install.perlbrew.pl" >"$installer" || exit 1
+    [[ -s "$installer" ]] && bash -n "$installer" || exit 1
+    bash <"$installer" && exit 0
+    status=$?
+    # install.perlbrew.pl exits 4 if its final patchperl fetch fails.
+    # Retry that step alone, preserving perlbrew's pinned URL and checks.
+    [[ $status == 4 && -x "$PERLBREW_ROOT/bin/perlbrew" ]] || exit "$status"
+    for delay in 2 4; do
+      echo "Retrying perlbrew install-patchperl in ${delay}s" >&2
+      sleep "$delay"
+      if "$PERLBREW_ROOT/bin/perlbrew" -f -q install-patchperl && [[ -x "$PERLBREW_ROOT/bin/patchperl" ]]; then
+        exit 0
+      fi
+    done
+    exit 4
+  ) || return
 
   if [ -f "$PERLBREW_ROOT/etc/bashrc" ]; then
     sed -i 's/\$1/${1:-}/g' "$PERLBREW_ROOT/etc/bashrc" 2>/dev/null || true
@@ -922,26 +1015,35 @@ install_perlbrew_perl() {
 
     LATEST_PERL=$(perlbrew available 2>&1 | grep -oE 'perl-5\.[0-9]+\.[0-9]+' | head -1 || true)
     if [ -n "$LATEST_PERL" ]; then
-      perlbrew install "$LATEST_PERL" --notest || true
-      perlbrew switch "$LATEST_PERL" || true
+      local perl="$PERLBREW_ROOT/perls/$LATEST_PERL/bin/perl"
+      [[ -x "$perl" ]] || perlbrew install "$LATEST_PERL" --notest || return
+      perlbrew switch "$LATEST_PERL" || return
+      "$perl" -v
+    else
+      return 1
     fi
+  else
+    return 1
   fi
 }
 measure_install "Perlbrew + Perl (latest)" "Runtime" install_perlbrew_perl
 
 # --- rbenv + Ruby ---
 install_rbenv_ruby() {
-  git clone https://github.com/rbenv/rbenv.git "$HOME/.rbenv"
-  mkdir -p "$HOME/.rbenv/plugins"
-  git clone https://github.com/rbenv/ruby-build.git "$HOME/.rbenv/plugins/ruby-build"
+  git clone https://github.com/rbenv/rbenv.git "$HOME/.rbenv" || return
+  mkdir -p "$HOME/.rbenv/plugins" || return
+  git clone https://github.com/rbenv/ruby-build.git "$HOME/.rbenv/plugins/ruby-build" || return
 
   export PATH="$HOME/.rbenv/bin:$PATH"
   eval "$(rbenv init - bash)"
 
   LATEST_RUBY=$(rbenv install -l 2>/dev/null | grep -E '^[[:space:]]*[0-9]+\.[0-9]+\.[0-9]+$' | tail -1 | tr -d '[:space:]')
   if [ -n "$LATEST_RUBY" ]; then
-    rbenv install "$LATEST_RUBY"
-    rbenv global "$LATEST_RUBY"
+    rbenv install "$LATEST_RUBY" || return
+    rbenv global "$LATEST_RUBY" || return
+    "$HOME/.rbenv/versions/$LATEST_RUBY/bin/ruby" --version
+  else
+    return 1
   fi
 }
 measure_install "rbenv + Ruby (latest)" "Runtime" install_rbenv_ruby

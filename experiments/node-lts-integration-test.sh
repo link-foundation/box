@@ -20,6 +20,7 @@ echo "==> Running Node LTS integration test in $IMAGE"
 
 docker run --rm \
   -v "$REPO_ROOT/ubuntu/24.04/common.sh:/tmp/common.sh:ro" \
+  -v "$REPO_ROOT/ubuntu/24.04/js/install.sh:/tmp/js-install.sh:ro" \
   "$IMAGE" bash -euo pipefail -c '
     export DEBIAN_FRONTEND=noninteractive
     apt-get update -qq >/dev/null
@@ -40,7 +41,8 @@ docker run --rm \
 
     NVM_INSTALL_VERSION="$(resolve_nvm_version)"
     echo "resolved nvm tag: $NVM_INSTALL_VERSION"
-    curl -fsSL -o- "https://raw.githubusercontent.com/nvm-sh/nvm/${NVM_INSTALL_VERSION}/install.sh" 2>/dev/null | bash >/dev/null 2>&1
+    source <(sed -n "/^bootstrap_nvm() (\$/,/^)/p" /tmp/js-install.sh)
+    bootstrap_nvm >/dev/null
 
     export NVM_DIR="$HOME/.nvm"
     . "$NVM_DIR/nvm.sh"

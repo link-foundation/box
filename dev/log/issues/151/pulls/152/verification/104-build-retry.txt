@@ -1,0 +1,16 @@
+== Case 1: js/install.sh defines and uses run_with_retry ==
+  PASS: defines run_with_retry()
+  PASS: retry budget is overridable (BUILD_RETRY_MAX_RETRIES)
+  PASS: initial delay is overridable (BUILD_RETRY_INITIAL_DELAY)
+  PASS: wraps the npm@latest self-update
+  PASS: wraps the playwright/puppeteer CLI install
+  PASS: wraps the playwright browser binary download (msedge/chrome flake)
+== Case 2: no un-retried network install remains ==
+  PASS: every 'npm install -g' goes through run_with_retry
+  PASS: every 'playwright install' goes through run_with_retry
+== Case 3: run_with_retry retry semantics ==
+  PASS: succeeds on the first attempt without retrying
+  PASS: retries transient failures and ultimately succeeds (3 attempts)
+  PASS: gives up after BUILD_RETRY_MAX_RETRIES attempts and returns non-zero
+
+RESULT: PASS - build-step retry wrapper is present and behaves correctly

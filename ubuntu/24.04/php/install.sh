@@ -54,6 +54,16 @@ log_info "Timeout: ${PHP_HOMEBREW_TIMEOUT} seconds"
 log_info "Architecture: $(uname -m)"
 log_info "Timestamp: $(date -u '+%Y-%m-%dT%H:%M:%SZ')"
 
+bootstrap_homebrew() (
+  local installer
+  if ! installer=$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh); then
+    echo "Fetching Homebrew installer from the GitHub contents API" >&2
+    installer=$(curl -fsSL -H 'Accept: application/vnd.github.raw+json' 'https://api.github.com/repos/Homebrew/install/contents/install.sh?ref=HEAD') || exit 1
+  fi
+  [[ $installer == '#!'* ]] && bash -n <<<"$installer" || exit 1
+  PATH="/home/linuxbrew/.linuxbrew/bin:$HOME/.linuxbrew/bin:$PATH" NONINTERACTIVE=1 /bin/bash -c "$installer"
+)
+
 # =============================================================================
 # Homebrew Installation (Preferred - User-specific/Local)
 # Installs to /home/linuxbrew/.linuxbrew (can be COPY'd between Docker images)
@@ -75,7 +85,7 @@ install_php_homebrew() {
   # Install Homebrew if not present
   if ! command_exists brew; then
     log_info "Installing Homebrew..."
-    PATH="/home/linuxbrew/.linuxbrew/bin:$HOME/.linuxbrew/bin:$PATH" NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)" 2>&1 || {
+    bootstrap_homebrew 2>&1 || {
       log_warning "Homebrew installation failed"
       return 1
     }

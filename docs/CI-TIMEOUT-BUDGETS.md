@@ -17,7 +17,7 @@ to go unreported:
    of failures in a run's conclusion, so anything reading the run rather than
    its jobs — the badge, `gh run list` — sees "no verdict" where it should see
    "something broke". Measured here: run
-   [34259552358](https://github.com/link-foundation/box/actions/runs/34259552358)
+   [34259552358](../dev/log/issues/119/pulls/120/dind-full-34259552358-kill-window.log)
    finished `cancelled` while `pr-test / dind-full` inside it had `failure`.
 2. **A cancelled job stops where it stands.** The steps that would have run
    `if: always()` or `if: !cancelled()` — the resource summaries, the log

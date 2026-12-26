@@ -51,7 +51,7 @@ Two independent defects compose.
 
 ### (a) `docker manifest create` cannot consume what `docker buildx imagetools create` wrote
 
-`scripts/release/mirror-to-dockerhub.sh` mirrors with `docker buildx imagetools create`, which **always wraps the result in an OCI index**, even for one platform. `scripts/release/create-multiarch-manifest.sh` then calls `docker manifest create`, which refuses index sources. From release run [`34056619231`](https://github.com/link-foundation/box/actions/runs/34056619231):
+`scripts/release/mirror-to-dockerhub.sh` mirrors with `docker buildx imagetools create`, which **always wraps the result in an OCI index**, even for one platform. `scripts/release/create-multiarch-manifest.sh` then calls `docker manifest create`, which refuses index sources. From release run [`34056619231`](../../../dev/log/issues/151/pulls/152/pr-checks/34056619231.json):
 
 ```
 2026-09-07T09:31:40.5957464Z docker.io/***/box:2.7.0-amd64 is a manifest list

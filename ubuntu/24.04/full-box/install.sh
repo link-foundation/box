@@ -122,7 +122,12 @@ bootstrap_pyenv() (
   fi
   stage=$(mktemp -d "$HOME/.pyenv-stage.XXXXXXXX") || exit 1
   trap 'rm -rf "$stage"' EXIT
-  curl -fsSL --retry 2 --retry-delay 2 https://raw.githubusercontent.com/pyenv/pyenv-installer/master/bin/pyenv-installer >"$stage/install" || exit 1
+  # Raw GitHub returned 503 even after retries in run 51861245939.
+  if ! curl -fsSL --retry 2 --retry-delay 2 https://raw.githubusercontent.com/pyenv/pyenv-installer/master/bin/pyenv-installer >"$stage/install"; then
+    echo "Fetching pyenv-installer from the GitHub contents API" >&2
+    curl -fsSL -H 'Accept: application/vnd.github.raw+json' 'https://api.github.com/repos/pyenv/pyenv-installer/contents/bin/pyenv-installer?ref=master' >"$stage/install" || exit 1
+  fi
+  head -n 1 "$stage/install" | grep -Eq '^#!.*bash' && bash -n "$stage/install" || exit 1
   for attempt in 1 2 3; do
     if PYENV_ROOT="$stage/root" PATH="$stage/root/bin:$PATH" bash "$stage/install" >"$stage/log" 2>&1; then
       [[ -x "$stage/root/bin/pyenv" ]] || { echo "Installer did not provide pyenv" >&2; exit 1; }
@@ -213,7 +218,12 @@ fi
 # --- Java (SDKMAN) ---
 log_step "Installing Java"
 if [ ! -d "$HOME/.sdkman" ]; then
-  curl -s "https://get.sdkman.io?rcupdate=false&ci=true" | bash
+  (
+    installer=$(mktemp) || exit 1
+    trap 'rm -f "$installer"' EXIT
+    curl -fsSL "https://get.sdkman.io?rcupdate=false&ci=true" >"$installer" || exit 1
+    [[ -s "$installer" ]] && bash -n "$installer" && bash <"$installer"
+  )
   if ! grep -q 'sdkman-init.sh' "$HOME/.bashrc" 2>/dev/null; then
     {
       echo ''
@@ -309,10 +319,20 @@ if ! { { command_exists rocq && rocq -v; } ||
   exit 1
 fi
 
+bootstrap_homebrew() (
+  local installer
+  if ! installer=$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh); then
+    echo "Fetching Homebrew installer from the GitHub contents API" >&2
+    installer=$(curl -fsSL -H 'Accept: application/vnd.github.raw+json' 'https://api.github.com/repos/Homebrew/install/contents/install.sh?ref=HEAD') || exit 1
+  fi
+  [[ $installer == '#!'* ]] && bash -n <<<"$installer" || exit 1
+  PATH="/home/linuxbrew/.linuxbrew/bin:$HOME/.linuxbrew/bin:$PATH" NONINTERACTIVE=1 /bin/bash -c "$installer"
+)
+
 # --- Homebrew + PHP ---
 log_step "Installing Homebrew + PHP"
 if ! command_exists brew; then
-  PATH="/home/linuxbrew/.linuxbrew/bin:$HOME/.linuxbrew/bin:$PATH" NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)" 2>&1 || true
+  bootstrap_homebrew 2>&1 || true
 
   if [[ -x /home/linuxbrew/.linuxbrew/bin/brew ]]; then
     eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
@@ -376,7 +396,25 @@ fi
 log_step "Installing Perl"
 if [ ! -d "$HOME/.perl5" ]; then
   export PERLBREW_ROOT="$HOME/.perl5"
-  curl -L https://install.perlbrew.pl | bash
+  (
+    installer=$(mktemp) || exit 1
+    trap 'rm -f "$installer"' EXIT
+    curl -fsSL "https://install.perlbrew.pl" >"$installer" || exit 1
+    [[ -s "$installer" ]] && bash -n "$installer" || exit 1
+    bash <"$installer" && exit 0
+    status=$?
+    # install.perlbrew.pl exits 4 if its final patchperl fetch fails.
+    # Retry that step alone, preserving perlbrew's pinned URL and checks.
+    [[ $status == 4 && -x "$PERLBREW_ROOT/bin/perlbrew" ]] || exit "$status"
+    for delay in 2 4; do
+      echo "Retrying perlbrew install-patchperl in ${delay}s" >&2
+      sleep "$delay"
+      if "$PERLBREW_ROOT/bin/perlbrew" -f -q install-patchperl && [[ -x "$PERLBREW_ROOT/bin/patchperl" ]]; then
+        exit 0
+      fi
+    done
+    exit 4
+  )
 
   if ! grep -q 'perlbrew' "$HOME/.bashrc" 2>/dev/null; then
     {

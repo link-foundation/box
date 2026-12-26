@@ -168,7 +168,7 @@ instead of attempting a login that cannot succeed.
 ### What the first live run reported
 
 The preflight ran on this pull request in `--mode report`
-([run 34053764507](https://github.com/link-foundation/box/actions/runs/34053764507),
+([run 34053764507](../../../dev/log/issues/117/pulls/118/preflight-report-mode-run-34053764507.log),
 transcript in
 [`dev/log/issues/117/pulls/118/preflight-report-mode-run-34053764507.log`](../../../dev/log/issues/117/pulls/118/preflight-report-mode-run-34053764507.log)),
 against the repository's real secrets, and moved two of the issue's five

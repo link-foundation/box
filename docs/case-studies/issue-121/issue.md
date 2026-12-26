@@ -9,14 +9,14 @@
 
 | Workflow | Status | Conclusion | Commit | Run |
 | --- | --- | --- | --- | --- |
-| Build and Release Docker Image | completed | success | `e77abcc` | [run](https://github.com/link-foundation/box/actions/runs/34293699247) |
-| Workflows | completed | success | `e77abcc` | [run](https://github.com/link-foundation/box/actions/runs/34293699033) |
-| Security | completed | success | `e77abcc` | [run](https://github.com/link-foundation/box/actions/runs/34293699154) |
-| Scripts | completed | failure | `e77abcc` | [run](https://github.com/link-foundation/box/actions/runs/34293699072) |
-| File sizes | completed | success | `e77abcc` | [run](https://github.com/link-foundation/box/actions/runs/34293699000) |
-| Links | completed | success | `e77abcc` | [run](https://github.com/link-foundation/box/actions/runs/34293698989) |
-| Measure Disk Space and Update README | completed | success | `b245dd8` | [run](https://github.com/link-foundation/box/actions/runs/34011750117) |
-| Dockerfiles | completed | success | `b245dd8` | [run](https://github.com/link-foundation/box/actions/runs/34011750123) |
+| Build and Release Docker Image | completed | success | `e77abcc` | [run](../../../dev/log/issues/121/pulls/122/ci-logs/release-34293699247.log.gz) |
+| Workflows | completed | success | `e77abcc` | [run](../../../dev/log/issues/121/pulls/122/ci-logs/workflows-34293699033.log.gz) |
+| Security | completed | success | `e77abcc` | [run](../../../dev/log/issues/121/pulls/122/ci-logs/security-34293699154.log.gz) |
+| Scripts | completed | failure | `e77abcc` | [run](../../../dev/log/issues/121/pulls/122/ci-logs/scripts-34293699072.log.gz) |
+| File sizes | completed | success | `e77abcc` | [run](../../../dev/log/issues/121/pulls/122/ci-logs/file-sizes-34293699000.log.gz) |
+| Links | completed | success | `e77abcc` | [run](../../../dev/log/issues/121/pulls/122/ci-logs/links-34293698989.log.gz) |
+| Measure Disk Space and Update README | completed | success | `b245dd8` | [run](../../../dev/log/issues/121/pulls/122/ci-logs/measure-disk-34011750117.log.gz) |
+| Dockerfiles | completed | success | `b245dd8` | [run](../../../dev/log/issues/121/pulls/122/ci-logs/dockerfiles-34011750123.log.gz) |
 
 Use all the best practices from CI/CD templates (check full file tree to compare for all GitHub workflow and CI/CD scripts file), if the same issue is found in template report issue also in templates:
 

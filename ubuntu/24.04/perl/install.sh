@@ -22,7 +22,25 @@ if [ ! -d "$HOME/.perl5" ]; then
   log_info "Installing Perlbrew (Perl version manager)..."
 
   export PERLBREW_ROOT="$HOME/.perl5"
-  curl -L https://install.perlbrew.pl | bash
+  (
+    installer=$(mktemp) || exit 1
+    trap 'rm -f "$installer"' EXIT
+    curl -fsSL "https://install.perlbrew.pl" >"$installer" || exit 1
+    [[ -s "$installer" ]] && bash -n "$installer" || exit 1
+    bash <"$installer" && exit 0
+    status=$?
+    # install.perlbrew.pl exits 4 if its final patchperl fetch fails.
+    # Retry that step alone, preserving perlbrew's pinned URL and checks.
+    [[ $status == 4 && -x "$PERLBREW_ROOT/bin/perlbrew" ]] || exit "$status"
+    for delay in 2 4; do
+      echo "Retrying perlbrew install-patchperl in ${delay}s" >&2
+      sleep "$delay"
+      if "$PERLBREW_ROOT/bin/perlbrew" -f -q install-patchperl && [[ -x "$PERLBREW_ROOT/bin/patchperl" ]]; then
+        exit 0
+      fi
+    done
+    exit 4
+  )
 
   if ! grep -q 'perlbrew' "$HOME/.bashrc" 2>/dev/null; then
     {

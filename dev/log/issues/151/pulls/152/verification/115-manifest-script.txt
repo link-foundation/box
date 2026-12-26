@@ -1,0 +1,40 @@
+PASS: inspection warnings do not corrupt valid JSON
+PASS: artifact descriptors cannot prove arm64 coverage
+PASS: platform labels without a valid index cannot prove publication
+== Part 1: the happy path publishes every tag for every architecture ==
+PASS: publishing two tags exits 0
+PASS: one manifest write per tag
+PASS: every architecture tag is a source of the published manifest
+PASS: no local manifest store to keep in sync between attempts
+
+== Part 2: MANIFEST_ARCHES selects the architectures ==
+PASS: a third architecture is a source when MANIFEST_ARCHES asks for it
+PASS: and the read-back expects linux/riscv64 too, so it still verifies
+
+== Part 3: transient failures are retried (defect 1) ==
+PASS: a tag that fails twice and then succeeds still exits 0
+PASS: the third attempt is the one that succeeds
+
+== Part 4: permanent failures are not retried ==
+PASS: an auth failure costs exactly one attempt
+PASS: the auth failure prints actionable guidance
+
+== Part 5: the registry of record fails the job, the mirror does not (defect 2) ==
+PASS: an exhausted required manifest exits 1
+PASS: the failure is annotated as an error
+PASS: MAX_RETRIES attempts are made before giving up
+PASS: MANIFEST_REQUIRED=0 degrades the same failure to exit 0
+PASS: the degraded failure is annotated as a warning
+PASS: the warning also reaches $GITHUB_STEP_SUMMARY
+
+== Part 6: misuse is rejected loudly ==
+PASS: a missing tag argument exits 2
+PASS: misuse pushes nothing
+
+== Part 7: every release manifest step calls this script ==
+PASS: no inline 'docker manifest' invocation remains in the release workflows
+PASS: all five manifest steps (one per image family) call the script
+PASS: Docker Hub is served by the mirror, not by a second assembly (17 call sites)
+
+passed: 24
+failed: 0

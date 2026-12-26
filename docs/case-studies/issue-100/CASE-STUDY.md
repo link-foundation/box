@@ -4,7 +4,7 @@
 
 Issue [#100](https://github.com/link-foundation/box/issues/100) asks us to "fix
 all false positives and errors at latest CI/CD run"
-([run 27314587149](https://github.com/link-foundation/box/actions/runs/27314587149)),
+([run 27314587149](../../../dev/log/issues/151/pulls/152/pr-checks/27314587149.json)),
 reuse best practices from the four pipeline templates, and compile a deep case
 study with timeline, requirements, root causes and solutions.
 

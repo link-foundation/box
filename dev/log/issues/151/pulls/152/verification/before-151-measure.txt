@@ -1,0 +1,5 @@
+FAIL: install_golang accepted a failed installation
+FAIL: install_sdkman_java accepted a failed installation
+FAIL: install_kotlin accepted a failed installation
+FAIL: install_perlbrew_perl accepted a failed installation
+FAIL: install_rbenv_ruby accepted a failed installation

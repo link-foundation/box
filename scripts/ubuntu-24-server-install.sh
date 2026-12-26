@@ -54,51 +54,16 @@ else
 fi
 
 # Enhanced logging functions
-log_info() {
-  echo -e "${BLUE}[*]${NC} $1"
-}
-
-log_success() {
-  echo -e "${GREEN}[✓]${NC} $1"
-}
-
-log_warning() {
-  echo -e "${YELLOW}[!]${NC} $1"
-}
-
-log_error() {
-  echo -e "${RED}[✗]${NC} $1"
-}
-
-log_note() {
-  echo -e "${CYAN}[i]${NC} $1"
-}
-
-log_step() {
-  echo -e "\n${GREEN}==>${NC} ${BLUE}$1${NC}\n"
-}
+log_info() { echo -e "${BLUE}[*]${NC} $1"; }
+log_success() { echo -e "${GREEN}[✓]${NC} $1"; }
+log_warning() { echo -e "${YELLOW}[!]${NC} $1"; }
+log_error() { echo -e "${RED}[✗]${NC} $1"; }
+log_note() { echo -e "${CYAN}[i]${NC} $1"; }
+log_step() { echo -e "\n${GREEN}==>${NC} ${BLUE}$1${NC}\n"; }
 
 # Debug output, silent unless --verbose / BOX_VERBOSE=1 (issue #115).
 log_debug() {
   [ "$BOX_VERBOSE" = "1" ] && echo -e "${CYAN}[debug]${NC} $1" || true
-}
-
-# Verification helper
-verify_command() {
-  local tool_name="$1"
-  local command_name="${2:-$1}"
-  local version_flag="${3:---version}"
-
-  if command -v "$command_name" &>/dev/null; then
-    local version
-    # shellcheck disable=SC2086  # $version_flag is deliberately word-split
-    version=$("$command_name" $version_flag 2>/dev/null | head -n1 || echo "installed")
-    log_success "$tool_name: $version"
-    return 0
-  else
-    log_warning "$tool_name: not found in PATH"
-    return 1
-  fi
 }
 
 # Check if a command exists (silent)
@@ -515,24 +480,17 @@ command_exists() {
   command -v "$1" &>/dev/null
 }
 
-maybe_sudo() {
-  if [ "$EUID" -eq 0 ]; then
-    "$@"
-  elif command_exists sudo; then
-    sudo "$@"
-  else
-    "$@"
-  fi
-}
-
 log_step "Installing development tools as box user"
 
 # --- Bun ---
 if ! command -v bun &>/dev/null; then
   log_info "Installing Bun..."
-  curl -fsSL https://bun.sh/install | bash
-  export BUN_INSTALL="$HOME/.bun"
-  export PATH="$BUN_INSTALL/bin:$PATH"
+  (
+    installer=$(mktemp) || exit 1
+    trap 'rm -f "$installer"' EXIT
+    curl -fsSL "https://bun.sh/install" >"$installer" || exit 1
+    [[ -s "$installer" ]] && bash -n "$installer" && bash <"$installer"
+  )
   log_success "Bun installed"
 else
   log_info "Bun already installed."
@@ -567,7 +525,12 @@ fi
 # --- Deno ---
 if ! command -v deno &>/dev/null; then
   log_info "Installing Deno..."
-  curl -fsSL https://deno.land/install.sh | sh -s -- -y
+  (
+    installer=$(mktemp) || exit 1
+    trap 'rm -f "$installer"' EXIT
+    curl -fsSL "https://deno.land/install.sh" >"$installer" || exit 1
+    [[ -s "$installer" ]] && sh -n "$installer" && sh -s -- -y <"$installer"
+  )
   export DENO_INSTALL="$HOME/.deno"
   export PATH="$DENO_INSTALL/bin:$PATH"
   if ! grep -q 'DENO_INSTALL' "$HOME/.bashrc" 2>/dev/null; then
@@ -583,10 +546,45 @@ else
   log_info "Deno already installed."
 fi
 
+# These three entry points also run standalone. test-issue151-nvm.sh checks each.
+# Retry only downloads. Running the installer twice can leave a partial checkout.
+bootstrap_nvm() (
+  local installer attempt result url report=''
+  if [[ ${BOX_VERBOSE:-0} == 1 ]]; then
+    report='%{stderr}NVM download HTTP=%{http_code} bytes=%{size_download} '
+  fi
+  installer=$(mktemp) || exit 1
+  trap 'rm -f "$installer"' EXIT
+  for attempt in 1 2 3; do
+    result=0
+    url="https://raw.githubusercontent.com/nvm-sh/nvm/${NVM_INSTALL_VERSION}/install.sh"
+    # A cached error page can persist across retries. Request the same tag via
+    # GitHub's contents API on the second attempt.
+    if [[ $attempt == 2 ]]; then
+      url="https://api.github.com/repos/nvm-sh/nvm/contents/install.sh?ref=${NVM_INSTALL_VERSION}"
+    fi
+    curl -fsSL --connect-timeout 15 --max-time 60 -w "$report" -H 'Accept: application/vnd.github.raw+json' "$url" >"$installer" || result=$?
+    if [[ ${BOX_VERBOSE:-0} == 1 ]]; then
+      echo "attempt=$attempt curl=$result" >&2
+    fi
+    if [[ $result == 0 ]] && head -n 1 "$installer" | grep -Eq '^#!.*bash' && bash -n "$installer" 2>/dev/null; then
+      bash <"$installer" || exit $?
+      [[ -s "$HOME/.nvm/nvm.sh" ]] || {
+        echo "Missing nvm.sh after installation" >&2
+        exit 1
+      }
+      exit 0
+    fi
+    echo "Invalid NVM installer download (attempt $attempt/3)" >&2
+    if [[ $attempt -lt 3 ]]; then sleep "$((attempt * 2))"; fi
+  done
+  exit 1
+)
+
 # --- NVM + Node ---
 if [ ! -d "$HOME/.nvm" ]; then
   log_info "Installing NVM..."
-  curl -o- "https://raw.githubusercontent.com/nvm-sh/nvm/${NVM_INSTALL_VERSION}/install.sh" | bash
+  bootstrap_nvm
   log_success "NVM installed"
 else
   log_info "NVM already installed."
@@ -602,7 +600,12 @@ bootstrap_pyenv() (
   fi
   stage=$(mktemp -d "$HOME/.pyenv-stage.XXXXXXXX") || exit 1
   trap 'rm -rf "$stage"' EXIT
-  curl -fsSL --retry 2 --retry-delay 2 https://raw.githubusercontent.com/pyenv/pyenv-installer/master/bin/pyenv-installer >"$stage/install" || exit 1
+  # Raw GitHub returned 503 even after retries in run 51861245939.
+  if ! curl -fsSL --retry 2 --retry-delay 2 https://raw.githubusercontent.com/pyenv/pyenv-installer/master/bin/pyenv-installer >"$stage/install"; then
+    echo "Fetching pyenv-installer from the GitHub contents API" >&2
+    curl -fsSL -H 'Accept: application/vnd.github.raw+json' 'https://api.github.com/repos/pyenv/pyenv-installer/contents/bin/pyenv-installer?ref=master' >"$stage/install" || exit 1
+  fi
+  head -n 1 "$stage/install" | grep -Eq '^#!.*bash' && bash -n "$stage/install" || exit 1
   for attempt in 1 2 3; do
     if PYENV_ROOT="$stage/root" PATH="$stage/root/bin:$PATH" bash "$stage/install" >"$stage/log" 2>&1; then
       [[ -x "$stage/root/bin/pyenv" ]] || { echo "Installer did not provide pyenv" >&2; exit 1; }
@@ -732,7 +735,12 @@ fi
 # --- Java (SDKMAN + OpenJDK) ---
 if [ ! -d "$HOME/.sdkman" ]; then
   log_info "Installing SDKMAN (Java version manager)..."
-  curl -s "https://get.sdkman.io?rcupdate=false&ci=true" | bash
+  (
+    installer=$(mktemp) || exit 1
+    trap 'rm -f "$installer"' EXIT
+    curl -fsSL "https://get.sdkman.io?rcupdate=false&ci=true" >"$installer" || exit 1
+    [[ -s "$installer" ]] && bash -n "$installer" && bash <"$installer"
+  )
   if ! grep -q 'sdkman-init.sh' "$HOME/.bashrc" 2>/dev/null; then
     {
       echo ''
@@ -859,11 +867,21 @@ if ! { { command_exists rocq && rocq -v; } ||
   exit 1
 fi
 
+bootstrap_homebrew() (
+  local installer
+  if ! installer=$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh); then
+    echo "Fetching Homebrew installer from the GitHub contents API" >&2
+    installer=$(curl -fsSL -H 'Accept: application/vnd.github.raw+json' 'https://api.github.com/repos/Homebrew/install/contents/install.sh?ref=HEAD') || exit 1
+  fi
+  [[ $installer == '#!'* ]] && bash -n <<<"$installer" || exit 1
+  PATH="/home/linuxbrew/.linuxbrew/bin:$HOME/.linuxbrew/bin:$PATH" NONINTERACTIVE=1 /bin/bash -c "$installer"
+)
+
 # --- Homebrew ---
 if ! command -v brew &>/dev/null; then
   log_info "Installing Homebrew..."
 
-  BREW_INSTALL_OUTPUT=$(PATH="/home/linuxbrew/.linuxbrew/bin:$HOME/.linuxbrew/bin:$PATH" NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)" 2>&1) || true
+  BREW_INSTALL_OUTPUT=$(bootstrap_homebrew 2>&1) || true
 
   BREW_INSTALLED=false
   if [[ -x /home/linuxbrew/.linuxbrew/bin/brew ]]; then
@@ -957,7 +975,25 @@ if [ ! -d "$HOME/.perl5" ]; then
   log_info "Installing Perlbrew (Perl version manager)..."
 
   export PERLBREW_ROOT="$HOME/.perl5"
-  curl -L https://install.perlbrew.pl | bash
+  (
+    installer=$(mktemp) || exit 1
+    trap 'rm -f "$installer"' EXIT
+    curl -fsSL "https://install.perlbrew.pl" >"$installer" || exit 1
+    [[ -s "$installer" ]] && bash -n "$installer" || exit 1
+    bash <"$installer" && exit 0
+    status=$?
+    # install.perlbrew.pl exits 4 if its final patchperl fetch fails.
+    # Retry that step alone, preserving perlbrew's pinned URL and checks.
+    [[ $status == 4 && -x "$PERLBREW_ROOT/bin/perlbrew" ]] || exit "$status"
+    for delay in 2 4; do
+      echo "Retrying perlbrew install-patchperl in ${delay}s" >&2
+      sleep "$delay"
+      if "$PERLBREW_ROOT/bin/perlbrew" -f -q install-patchperl && [[ -x "$PERLBREW_ROOT/bin/patchperl" ]]; then
+        exit 0
+      fi
+    done
+    exit 4
+  )
 
   if ! grep -q 'perlbrew' "$HOME/.bashrc" 2>/dev/null; then
     {

@@ -1,0 +1,21 @@
+== Invariant 1+2: permissions and timeouts ==
+  PASS: every workflow declares top-level permissions
+  PASS: every job sets timeout-minutes
+== Invariant 3: third-party actions are pinned to a commit SHA ==
+  PASS: no third-party action uses a mutable ref
+== Invariant 4: no always() in job gates ==
+  PASS: no always() remains in an evaluated expression (use !cancelled())
+  PASS: !cancelled() is used instead (54 gates)
+== Invariant 5: $GITHUB_OUTPUT is quoted ==
+  PASS: every $GITHUB_OUTPUT redirect is quoted
+== Invariant 6: the workflows lint clean ==
+    failed to connect to the docker API at unix:///var/run/docker.sock; check if the path is correct and if the daemon is running: dial unix /var/run/docker.sock: connect: no such file or directory
+  FAIL: actionlint (with its bundled shellcheck) reports no problems
+  NOTE: no GH_TOKEN in this shell, so zizmor's online audits (known-vulnerable-actions) are skipped here; CI supplies one.
+    ::notice title=zizmor is running offline::No GH_TOKEN, and ZIZMOR_ALLOW_OFFLINE=1, so the online audits (known-vulnerable-actions among them) are skipped. This is for local runs; CI must supply a token.
+    ==> zizmor (regular pass): docker run --rm -v <checkout>:/repo -w /repo ghcr.io/zizmorcore/zizmor:1.30.0 --min-confidence medium --min-severity medium --no-progress --format plain --config .github/zizmor.yml .github/workflows .github/actions
+    failed to connect to the docker API at unix:///var/run/docker.sock; check if the path is correct and if the daemon is running: dial unix /var/run/docker.sock: connect: no such file or directory
+  FAIL: zizmor reports no medium+ findings
+
+6 passed, 2 failed
+RESULT: FAIL

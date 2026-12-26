@@ -3,8 +3,8 @@
 ## Summary
 
 The latest failed `main` release run linked from issue #84 is
-[run #25125551441](https://github.com/link-foundation/box/actions/runs/25125551441), job
-[`Apply Changesets`](https://github.com/link-foundation/box/actions/runs/25125551441/job/73637479652).
+[run #25125551441](ci-logs/run-25125551441-summary.json), job
+[`Apply Changesets`](ci-logs/run-25125551441-summary.json).
 It started on 2026-04-29 at 18:04:44 UTC for commit `c7626c0d9d2a08907634ebd5babcaa7579b83222`
 and failed six seconds later while applying `.changeset/issue-82-tolerate-dockerhub-login-failure.md`.
 

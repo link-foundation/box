@@ -133,6 +133,9 @@ check_pull 'ghcr.io/astral-sh/uv:0.9.0' published
 
 # Neither a proxy page nor a bad token exchange proves public access.
 for invalid in '<html>Sign in</html>' '{}' '{"schemaVersion":2,"manifests":[]}' '{"schemaVersion":2,"manifests":[{}]}' \
+  '{"schemaVersion":2,"artifactType":"application/example","config":{"digest":"sha256:abc"},"layers":[]}' \
+  '{"schemaVersion":2,"mediaType":"application/vnd.oci.image.index.v1+json","config":{"digest":"sha256:abc"},"layers":[]}' \
+  '{"schemaVersion":2,"mediaType":"application/vnd.oci.image.manifest.v1+json","manifests":[{"digest":"sha256:abc"}]}' \
   '{"schemaVersion":2,"manifests":[{"digest":"sha256:abc","platform":"bogus"}]}' \
   '{"schemaVersion":2,"manifests":[{"digest":"sha256:abc","annotations":42}]}' \
   '{"schemaVersion":2,"config":{"digest":"sha256:abc"},"layers":[],"manifests":[{"digest":"sha256:abc"}]}'; do
@@ -253,6 +256,11 @@ fixture POST 'https://registry-1.docker.io/v2/konard/box/blobs/uploads/' 401 \
   '{"errors":[{"code":"UNAUTHORIZED"}]}' 'Www-Authenticate: Bearer realm="https://auth.docker.io/token",error="insufficient_scope"'
 check_push docker.io konard/box insufficient-scope
 
+# Multiple challenges can appear in separate fields, with case-insensitive names.
+fixture POST 'https://registry-1.docker.io/v2/konard/box/blobs/uploads/' 401 '' \
+  $'WWW-Authenticate: Basic realm="proxy"\nWWW-Authenticate: Bearer realm="registry", Error="insufficient_scope"'
+check_push docker.io konard/box insufficient-scope
+
 # ghcr.io answers 200 with base64 of the credential for any scope, so the token
 # request proves nothing and the blob upload session is the real check. This
 # fixture is the transcript recorded in
@@ -313,6 +321,19 @@ for location in 'id.part?state=opaque' '/v2/link-foundation/box/blobs/uploads/id
     fail "unsafe upload cleanup $location"
   fi
 done
+
+fixture POST "$collection" 202 '' $'Location: session-1\nlocation: other'
+check_push ghcr.io link-foundation/box ok
+if grep -q '^DELETE ' "$REQUESTS_LOG"; then
+  fail "a duplicated Location cannot identify one upload for cleanup"
+else
+  pass "skip ambiguous cleanup without changing the write verdict"
+fi
+fixture POST "$collection" 202 '' $'Location: session-1 \t'
+check_push ghcr.io link-foundation/box ok
+if ! grep -Fq "DELETE ${collection}session-1 " "$REQUESTS_LOG"; then
+  fail "trim HTTP field whitespace before matching the session"
+fi
 
 # The main log only told us that cleanup was skipped. Identify the shape
 # without exposing even part of the signed upload location.

@@ -1,0 +1,12 @@
+fatal: SSL connection timeout
+Transient pyenv clone failure on attempt 1 of 3, retrying
+After the simulated timeout: status=0 attempts=2
+Permission denied
+fatal: SSL connection timeout
+Transient pyenv clone failure on attempt 1 of 3, retrying
+fatal: SSL connection timeout
+Transient pyenv clone failure on attempt 2 of 3, retrying
+fatal: SSL connection timeout
+Installer did not provide pyenv
+curl: (22) The requested URL returned error: 503
+ubuntu/24.04/python/install.sh fallback status=1 attempts=0

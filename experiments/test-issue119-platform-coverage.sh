@@ -159,6 +159,15 @@ fixture GET "${DH_API}/v2/konard/box/manifests/decoy" 200 \
   "${ONE_ARCH%\}},"'"metadata":{"platform":{"os":"linux","architecture":"arm64"}}}'
 check_platforms 'konard/box:decoy' 'linux/amd64'
 
+# An artifact, a nested index or an alias of the same image is not a second build.
+for child in '"artifactType":"application/example"' '"mediaType":"application/vnd.oci.image.index.v1+json"' '"mediaType":"application/octet-stream"'; do
+  fixture GET "${DH_API}/v2/konard/box/manifests/extra" 200 \
+    "$(jq ".manifests[1] += {$child}" <<<"$BOTH_ARCHES")"
+  check_platforms 'konard/box:extra' 'linux/amd64'
+done
+fixture GET "${DH_API}/v2/konard/box/manifests/duplicate" 200 "${BOTH_ARCHES//sha256:bbb/sha256:aaa}"
+check_platforms 'konard/box:duplicate' ''
+
 # Docker Hub serves the 2.4.0 manifest list under its own media type. Reading
 # platforms only out of OCI indexes would report the last good release as
 # single-arch and fail a run over it.
@@ -202,6 +211,10 @@ fixture GET "${GHCR_API}/v2/link-foundation/box/manifests/20260907" 200 "$PLAIN"
 fixture GET "${GHCR_API}/v2/link-foundation/box/blobs/sha256:cfg" 200 \
   '{"architecture":"amd64","os":"linux","rootfs":{"type":"layers"}}'
 check_platforms 'ghcr.io/link-foundation/box:20260907' 'linux/amd64'
+
+fixture GET "${GHCR_API}/v2/link-foundation/box/blobs/sha256:cfg" 200 \
+  '{"architecture":"amd64"} {"os":"linux"}'
+check_platforms 'ghcr.io/link-foundation/box:20260907' ''
 
 # The extra request belongs to registry_probe_platforms alone. check-publication
 # sweeps 56 references for their state; doubling that request count to answer a

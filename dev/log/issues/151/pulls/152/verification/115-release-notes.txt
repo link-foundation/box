@@ -1,0 +1,66 @@
+PASS: the generator runs
+== Part 1: every image the release publishes has a row ==
+PASS: read the language matrix from .github/workflows/release-languages.yml
+PASS: all 11 matrix languages appear in both registries, plain and dind
+PASS: the combo boxes (full, essentials, js) appear in both registries
+PASS: per-architecture amd64 tags are linked
+PASS: per-architecture arm64 tags are linked
+
+== Part 2: the generated links are well-formed ==
+PASS: no unexpanded shell expression survives into the notes
+PASS: the notes link no GHCR package page (404 until the package exists)
+PASS: every tag link carries the released version
+PASS: row count is (combos + languages) x (2 registries) x (plain + dind) = 56
+
+== Part 3: misuse and drift are caught ==
+PASS: a missing VERSION is refused with an annotation
+PASS: a missing REPO is refused with an annotation
+PASS: a missing GHCR_IMAGE is refused with an annotation
+PASS: a missing DOCKERHUB_IMAGE is refused with an annotation
+PASS: the generator's language list equals the build matrix, in order
+
+== Part 4: no hand-written rows are left in the workflow ==
+PASS: release.yml contains no hand-written Docker Hub table row
+PASS: release.yml builds its notes with the generator
+
+== Part 5: the release is not gated on the image push, and says what shipped ==
+PASS: read create-release's if: condition
+PASS: create-release does not require the image push to have succeeded
+PASS: create-release still requires detect-changes (it decides there is a release at all)
+PASS: the workflow turns the publication check on
+PASS: no publication section without VERIFY_IMAGES (the generator stays offline)
+PASS: every reference is checked, and a full push reports 56 of 56
+PASS: a full push lists nothing as missing
+PASS: an unpushed release reports 0 of 56, instead of advertising them all
+PASS: the missing references are named, so the notes do not promise a pull that fails
+PASS: a rate-limited registry is reported as unknown, never as missing
+PASS: the unknown references still count towards the total
+
+== Part 6 (issue #117): the notes report the reader's view, per registry ==
+PASS: a private package counts as unreachable, not as published
+PASS: a private package is named as private, not as missing
+PASS: the v2.6.0 shape (GHCR private, Docker Hub empty) reports 0 in both registries
+PASS: a release with nothing pullable says so at the top, not only in a table
+PASS: a lagging Docker Hub mirror does not read as a failed release
+PASS: the first pull command in Quick Start names the registry of record
+PASS: create-release holds no registry credential, so the publication check is the reader's view
+PASS: create-release asserts, after publishing, that the release is reachable
+
+== Part 7 (issue #119): the tables report what the probe measured ==
+PASS: no table claims 'Multi-arch' in a heading, where no measurement can reach it
+PASS: unverified notes say that no cell below was checked
+PASS: unverified notes state no architectures (nothing was measured)
+PASS: a reference that serves both architectures says so, next to the tag
+PASS: an amd64-only tag is reported as amd64-only, in the column that used to say Multi-arch
+PASS: the architecture it serves stays linked; the one it does not is not advertised
+PASS: the publication section lists the reference that resolves with half the architectures
+PASS: the GHCR tables carry the measurement too
+PASS: a reference declared not published is not also linked as if it were
+PASS: a private reference is named private in the table, not left to the reader to guess
+PASS: an unanswered registry reads as unknown in the table
+PASS: an unreadable platform list reads as not measured, never as single-architecture
+PASS: and it keeps both per-architecture links, because nothing ruled either out
+PASS: and it is not listed as serving fewer architectures
+
+passed: 50
+failed: 0

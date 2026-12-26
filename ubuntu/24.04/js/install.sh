@@ -61,7 +61,12 @@ log_step "Installing JavaScript/TypeScript runtimes"
 # --- Bun ---
 if ! command_exists bun; then
   log_info "Installing Bun..."
-  curl -fsSL https://bun.sh/install | bash
+  (
+    installer=$(mktemp) || exit 1
+    trap 'rm -f "$installer"' EXIT
+    curl -fsSL "https://bun.sh/install" >"$installer" || exit 1
+    [[ -s "$installer" ]] && bash -n "$installer" && bash <"$installer"
+  )
   export BUN_INSTALL="$HOME/.bun"
   export PATH="$BUN_INSTALL/bin:$PATH"
   log_success "Bun installed"
@@ -75,7 +80,12 @@ export PATH="$BUN_INSTALL/bin:$PATH"
 # --- Deno ---
 if ! command_exists deno; then
   log_info "Installing Deno..."
-  curl -fsSL https://deno.land/install.sh | sh -s -- -y
+  (
+    installer=$(mktemp) || exit 1
+    trap 'rm -f "$installer"' EXIT
+    curl -fsSL "https://deno.land/install.sh" >"$installer" || exit 1
+    [[ -s "$installer" ]] && sh -n "$installer" && sh -s -- -y <"$installer"
+  )
   export DENO_INSTALL="$HOME/.deno"
   export PATH="$DENO_INSTALL/bin:$PATH"
   if ! grep -q 'DENO_INSTALL' "$HOME/.bashrc" 2>/dev/null; then
@@ -91,6 +101,41 @@ else
   log_info "Deno already installed."
 fi
 
+# These three entry points also run standalone. test-issue151-nvm.sh checks each.
+# Retry only downloads. Running the installer twice can leave a partial checkout.
+bootstrap_nvm() (
+  local installer attempt result url report=''
+  if [[ ${BOX_VERBOSE:-0} == 1 ]]; then
+    report='%{stderr}NVM download HTTP=%{http_code} bytes=%{size_download} '
+  fi
+  installer=$(mktemp) || exit 1
+  trap 'rm -f "$installer"' EXIT
+  for attempt in 1 2 3; do
+    result=0
+    url="https://raw.githubusercontent.com/nvm-sh/nvm/${NVM_INSTALL_VERSION}/install.sh"
+    # A cached error page can persist across retries. Request the same tag via
+    # GitHub's contents API on the second attempt.
+    if [[ $attempt == 2 ]]; then
+      url="https://api.github.com/repos/nvm-sh/nvm/contents/install.sh?ref=${NVM_INSTALL_VERSION}"
+    fi
+    curl -fsSL --connect-timeout 15 --max-time 60 -w "$report" -H 'Accept: application/vnd.github.raw+json' "$url" >"$installer" || result=$?
+    if [[ ${BOX_VERBOSE:-0} == 1 ]]; then
+      echo "attempt=$attempt curl=$result" >&2
+    fi
+    if [[ $result == 0 ]] && head -n 1 "$installer" | grep -Eq '^#!.*bash' && bash -n "$installer" 2>/dev/null; then
+      bash <"$installer" || exit $?
+      [[ -s "$HOME/.nvm/nvm.sh" ]] || {
+        echo "Missing nvm.sh after installation" >&2
+        exit 1
+      }
+      exit 0
+    fi
+    echo "Invalid NVM installer download (attempt $attempt/3)" >&2
+    if [[ $attempt -lt 3 ]]; then sleep "$((attempt * 2))"; fi
+  done
+  exit 1
+)
+
 # --- NVM + Node.js ---
 # The nvm installer tag and the Node.js major are both resolved at build time
 # (see the version policy in ../common.sh): a hardcoded major silently ages out
@@ -99,7 +144,7 @@ fi
 NVM_INSTALL_VERSION="$(resolve_nvm_version)"
 if [ ! -d "$HOME/.nvm" ]; then
   log_info "Installing NVM ${NVM_INSTALL_VERSION}..."
-  curl -o- "https://raw.githubusercontent.com/nvm-sh/nvm/${NVM_INSTALL_VERSION}/install.sh" | bash
+  bootstrap_nvm
   log_success "NVM ${NVM_INSTALL_VERSION} installed"
 else
   log_info "NVM already installed."

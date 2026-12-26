@@ -6,7 +6,7 @@ Also changes to docs and other files should be ignored. So only files that actua
 
 That will save GitHub Actions resources, and speed up our iterations.
 
-We also must check https://github.com/link-foundation/box/actions/runs/27826405731 for any false positives and errors, and  fix them all. Including all warnings.
+We also must check [run 27826405731](../../../dev/log/issues/151/pulls/152/pr-checks/27826405731.json) for any false positives and errors, and  fix them all. Including all warnings.
 
 Use all the best practices from CI/CD templates (check full file tree to compare for all GitHub workflow and CI/CD scripts file), if the same issue is found in template report issue also in templates:
 - https://github.com/link-foundation/js-ai-driven-development-pipeline-template

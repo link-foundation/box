@@ -11,12 +11,12 @@ for id in 80693193608 80694639183 80694639277 80694639315; do
 done
 ```
 
-Run: <https://github.com/link-foundation/box/actions/runs/27314587149>
+[Run 27314587149](../../../../dev/log/issues/151/pulls/152/pr-checks/27314587149.json)
 (push of merge commit `57abb41`, 2026-06-11 00:06:44 UTC).
 
 ## Decisive excerpts
 
-### 1. Root cause — `build-languages-amd64 (java)` ([job 80693193608](https://github.com/link-foundation/box/actions/runs/27314587149/job/80693193608))
+### 1. Root cause — `build-languages-amd64 (java)` ([job 80693193608](../../../../dev/log/issues/151/pulls/152/pr-checks/27314587149.json))
 
 `setup-buildx-resilient` pre-pull exhausts all 5 retries against Docker Hub:
 
@@ -36,7 +36,7 @@ Then the buildx boot's own pull fails the same way and fails the job:
 00:19:13 ##[error]ERROR: ... registry-1.docker.io ... Client.Timeout exceeded ...
 ```
 
-### 2. Cascade — `build-dind-amd64 (java)` ([job 80694639277](https://github.com/link-foundation/box/actions/runs/27314587149/job/80694639277))
+### 2. Cascade — `build-dind-amd64 (java)` ([job 80694639277](../../../../dev/log/issues/151/pulls/152/pr-checks/27314587149.json))
 
 The java amd64 base image was never pushed, so the dependent dind build cannot resolve it:
 
@@ -46,7 +46,7 @@ ERROR: failed to build: failed to solve: ***/box-java:2.3.0-amd64: failed to res
 ##[error]Process completed with exit code 1.
 ```
 
-### 3. Cascade — `build-dind-amd64 (full)` ([job 80694639315](https://github.com/link-foundation/box/actions/runs/27314587149/job/80694639315))
+### 3. Cascade — `build-dind-amd64 (full)` ([job 80694639315](../../../../dev/log/issues/151/pulls/152/pr-checks/27314587149.json))
 
 `docker-build-push` was skipped (it requires `build-languages-amd64` success), so the full `box` amd64 image was never built:
 
@@ -55,7 +55,7 @@ ERROR: failed to build: failed to solve: ***/box-java:2.3.0-amd64: failed to res
 ERROR: failed to build: failed to solve: ***/box:2.3.0-amd64: ... not found
 ```
 
-### 4. Cascade — `build-dind-arm64 (full)` ([job 80694639183](https://github.com/link-foundation/box/actions/runs/27314587149/job/80694639183))
+### 4. Cascade — `build-dind-arm64 (full)` ([job 80694639183](../../../../dev/log/issues/151/pulls/152/pr-checks/27314587149.json))
 
 Same skip chain (`docker-build-push-arm64` needs `docker-build-push`):
 

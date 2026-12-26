@@ -1,0 +1,8 @@
+scripts/ubuntu-24-server-install.sh: 1388 lines (approaching the 1500-line limit)
+::warning file=scripts/ubuntu-24-server-install.sh::File has 1388 lines (approaching the limit of 1500). Split it: extract shared steps into scripts/ or a reusable workflow.
+
+Checked 360 tracked files against a 1500-line limit (warning at 1350).
+
+Approaching the limit:
+  scripts/ubuntu-24-server-install.sh (1388 lines)
+All checked files are within the limit.

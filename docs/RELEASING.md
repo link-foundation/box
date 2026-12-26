@@ -87,11 +87,23 @@ rather than falling through to a login that cannot work.
    `DOCKERHUB_TOKEN`. If it is shared, coordinate rotation with the
    organization owner or use a repository override for Box. Confirm the
    account matches `DOCKERHUB_USERNAME` and has access to each target.
-3. Re-run **all jobs** of the failed push on the current `main` if it is still
+3. To verify the replacement without publishing, run the following command
+   once the workflow containing this option is on `main`.
+
+   ```sh
+   gh workflow run release.yml --ref main -f release_mode=preflight-only
+   ```
+
+   Review the preflight summary for all 28 families on both required registries.
+   This mode opens empty upload sessions and attempts to cancel them. It
+   skips version changes, builds, tags and GitHub Releases. It cannot verify
+   the contents of a future release. For cleanup diagnostics, set the Actions
+   variable `BOX_VERBOSE=1` for the check and remove it afterwards.
+4. Re-run **all jobs** of the failed push on the current `main` if it is still
    the latest revision. This applies the pending changesets after preflight
    succeeds. A `release-only` dispatch would republish the old version.
    Verify both registry writes and anonymous access in the preflight summary.
-4. Schedule rotation before the next expiry. Docker requires a new token to
+5. Schedule rotation before the next expiry. Docker requires a new token to
    change an existing token’s expiration date.
 
 A token exchange reporting an expired PAT requires rotation. A registry

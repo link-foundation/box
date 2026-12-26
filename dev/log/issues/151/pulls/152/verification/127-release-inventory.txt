@@ -1,0 +1,18 @@
+== Part 1: every GHCR family is required ==
+PASS: one unavailable GHCR family fails the publication gate
+PASS: the failure names the unavailable reference and the incomplete count
+PASS: the gate probes an inventory family outside its old sample
+PASS: the gate probes every inventory family in both registries at both tags
+
+== Part 2: release notes use the same inventory ==
+PASS: release notes render with the injected inventory
+PASS: release notes render exactly the families from the shared inventory
+
+== Part 3: production inventory matches what workflows publish ==
+PASS: the production inventory is sourceable
+PASS: all three language publishing matrices equal the shared inventory
+PASS: all three dind publishing matrices equal the shared inventory
+PASS: the inventory equals the combo, language, and dind workflow matrices
+
+passed: 10
+failed: 0
