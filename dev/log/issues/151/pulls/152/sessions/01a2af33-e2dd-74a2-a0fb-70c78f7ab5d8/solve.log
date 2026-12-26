@@ -3387,3 +3387,334 @@ remote:
 [2026-12-26T03:01:43.575Z] [INFO]    Solve resume mode:   "/home/box/.nvm/versions/node/v26.15.1/bin/node" "/home/box/.bun/install/global/node_modules/@link-assistant/hive-mind/src/cli/solve.mjs" "https://github.com/link-foundation/box/issues/151" --resume "01a2af33-e2dd-74a2-a0fb-70c78f7ab5d8" --tool "codex" --model "gpt-6.3-astra" --fallback-model "gpt-6.2-sol" --working-directory "/tmp/gh-issue-solver-1798235698086"
 [2026-12-26T03:01:43.576Z] [INFO] 
 [2026-12-26T03:01:43.577Z] [INFO] 🔍 Development log finalize: issue #151, PR #152, branch issue-151-4e91b8d327af, session 01a2af33-e2dd-74a2-a0fb-70c78f7ab5d8, log slice from byte 0
+[2026-12-26T03:01:45.259Z] [INFO]   🔒 Sanitized 1 secrets:
+[2026-12-26T03:01:45.260Z] [INFO]       • Known tokens: 0
+[2026-12-26T03:01:45.261Z] [INFO]       • Secretlint: 0 detections
+[2026-12-26T03:01:45.261Z] [INFO]       • @link-foundation/sensitive-data-sanitizer: 0 detections
+[2026-12-26T03:01:45.262Z] [INFO]       • Hex tokens: 1
+[2026-12-26T03:01:59.569Z] [INFO]   🔒 Sanitized 139 secrets:
+[2026-12-26T03:01:59.576Z] [INFO]       • Known tokens: 0
+[2026-12-26T03:01:59.577Z] [INFO]       • Secretlint: 0 detections
+[2026-12-26T03:01:59.577Z] [INFO]       • @link-foundation/sensitive-data-sanitizer: 139 detections
+[2026-12-26T03:01:59.578Z] [INFO]       • Hex tokens: 0
+[2026-12-26T03:02:13.852Z] [INFO]   🔒 Sanitized 67 secrets:
+[2026-12-26T03:02:13.853Z] [INFO]       • Known tokens: 0
+[2026-12-26T03:02:13.854Z] [INFO]       • Secretlint: 0 detections
+[2026-12-26T03:02:13.854Z] [INFO]       • @link-foundation/sensitive-data-sanitizer: 66 detections
+[2026-12-26T03:02:13.855Z] [INFO]       • Hex tokens: 1
+[2026-12-26T03:02:19.265Z] [INFO]   🔒 Sanitized 59 secrets:
+[2026-12-26T03:02:19.266Z] [INFO]       • Known tokens: 0
+[2026-12-26T03:02:19.266Z] [INFO]       • Secretlint: 0 detections
+[2026-12-26T03:02:19.267Z] [INFO]       • @link-foundation/sensitive-data-sanitizer: 58 detections
+[2026-12-26T03:02:19.267Z] [INFO]       • Hex tokens: 1
+[2026-12-26T03:02:27.052Z] [INFO]   🔒 Sanitized 26 secrets:
+[2026-12-26T03:02:27.053Z] [INFO]       • Known tokens: 0
+[2026-12-26T03:02:27.054Z] [INFO]       • Secretlint: 0 detections
+[2026-12-26T03:02:27.054Z] [INFO]       • @link-foundation/sensitive-data-sanitizer: 26 detections
+[2026-12-26T03:02:27.055Z] [INFO]       • Hex tokens: 0
+[2026-12-26T03:02:37.571Z] [INFO]   🔒 Sanitized 33 secrets:
+[2026-12-26T03:02:37.571Z] [INFO]       • Known tokens: 0
+[2026-12-26T03:02:37.572Z] [INFO]       • Secretlint: 0 detections
+[2026-12-26T03:02:37.573Z] [INFO]       • @link-foundation/sensitive-data-sanitizer: 33 detections
+[2026-12-26T03:02:37.573Z] [INFO]       • Hex tokens: 0
+[2026-12-26T03:02:48.937Z] [INFO]   🔒 Sanitized 25 secrets:
+[2026-12-26T03:02:48.938Z] [INFO]       • Known tokens: 0
+[2026-12-26T03:02:48.939Z] [INFO]       • Secretlint: 0 detections
+[2026-12-26T03:02:48.939Z] [INFO]       • @link-foundation/sensitive-data-sanitizer: 25 detections
+[2026-12-26T03:02:48.940Z] [INFO]       • Hex tokens: 0
+[2026-12-26T03:02:51.730Z] [INFO]   🔒 Sanitized 7 secrets:
+[2026-12-26T03:02:51.731Z] [INFO]       • Known tokens: 0
+[2026-12-26T03:02:51.731Z] [INFO]       • Secretlint: 0 detections
+[2026-12-26T03:02:51.732Z] [INFO]       • @link-foundation/sensitive-data-sanitizer: 7 detections
+[2026-12-26T03:02:51.733Z] [INFO]       • Hex tokens: 0
+[2026-12-26T03:03:14.337Z] [INFO] 🧾 Development log artifacts written to dev/log/issues/151/pulls/152/sessions/01a2af33-e2dd-74a2-a0fb-70c78f7ab5d8 (log bytes 0-2236190)
+[2026-12-26T03:03:14.337Z] [INFO] 🧾 Development log artifacts written to ./dev/log/issues/151/pulls/152
+[2026-12-26T03:03:14.502Z] [STDOUT] [issue-151-4e91b8d327af 3c611d8] Add development log for issue #151 PR #152
+ 3 files changed, 5702 insertions(+)
+ create mode 100644 dev/log/issues/151/pulls/152/sessions/01a2af33-e2dd-74a2-a0fb-70c78f7ab5d8/codex-01a2af33-e2dd-74a2-a0fb-70c78f7ab5d8.jsonl
+ create mode 100644 dev/log/issues/151/pulls/152/sessions/01a2af33-e2dd-74a2-a0fb-70c78f7ab5d8/metadata.json
+ create mode 100644 dev/log/issues/151/pulls/152/sessions/01a2af33-e2dd-74a2-a0fb-70c78f7ab5d8/solve.log
+[2026-12-26T03:03:14.503Z] [INFO] ✅ Development log committed
+[2026-12-26T03:03:17.030Z] [STDOUT] To https://github.com/link-foundation/box.git
+   d526c5f..3c611d8  issue-151-4e91b8d327af -> issue-151-4e91b8d327af
+[2026-12-26T03:03:17.040Z] [INFO] ✅ Development log pushed
+[2026-12-26T03:03:17.048Z] [INFO] 🔍 Checking if AI created any comments during session (--auto-attach-solution-summary)...
+[2026-12-26T03:03:17.642Z] [INFO] 🔎 Checking comments by 'konard' after session start 2026-12-25T21:55:21.685Z (PR #152, issue #151)
+[2026-12-26T03:03:18.131Z] [INFO]    📨 PR conversation comments after session start by 'konard' (excluding tool-generated): 0
+[2026-12-26T03:03:18.586Z] [INFO]    📝 PR review (inline) comments after session start by 'konard': 0
+[2026-12-26T03:03:19.190Z] [INFO]    📝 PR reviews after session start by 'konard': 0
+[2026-12-26T03:03:19.697Z] [INFO]    📨 Issue comments after session start by 'konard' (excluding tool-generated): 0
+[2026-12-26T03:03:19.699Z] [INFO] 📝 No AI comments detected, attaching working session summary...
+[2026-12-26T03:03:21.208Z] [WARNING] ⚠️  Pull request #152 diff is 8.9 MB - measuring it is slow and memory-hungry; check whether logs or build output were committed to the branch
+[2026-12-26T03:03:22.223Z] [INFO] ✅ Working session summary attached to pr #152 (id=8083068455)
+[2026-12-26T03:03:22.227Z] [INFO] 
+[2026-12-26T03:03:22.227Z] [INFO] 🔍 Searching for created pull requests or comments...
+[2026-12-26T03:03:22.971Z] [INFO] 
+[2026-12-26T03:03:22.971Z] [INFO] 🔍 Checking for pull requests from branch issue-151-4e91b8d327af...
+[2026-12-26T03:03:23.558Z] [INFO]   ✅ Found pull request #152: "Verify registry recovery, platform coverage and installer failures (issue #151)"
+[2026-12-26T03:03:27.030Z] [WARNING] ⚠️  Pull request #152 diff is 8.9 MB - measuring it is slow and memory-hungry; check whether logs or build output were committed to the branch
+[2026-12-26T03:03:27.499Z] [INFO]    🔍 PR #152 draft state: isDraft=false, state=OPEN
+[2026-12-26T03:03:27.502Z] [INFO] ✅ PR status: Already in ready for review
+[2026-12-26T03:03:27.504Z] [INFO] 
+[2026-12-26T03:03:27.504Z] [INFO] 📎 Uploading solution draft log to Pull Request...
+[2026-12-26T03:03:27.511Z] [STDOUT] [HIVE-MIND SOLVE] {"phase":"uploading-log","since":"2026-12-26T03:03:27.507Z","at":"2026-12-26T03:03:27.507Z"}
+[2026-12-26T03:03:27.514Z] [STDERR] [use-m] use('fs') joined an in-flight load (alias fs-v-latest)
+[2026-12-26T03:03:27.530Z] [INFO] 📈 Resource usage (log upload start, 2MB log):
+[2026-12-26T03:03:27.530Z] [INFO]    CPU load: 0.73 0.29 0.15 (12 CPUs)
+[2026-12-26T03:03:27.530Z] [INFO]    Memory: 6.0 GB available / 7.7 GB total (1.8 GB used)
+[2026-12-26T03:03:27.530Z] [INFO]    Process RSS: 237 MB, V8 heap: 69 MB used of 1.0 GB limit (6.7%)
+[2026-12-26T03:03:27.530Z] [INFO]    Disk (/): 375.7 GB available / 452.1 GB total (11.8% used)
+[2026-12-26T03:03:27.530Z] [INFO]    Container memory (cgroup v2): 550 MB used of 1.9 GB limit, peak 1.1 GB; processes killed by the OOM killer so far: 0
+[2026-12-26T03:03:27.530Z] [INFO] 📈 [RESOURCES] phase=log_upload_start ts=2026-12-26T03%3A03%3A27.525Z load1=0.73 load5=0.29 load15=0.15 cpuCount=12 memTotalBytes=8319238144 memAvailableBytes=6401540096 memUsedBytes=1917698048 processRssBytes=248397824 processHeapUsedBytes=72551024 processHeapTotalBytes=76873728 processExternalBytes=15434368 processHeapLimitBytes=1090256896 processHeapUsedPercent=6.654488888461019 diskPath=%2F diskTotalBytes=485473984512 diskAvailableBytes=403408642048 diskUsedBytes=57329385472 diskUsedPercent=11.808951107777213 mem=6.0%20GB%20available%20%2F%207.7%20GB%20total heap=69%20MB%20used%20of%201.0%20GB%20limit%20(6.7%25) disk=375.7%20GB%20available%20%2F%20452.1%20GB%20total cgroupVersion=2 cgroupMemLimitBytes=2079809536 cgroupMemCurrentBytes=577134592 cgroupMemPeakBytes=1152098304 cgroupOomEvents=0 cgroupOomKills=0
+[2026-12-26T03:03:27.534Z] [INFO]   🤖 Using result JSON modelUsage (1 models): gpt-6.3-astra
+[2026-12-26T03:03:27.922Z] [INFO]   🤖 Model info fetched for comment
+[2026-12-26T03:03:27.929Z] [INFO]   ⏭️  Log is 2MB — skipping inline comment construction, the log goes straight to gh-upload-log
+[2026-12-26T03:03:27.934Z] [INFO]   📁 Log file too large for inline comment (2MB), using gh-upload-log
+[2026-12-26T03:03:27.935Z] [INFO]   📎 Uploading log using gh-upload-log...
+[2026-12-26T03:03:28.598Z] [INFO]   🔍 Repository visibility: public, log upload will be public
+[2026-12-26T03:03:30.112Z] [INFO]   🔒 Sanitized 1 secrets:
+[2026-12-26T03:03:30.113Z] [INFO]       • Known tokens: 0
+[2026-12-26T03:03:30.113Z] [INFO]       • Secretlint: 0 detections
+[2026-12-26T03:03:30.114Z] [INFO]       • @link-foundation/sensitive-data-sanitizer: 0 detections
+[2026-12-26T03:03:30.115Z] [INFO]       • Hex tokens: 1
+[2026-12-26T03:03:32.962Z] [INFO]   🧼 Streamed sanitize: 2244317 bytes in 3 block(s)
+[2026-12-26T03:03:32.963Z] [INFO]   📤 Running: gh-upload-log /tmp/hive-mind-log-upload-qJHYH1/sanitized.log --public --description "Solution draft log for https://github.com/link-foundation/box/pull/152" --verbose
+[2026-12-26T03:03:32.964Z] [STDERR] [use-m] use('child_process') loading (alias child_process-v-latest)
+[2026-12-26T03:03:32.965Z] [STDERR] [use-m] use('child_process') loaded in 1ms
+[2026-12-26T03:03:40.976Z] [INFO]   🔍 Fetching gist metadata for raw URL resolution (gistId=e56d5f91ffcbd9226719463646fc73b2)
+[2026-12-26T03:03:41.687Z] [INFO]   📥 Gist metadata fetch completed (code=0)
+[2026-12-26T03:03:41.692Z] [INFO]   🧩 Gist metadata resolved owner=konard, commitSha=83449875c06ecdd6def84b1099b2cb43116e59b3, fileName=tmp-hive-mind-log-upload-qJHYH1-sanitized.log.txt
+[2026-12-26T03:03:41.696Z] [INFO]   ✅ Upload successful: https://gist.github.com/konard/e56d5f91ffcbd9226719463646fc73b2
+[2026-12-26T03:03:41.698Z] [INFO]   📊 Type: gist, Chunks: 1
+[2026-12-26T03:03:41.700Z] [INFO]   🔗 Raw URL: https://gist.githubusercontent.com/konard/e56d5f91ffcbd9226719463646fc73b2/raw/83449875c06ecdd6def84b1099b2cb43116e59b3/tmp-hive-mind-log-upload-qJHYH1-sanitized.log.txt
+[2026-12-26T03:03:41.721Z] [STDERR] [use-m] use('fs') joined an in-flight load (alias fs-v-latest)
+[2026-12-26T03:03:42.770Z] [INFO]   ✅ Solution draft log uploaded to Pull Request as public Gist (comment id=8083074581)
+[2026-12-26T03:03:42.774Z] [INFO]   🔗 Log URL: https://gist.githubusercontent.com/konard/e56d5f91ffcbd9226719463646fc73b2/raw/83449875c06ecdd6def84b1099b2cb43116e59b3/tmp-hive-mind-log-upload-qJHYH1-sanitized.log.txt
+[2026-12-26T03:03:42.775Z] [INFO]   📊 Log size: 2190KB
+[2026-12-26T03:03:42.785Z] [INFO] 📈 Resource usage (log upload end):
+[2026-12-26T03:03:42.785Z] [INFO]    CPU load: 0.59 0.29 0.15 (12 CPUs)
+[2026-12-26T03:03:42.785Z] [INFO]    Memory: 5.9 GB available / 7.7 GB total (1.9 GB used)
+[2026-12-26T03:03:42.785Z] [INFO]    Process RSS: 253 MB, V8 heap: 84 MB used of 1.0 GB limit (8.1%)
+[2026-12-26T03:03:42.785Z] [INFO]    Disk (/): 375.7 GB available / 452.1 GB total (11.8% used)
+[2026-12-26T03:03:42.785Z] [INFO]    Container memory (cgroup v2): 588 MB used of 1.9 GB limit, peak 1.1 GB; processes killed by the OOM killer so far: 0
+[2026-12-26T03:03:42.785Z] [INFO] 📈 [RESOURCES] phase=log_upload_end ts=2026-12-26T03%3A03%3A42.778Z load1=0.59 load5=0.29 load15=0.15 cpuCount=12 memTotalBytes=8319238144 memAvailableBytes=6288367616 memUsedBytes=2030870528 processRssBytes=265396224 processHeapUsedBytes=87771440 processHeapTotalBytes=95940608 processExternalBytes=6206444 processHeapLimitBytes=1090256896 processHeapUsedPercent=8.050528304110815 diskPath=%2F diskTotalBytes=485473984512 diskAvailableBytes=403400433664 diskUsedBytes=57337593856 diskUsedPercent=11.810641905690566 mem=5.9%20GB%20available%20%2F%207.7%20GB%20total heap=84%20MB%20used%20of%201.0%20GB%20limit%20(8.1%25) disk=375.7%20GB%20available%20%2F%20452.1%20GB%20total cgroupVersion=2 cgroupMemLimitBytes=2079809536 cgroupMemCurrentBytes=616423424 cgroupMemPeakBytes=1152098304 cgroupOomEvents=0 cgroupOomKills=0
+[2026-12-26T03:03:42.789Z] [INFO] 
+[2026-12-26T03:03:42.789Z] [INFO] 🎉 SUCCESS: A solution draft has been prepared as a pull request
+[2026-12-26T03:03:42.791Z] [INFO] 📍 URL: https://github.com/link-foundation/box/pull/152
+[2026-12-26T03:03:42.793Z] [INFO] 📎 Solution draft log has been attached to the Pull Request
+[2026-12-26T03:03:42.794Z] [INFO] 
+[2026-12-26T03:03:42.794Z] [INFO] ✨ Please review the pull request for the proposed solution draft.
+[2026-12-26T03:03:42.795Z] [INFO] 
+[2026-12-26T03:03:42.795Z] [INFO] 🔄 Auto-merge mode enabled - will merge the pull request once CI passes and it is mergeable
+[2026-12-26T03:03:42.800Z] [INFO]    Completion restarts skipped: the requirements report is experimental and off by default (--requirements-report enables it)
+[2026-12-26T03:03:42.801Z] [INFO] 
+[2026-12-26T03:03:42.802Z] [INFO] 🔍 Auto-restart debug:
+[2026-12-26T03:03:42.803Z] [INFO]    argv.watch (user flag): false
+[2026-12-26T03:03:42.803Z] [INFO]    shouldRestart (auto-detected): false
+[2026-12-26T03:03:42.804Z] [INFO]    temporaryWatch (will be enabled): false
+[2026-12-26T03:03:42.804Z] [INFO]    prNumber: 152
+[2026-12-26T03:03:42.805Z] [INFO]    prBranch: null
+[2026-12-26T03:03:42.806Z] [INFO]    branchName: issue-151-4e91b8d327af
+[2026-12-26T03:03:42.806Z] [INFO]    isContinueMode: false
+[2026-12-26T03:03:42.807Z] [INFO] 
+[2026-12-26T03:03:42.808Z] [INFO] 📊 startWatchMode called with:
+[2026-12-26T03:03:42.808Z] [INFO]    argv.watch: false
+[2026-12-26T03:03:42.809Z] [INFO]    params.prNumber: 152
+[2026-12-26T03:03:42.809Z] [INFO]    Watch mode not enabled - exiting startWatchMode
+[2026-12-26T03:03:42.817Z] [STDOUT] Initial commit with task details
+
+Adding .gitkeep for PR creation (default mode).
+This file will be removed when the task is complete.
+
+Issue: https://github.com/link-foundation/box/issues/151
+
+[2026-12-26T03:03:42.818Z] [INFO] 🔄 Cleanup:                  Reverting .gitkeep commit
+[2026-12-26T03:03:42.818Z] [INFO]    Using saved commit hash: 5b85531...
+[2026-12-26T03:03:43.483Z] [STDOUT] From https://github.com/link-foundation/box
+ * branch            issue-151-4e91b8d327af -> FETCH_HEAD
+[2026-12-26T03:03:43.494Z] [STDOUT] Already up to date.
+[2026-12-26T03:03:43.496Z] [INFO]    Synced local branch before cleanup
+[2026-12-26T03:03:43.507Z] [INFO]    .gitkeep changed after the initial auto-commit; leaving PR changes untouched
+[2026-12-26T03:03:44.263Z] [INFO]    🔍 PR #152 draft state: isDraft=false, state=OPEN
+[2026-12-26T03:03:44.265Z] [INFO]   ✅ PR status:              Already in ready for review
+[2026-12-26T03:03:44.268Z] [INFO] Auto-merge preflight monitoring active=false
+[2026-12-26T03:03:45.091Z] [VERBOSE] [VERBOSE] /merge: Merge permissions for link-foundation/box: push=true, admin=true, maintain=true
+[2026-12-26T03:03:45.093Z] [VERBOSE] [VERBOSE] /merge: Can merge: true
+[2026-12-26T03:03:45.095Z] [INFO] Auto-merge monitoring active=true
+[2026-12-26T03:03:45.107Z] [INFO] 
+[2026-12-26T03:03:45.108Z] [INFO] 🔄 AUTO-RESTART-UNTIL-MERGEABLE MODE ACTIVE 
+[2026-12-26T03:03:45.110Z] [INFO]    Monitoring PR:          #152
+[2026-12-26T03:03:45.111Z] [INFO]    Mode:                   Auto-merge (will merge when ready)
+[2026-12-26T03:03:45.111Z] [INFO]    Checking interval:      120 seconds (minimum: 120s)
+[2026-12-26T03:03:45.112Z] [INFO]    Initial cooldown:       120 seconds
+[2026-12-26T03:03:45.113Z] [INFO]    Max restart iterations: 5
+[2026-12-26T03:03:45.114Z] [INFO]    Max limit resumes:      5
+[2026-12-26T03:03:45.115Z] [INFO]    Watch timeout:          24 hour(s)
+[2026-12-26T03:03:45.115Z] [INFO]    Wait for all repo actions: No (PR-scoped CI only)
+[2026-12-26T03:03:45.116Z] [INFO]    Stop conditions:        PR merged, PR closed, or becomes mergeable
+[2026-12-26T03:03:45.117Z] [INFO]    Restart triggers:       New comments and reviews, unresolved review threads, review bot findings, issue title/description edits, CI failures, merge conflicts
+[2026-12-26T03:03:45.129Z] [INFO]    Review bots:            chatgpt-codex-connector[bot], coderabbitai[bot], copilot-pull-request-reviewer[bot], gemini-code-assist[bot], sourcery-ai[bot], qodo-merge-pro[bot], cursor[bot], greptile-apps[bot] (wait up to 15 minute(s) for their review of the head commit)
+[2026-12-26T03:03:45.130Z] [INFO] 
+[2026-12-26T03:03:45.131Z] [INFO] Press Ctrl+C to stop watching manually
+[2026-12-26T03:03:45.131Z] [INFO] 
+[2026-12-26T03:03:45.132Z] [INFO] ⏳ Initial cooldown:         Waiting 120s before first check...
+[2026-12-26T03:03:45.133Z] [STDOUT] [HIVE-MIND SOLVE] {"phase":"watch","check":0,"blocker":"checking","blockerLabel":"the next GitHub check","detail":null,"since":"2026-12-26T03:03:45.094Z","deadline":"2026-12-27T03:03:45.094Z","at":"2026-12-26T03:03:45.133Z"}
+[2026-12-26T03:05:45.166Z] [INFO] ✅ Cooldown complete:        Starting monitoring loop
+[2026-12-26T03:05:45.172Z] [INFO] 
+[2026-12-26T03:05:45.182Z] [STDOUT] [HIVE-MIND SOLVE] {"phase":"watch","check":1,"blocker":"checking","blockerLabel":"the next GitHub check","detail":null,"since":"2026-12-26T03:03:45.094Z","deadline":"2026-12-27T03:03:45.094Z","at":"2026-12-26T03:05:45.181Z"}
+[2026-12-26T03:05:47.950Z] [INFO] 🔍 Check #1:                 2026-12-26T03:05:45.180Z
+[2026-12-26T03:05:49.580Z] [VERBOSE] [VERBOSE] /merge: PR #152 detailed CI status: pending
+[2026-12-26T03:05:49.585Z] [VERBOSE] [VERBOSE] /merge:   Total: 29, Passed: 11, Failed: 0, Approval required: 0, Cancelled: 0, Stale: 0, Pending: 4, Queued: 14
+[2026-12-26T03:05:49.588Z] [INFO] [VERBOSE] /merge: 18 check-run(s) still running/queued on PR #152 HEAD https://github.com/link-foundation/box/pull/152/commits/3c611d8d5de9c2a794ca26356daaf54fbf101318:
+[2026-12-26T03:05:49.589Z] [VERBOSE] [2026-12-26T03:05:49.589Z] [VERBOSE] /merge: 18 check-run(s) still running/queued on PR #152 HEAD https://github.com/link-foundation/box/pull/152/commits/3c611d8d5de9c2a794ca26356daaf54fbf101318:
+[2026-12-26T03:05:49.592Z] [INFO] [VERBOSE] /merge:   - actionlint: in_progress (currently executing) — https://github.com/link-foundation/box/actions/runs/51887752295/job/160421757765
+[2026-12-26T03:05:49.592Z] [VERBOSE] [2026-12-26T03:05:49.592Z] [VERBOSE] /merge:   - actionlint: in_progress (currently executing) — https://github.com/link-foundation/box/actions/runs/51887752295/job/160421757765
+[2026-12-26T03:05:49.593Z] [INFO] [VERBOSE] /merge:   - security / CodeQL (actions): in_progress (currently executing) — https://github.com/link-foundation/box/actions/runs/51887752235/job/160421757757
+[2026-12-26T03:05:49.594Z] [VERBOSE] [2026-12-26T03:05:49.594Z] [VERBOSE] /merge:   - security / CodeQL (actions): in_progress (currently executing) — https://github.com/link-foundation/box/actions/runs/51887752235/job/160421757757
+[2026-12-26T03:05:49.595Z] [INFO] [VERBOSE] /merge:   - security / CodeQL (python): in_progress (currently executing) — https://github.com/link-foundation/box/actions/runs/51887752235/job/160421757754
+[2026-12-26T03:05:49.596Z] [VERBOSE] [2026-12-26T03:05:49.595Z] [VERBOSE] /merge:   - security / CodeQL (python): in_progress (currently executing) — https://github.com/link-foundation/box/actions/runs/51887752235/job/160421757754
+[2026-12-26T03:05:49.597Z] [INFO] [VERBOSE] /merge:   - scripts / regression suites: in_progress (currently executing) — https://github.com/link-foundation/box/actions/runs/51887752241/job/160421757743
+[2026-12-26T03:05:49.598Z] [VERBOSE] [2026-12-26T03:05:49.597Z] [VERBOSE] /merge:   - scripts / regression suites: in_progress (currently executing) — https://github.com/link-foundation/box/actions/runs/51887752241/job/160421757743
+[2026-12-26T03:05:49.598Z] [INFO] [VERBOSE] /merge:   - CodeQL: queued (waiting for a runner) — https://github.com/link-foundation/box/runs/160422578938
+[2026-12-26T03:05:49.599Z] [VERBOSE] [2026-12-26T03:05:49.599Z] [VERBOSE] /merge:   - CodeQL: queued (waiting for a runner) — https://github.com/link-foundation/box/runs/160422578938
+[2026-12-26T03:05:49.600Z] [INFO] [VERBOSE] /merge:   - pipeline-status: queued (waiting for a runner) — https://github.com/link-foundation/box/actions/runs/51887752239/job/160422480938
+[2026-12-26T03:05:49.600Z] [VERBOSE] [2026-12-26T03:05:49.600Z] [VERBOSE] /merge:   - pipeline-status: queued (waiting for a runner) — https://github.com/link-foundation/box/actions/runs/51887752239/job/160422480938
+[2026-12-26T03:05:49.601Z] [INFO] [VERBOSE] /merge:   - pipeline-status: queued (waiting for a runner) — https://github.com/link-foundation/box/actions/runs/51887752311/job/160422288122
+[2026-12-26T03:05:49.601Z] [VERBOSE] [2026-12-26T03:05:49.601Z] [VERBOSE] /merge:   - pipeline-status: queued (waiting for a runner) — https://github.com/link-foundation/box/actions/runs/51887752311/job/160422288122
+[2026-12-26T03:05:49.602Z] [INFO] [VERBOSE] /merge:   - pipeline-status: queued (waiting for a runner) — https://github.com/link-foundation/box/actions/runs/51887752294/job/160422128528
+[2026-12-26T03:05:49.602Z] [VERBOSE] [2026-12-26T03:05:49.602Z] [VERBOSE] /merge:   - pipeline-status: queued (waiting for a runner) — https://github.com/link-foundation/box/actions/runs/51887752294/job/160422128528
+[2026-12-26T03:05:49.603Z] [INFO] [VERBOSE] /merge:   - detect-changes: queued (waiting for a runner) — https://github.com/link-foundation/box/actions/runs/51887752386/job/160421759102
+[2026-12-26T03:05:49.604Z] [VERBOSE] [2026-12-26T03:05:49.603Z] [VERBOSE] /merge:   - detect-changes: queued (waiting for a runner) — https://github.com/link-foundation/box/actions/runs/51887752386/job/160421759102
+[2026-12-26T03:05:49.605Z] [INFO] [VERBOSE] /merge:   - Check for Changesets: queued (waiting for a runner) — https://github.com/link-foundation/box/actions/runs/51887752386/job/160421759016
+[2026-12-26T03:05:49.605Z] [VERBOSE] [2026-12-26T03:05:49.605Z] [VERBOSE] /merge:   - Check for Changesets: queued (waiting for a runner) — https://github.com/link-foundation/box/actions/runs/51887752386/job/160421759016
+[2026-12-26T03:05:49.606Z] [INFO] [VERBOSE] /merge:   - Cancel superseded runs: queued (waiting for a runner) — https://github.com/link-foundation/box/actions/runs/51887752386/job/160421758997
+[2026-12-26T03:05:49.606Z] [VERBOSE] [2026-12-26T03:05:49.606Z] [VERBOSE] /merge:   - Cancel superseded runs: queued (waiting for a runner) — https://github.com/link-foundation/box/actions/runs/51887752386/job/160421758997
+[2026-12-26T03:05:49.606Z] [INFO] [VERBOSE] /merge:   - zizmor: queued (waiting for a runner) — https://github.com/link-foundation/box/actions/runs/51887752295/job/160421758086
+[2026-12-26T03:05:49.607Z] [VERBOSE] [2026-12-26T03:05:49.607Z] [VERBOSE] /merge:   - zizmor: queued (waiting for a runner) — https://github.com/link-foundation/box/actions/runs/51887752295/job/160421758086
+[2026-12-26T03:05:49.607Z] [INFO] [VERBOSE] /merge:   - scripts / shellcheck: queued (waiting for a runner) — https://github.com/link-foundation/box/actions/runs/51887752241/job/160421758054
+[2026-12-26T03:05:49.608Z] [VERBOSE] [2026-12-26T03:05:49.608Z] [VERBOSE] /merge:   - scripts / shellcheck: queued (waiting for a runner) — https://github.com/link-foundation/box/actions/runs/51887752241/job/160421758054
+[2026-12-26T03:05:49.608Z] [INFO] [VERBOSE] /merge:   - docs / required documents: queued (waiting for a runner) — https://github.com/link-foundation/box/actions/runs/51887752334/job/160421757933
+[2026-12-26T03:05:49.609Z] [VERBOSE] [2026-12-26T03:05:49.609Z] [VERBOSE] /merge:   - docs / required documents: queued (waiting for a runner) — https://github.com/link-foundation/box/actions/runs/51887752334/job/160421757933
+[2026-12-26T03:05:49.609Z] [INFO] [VERBOSE] /merge:   - scripts / awk portability: queued (waiting for a runner) — https://github.com/link-foundation/box/actions/runs/51887752241/job/160421757820
+[2026-12-26T03:05:49.610Z] [VERBOSE] [2026-12-26T03:05:49.610Z] [VERBOSE] /merge:   - scripts / awk portability: queued (waiting for a runner) — https://github.com/link-foundation/box/actions/runs/51887752241/job/160421757820
+[2026-12-26T03:05:49.610Z] [INFO] [VERBOSE] /merge:   - security / CodeQL (javascript-typescript): queued (waiting for a runner) — https://github.com/link-foundation/box/actions/runs/51887752235/job/160421757784
+[2026-12-26T03:05:49.611Z] [VERBOSE] [2026-12-26T03:05:49.610Z] [VERBOSE] /merge:   - security / CodeQL (javascript-typescript): queued (waiting for a runner) — https://github.com/link-foundation/box/actions/runs/51887752235/job/160421757784
+[2026-12-26T03:05:49.611Z] [INFO] [VERBOSE] /merge:   - scripts / Python syntax: queued (waiting for a runner) — https://github.com/link-foundation/box/actions/runs/51887752241/job/160421757776
+[2026-12-26T03:05:49.612Z] [VERBOSE] [2026-12-26T03:05:49.611Z] [VERBOSE] /merge:   - scripts / Python syntax: queued (waiting for a runner) — https://github.com/link-foundation/box/actions/runs/51887752241/job/160421757776
+[2026-12-26T03:05:49.612Z] [INFO] [VERBOSE] /merge:   - scripts / heredoc variables: queued (waiting for a runner) — https://github.com/link-foundation/box/actions/runs/51887752241/job/160421757755
+[2026-12-26T03:05:49.612Z] [VERBOSE] [2026-12-26T03:05:49.612Z] [VERBOSE] /merge:   - scripts / heredoc variables: queued (waiting for a runner) — https://github.com/link-foundation/box/actions/runs/51887752241/job/160421757755
+[2026-12-26T03:05:50.187Z] [VERBOSE] [VERBOSE] /merge: PR #152 mergeable: true, state: UNSTABLE, isDraft: false
+[2026-12-26T03:05:50.191Z] [STDOUT] [HIVE-MIND SOLVE] {"phase":"watch","check":1,"blocker":"ci_pending","blockerLabel":"CI","detail":"CI/CD checks are still running or queued","since":"2026-12-26T03:03:45.094Z","deadline":"2026-12-27T03:03:45.094Z","at":"2026-12-26T03:05:50.190Z"}
+[2026-12-26T03:05:56.871Z] [WARNING] ⚠️  Pull request #152 diff is 8.9 MB - measuring it is slow and memory-hungry; check whether logs or build output were committed to the branch
+[2026-12-26T03:05:56.876Z] [INFO]   ⏳ Waiting for CI:         CI/CD checks are still running or queued
+[2026-12-26T03:05:56.878Z] [INFO]                            actionlint [in_progress] — https://github.com/link-foundation/box/actions/runs/51887752295/job/160421757765
+[2026-12-26T03:05:56.879Z] [INFO]                            security / CodeQL (actions) [in_progress] — https://github.com/link-foundation/box/actions/runs/51887752235/job/160421757757
+[2026-12-26T03:05:56.880Z] [INFO]                            security / CodeQL (python) [in_progress] — https://github.com/link-foundation/box/actions/runs/51887752235/job/160421757754
+[2026-12-26T03:05:56.881Z] [INFO]                            scripts / regression suites [in_progress] — https://github.com/link-foundation/box/actions/runs/51887752241/job/160421757743
+[2026-12-26T03:05:56.881Z] [INFO]                            CodeQL [queued] — https://github.com/link-foundation/box/runs/160422578938
+[2026-12-26T03:05:56.882Z] [INFO]                            pipeline-status [queued] — https://github.com/link-foundation/box/actions/runs/51887752239/job/160422480938
+[2026-12-26T03:05:56.883Z] [INFO]                            pipeline-status [queued] — https://github.com/link-foundation/box/actions/runs/51887752311/job/160422288122
+[2026-12-26T03:05:56.883Z] [INFO]                            pipeline-status [queued] — https://github.com/link-foundation/box/actions/runs/51887752294/job/160422128528
+[2026-12-26T03:05:56.884Z] [INFO]                            detect-changes [queued] — https://github.com/link-foundation/box/actions/runs/51887752386/job/160421759102
+[2026-12-26T03:05:56.885Z] [INFO]                            Check for Changesets [queued] — https://github.com/link-foundation/box/actions/runs/51887752386/job/160421759016
+[2026-12-26T03:05:56.885Z] [INFO]                            Cancel superseded runs [queued] — https://github.com/link-foundation/box/actions/runs/51887752386/job/160421758997
+[2026-12-26T03:05:56.886Z] [INFO]                            zizmor [queued] — https://github.com/link-foundation/box/actions/runs/51887752295/job/160421758086
+[2026-12-26T03:05:56.886Z] [INFO]                            scripts / shellcheck [queued] — https://github.com/link-foundation/box/actions/runs/51887752241/job/160421758054
+[2026-12-26T03:05:56.886Z] [INFO]                            docs / required documents [queued] — https://github.com/link-foundation/box/actions/runs/51887752334/job/160421757933
+[2026-12-26T03:05:56.887Z] [INFO]                            scripts / awk portability [queued] — https://github.com/link-foundation/box/actions/runs/51887752241/job/160421757820
+[2026-12-26T03:05:56.887Z] [INFO]                            security / CodeQL (javascript-typescript) [queued] — https://github.com/link-foundation/box/actions/runs/51887752235/job/160421757784
+[2026-12-26T03:05:56.888Z] [INFO]                            scripts / Python syntax [queued] — https://github.com/link-foundation/box/actions/runs/51887752241/job/160421757776
+[2026-12-26T03:05:56.888Z] [INFO]                            scripts / heredoc variables [queued] — https://github.com/link-foundation/box/actions/runs/51887752241/job/160421757755
+[2026-12-26T03:05:56.890Z] [INFO]   ⏱️ Next check in:          120 seconds...
+[2026-12-26T03:05:56.891Z] [INFO] 
+[2026-12-26T03:07:57.044Z] [STDOUT] [HIVE-MIND SOLVE] {"phase":"watch","check":2,"blocker":"checking","blockerLabel":"the next GitHub check","detail":null,"since":"2026-12-26T03:03:45.094Z","deadline":"2026-12-27T03:03:45.094Z","at":"2026-12-26T03:07:57.013Z"}
+[2026-12-26T03:07:59.809Z] [INFO] 🔍 Check #2:                 2026-12-26T03:07:57.012Z
+[2026-12-26T03:08:01.518Z] [VERBOSE] [VERBOSE] /merge: PR #152 detailed CI status: pending
+[2026-12-26T03:08:01.542Z] [VERBOSE] [VERBOSE] /merge:   Total: 46, Passed: 45, Failed: 0, Approval required: 0, Cancelled: 0, Stale: 0, Pending: 1, Queued: 0
+[2026-12-26T03:08:01.550Z] [INFO] [VERBOSE] /merge: 1 check-run(s) still running/queued on PR #152 HEAD https://github.com/link-foundation/box/pull/152/commits/3c611d8d5de9c2a794ca26356daaf54fbf101318:
+[2026-12-26T03:08:01.551Z] [VERBOSE] [2026-12-26T03:08:01.550Z] [VERBOSE] /merge: 1 check-run(s) still running/queued on PR #152 HEAD https://github.com/link-foundation/box/pull/152/commits/3c611d8d5de9c2a794ca26356daaf54fbf101318:
+[2026-12-26T03:08:01.552Z] [INFO] [VERBOSE] /merge:   - scripts / regression suites: in_progress (currently executing) — https://github.com/link-foundation/box/actions/runs/51887752241/job/160421757743
+[2026-12-26T03:08:01.552Z] [VERBOSE] [2026-12-26T03:08:01.552Z] [VERBOSE] /merge:   - scripts / regression suites: in_progress (currently executing) — https://github.com/link-foundation/box/actions/runs/51887752241/job/160421757743
+[2026-12-26T03:08:02.147Z] [VERBOSE] [VERBOSE] /merge: PR #152 mergeable: true, state: UNSTABLE, isDraft: false
+[2026-12-26T03:08:02.151Z] [STDOUT] [HIVE-MIND SOLVE] {"phase":"watch","check":2,"blocker":"ci_pending","blockerLabel":"CI","detail":"scripts / regression suites [in_progress] — https://github.com/link-foundation/box/actions/runs/51887752241/job/160421757743","since":"2026-12-26T03:03:45.094Z","deadline":"2026-12-27T03:03:45.094Z","at":"2026-12-26T03:08:02.149Z"}
+[2026-12-26T03:08:08.398Z] [WARNING] ⚠️  Pull request #152 diff is 8.9 MB - measuring it is slow and memory-hungry; check whether logs or build output were committed to the branch
+[2026-12-26T03:08:08.402Z] [INFO]   ⏳ Waiting for CI:         scripts / regression suites [in_progress] — https://github.com/link-foundation/box/actions/runs/51887752241/job/160421757743
+[2026-12-26T03:08:08.404Z] [INFO]   ⏱️ Next check in:          120 seconds...
+[2026-12-26T03:08:08.405Z] [INFO] 
+[2026-12-26T03:10:08.520Z] [STDOUT] [HIVE-MIND SOLVE] {"phase":"watch","check":3,"blocker":"checking","blockerLabel":"the next GitHub check","detail":null,"since":"2026-12-26T03:03:45.094Z","deadline":"2026-12-27T03:03:45.094Z","at":"2026-12-26T03:10:08.501Z"}
+[2026-12-26T03:10:11.308Z] [INFO] 🔍 Check #3:                 2026-12-26T03:10:08.501Z
+[2026-12-26T03:10:12.981Z] [VERBOSE] [VERBOSE] /merge: PR #152 detailed CI status: pending
+[2026-12-26T03:10:13.005Z] [VERBOSE] [VERBOSE] /merge:   Total: 46, Passed: 45, Failed: 0, Approval required: 0, Cancelled: 0, Stale: 0, Pending: 1, Queued: 0
+[2026-12-26T03:10:13.013Z] [INFO] [VERBOSE] /merge: 1 check-run(s) still running/queued on PR #152 HEAD https://github.com/link-foundation/box/pull/152/commits/3c611d8d5de9c2a794ca26356daaf54fbf101318:
+[2026-12-26T03:10:13.013Z] [VERBOSE] [2026-12-26T03:10:13.013Z] [VERBOSE] /merge: 1 check-run(s) still running/queued on PR #152 HEAD https://github.com/link-foundation/box/pull/152/commits/3c611d8d5de9c2a794ca26356daaf54fbf101318:
+[2026-12-26T03:10:13.014Z] [INFO] [VERBOSE] /merge:   - scripts / regression suites: in_progress (currently executing) — https://github.com/link-foundation/box/actions/runs/51887752241/job/160421757743
+[2026-12-26T03:10:13.014Z] [VERBOSE] [2026-12-26T03:10:13.014Z] [VERBOSE] /merge:   - scripts / regression suites: in_progress (currently executing) — https://github.com/link-foundation/box/actions/runs/51887752241/job/160421757743
+[2026-12-26T03:10:13.622Z] [VERBOSE] [VERBOSE] /merge: PR #152 mergeable: true, state: UNSTABLE, isDraft: false
+[2026-12-26T03:10:13.626Z] [STDOUT] [HIVE-MIND SOLVE] {"phase":"watch","check":3,"blocker":"ci_pending","blockerLabel":"CI","detail":"scripts / regression suites [in_progress] — https://github.com/link-foundation/box/actions/runs/51887752241/job/160421757743","since":"2026-12-26T03:03:45.094Z","deadline":"2026-12-27T03:03:45.094Z","at":"2026-12-26T03:10:13.624Z"}
+[2026-12-26T03:10:19.983Z] [WARNING] ⚠️  Pull request #152 diff is 8.9 MB - measuring it is slow and memory-hungry; check whether logs or build output were committed to the branch
+[2026-12-26T03:10:19.988Z] [INFO]   ⏳ Waiting for CI:         scripts / regression suites [in_progress] — https://github.com/link-foundation/box/actions/runs/51887752241/job/160421757743
+[2026-12-26T03:10:19.990Z] [INFO]   ⏱️ Next check in:          120 seconds...
+[2026-12-26T03:10:19.991Z] [INFO] 
+[2026-12-26T03:12:20.123Z] [STDOUT] [HIVE-MIND SOLVE] {"phase":"watch","check":4,"blocker":"checking","blockerLabel":"the next GitHub check","detail":null,"since":"2026-12-26T03:03:45.094Z","deadline":"2026-12-27T03:03:45.094Z","at":"2026-12-26T03:12:20.103Z"}
+[2026-12-26T03:12:23.342Z] [INFO] 🔍 Check #4:                 2026-12-26T03:12:20.102Z
+[2026-12-26T03:12:25.025Z] [VERBOSE] [VERBOSE] /merge: PR #152 detailed CI status: success
+[2026-12-26T03:12:25.050Z] [VERBOSE] [VERBOSE] /merge:   Total: 47, Passed: 47, Failed: 0, Approval required: 0, Cancelled: 0, Stale: 0, Pending: 0, Queued: 0
+[2026-12-26T03:12:25.656Z] [VERBOSE] [VERBOSE] /merge: Found 8 workflow run(s) for https://github.com/link-foundation/box/commit/3c611d8d5de9c2a794ca26356daaf54fbf101318
+[2026-12-26T03:12:25.658Z] [VERBOSE] [VERBOSE] /merge:   - File sizes [completed/success]: https://github.com/link-foundation/box/actions/runs/51887752311
+[2026-12-26T03:12:25.661Z] [VERBOSE] [VERBOSE] /merge:   - Measure Disk Space and Update README [completed/success]: https://github.com/link-foundation/box/actions/runs/51887752294
+[2026-12-26T03:12:25.662Z] [VERBOSE] [VERBOSE] /merge:   - Workflows [completed/success]: https://github.com/link-foundation/box/actions/runs/51887752295
+[2026-12-26T03:12:25.663Z] [VERBOSE] [VERBOSE] /merge:   - Security [completed/success]: https://github.com/link-foundation/box/actions/runs/51887752235
+[2026-12-26T03:12:25.664Z] [VERBOSE] [VERBOSE] /merge:   - Docs [completed/success]: https://github.com/link-foundation/box/actions/runs/51887752334
+[2026-12-26T03:12:25.664Z] [VERBOSE] [VERBOSE] /merge:   - Links [completed/success]: https://github.com/link-foundation/box/actions/runs/51887752239
+[2026-12-26T03:12:25.665Z] [VERBOSE] [VERBOSE] /merge:   - PR #152 · Verify registry recovery, platform coverage and installer failures (issue #151) [completed/success]: https://github.com/link-foundation/box/actions/runs/51887752386
+[2026-12-26T03:12:25.666Z] [VERBOSE] [VERBOSE] /merge:   - Scripts [completed/success]: https://github.com/link-foundation/box/actions/runs/51887752241
+[2026-12-26T03:12:26.220Z] [VERBOSE] [VERBOSE] /merge: PR #152 mergeable: true, state: CLEAN, isDraft: false
+[2026-12-26T03:12:26.223Z] [STDOUT] [HIVE-MIND SOLVE] {"phase":"watch","check":4,"blocker":"none","blockerLabel":"nothing (no merge blockers)","detail":null,"since":"2026-12-26T03:03:45.094Z","deadline":"2026-12-27T03:03:45.094Z","at":"2026-12-26T03:12:26.222Z"}
+[2026-12-26T03:12:33.054Z] [WARNING] ⚠️  Pull request #152 diff is 8.9 MB - measuring it is slow and memory-hungry; check whether logs or build output were committed to the branch
+[2026-12-26T03:12:33.059Z] [INFO]   🔍 Multi-mechanism CI consensus check: Waiting 10s then verifying...
+[2026-12-26T03:12:44.792Z] [VERBOSE] [VERBOSE] /merge: PR #152 detailed CI status: success
+[2026-12-26T03:12:44.815Z] [VERBOSE] [VERBOSE] /merge:   Total: 47, Passed: 47, Failed: 0, Approval required: 0, Cancelled: 0, Stale: 0, Pending: 0, Queued: 0
+[2026-12-26T03:12:45.425Z] [VERBOSE] [VERBOSE] /merge: Found 8 workflow run(s) for https://github.com/link-foundation/box/commit/3c611d8d5de9c2a794ca26356daaf54fbf101318
+[2026-12-26T03:12:45.427Z] [VERBOSE] [VERBOSE] /merge:   - File sizes [completed/success]: https://github.com/link-foundation/box/actions/runs/51887752311
+[2026-12-26T03:12:45.429Z] [VERBOSE] [VERBOSE] /merge:   - Measure Disk Space and Update README [completed/success]: https://github.com/link-foundation/box/actions/runs/51887752294
+[2026-12-26T03:12:45.431Z] [VERBOSE] [VERBOSE] /merge:   - Workflows [completed/success]: https://github.com/link-foundation/box/actions/runs/51887752295
+[2026-12-26T03:12:45.432Z] [VERBOSE] [VERBOSE] /merge:   - Security [completed/success]: https://github.com/link-foundation/box/actions/runs/51887752235
+[2026-12-26T03:12:45.433Z] [VERBOSE] [VERBOSE] /merge:   - Docs [completed/success]: https://github.com/link-foundation/box/actions/runs/51887752334
+[2026-12-26T03:12:45.434Z] [VERBOSE] [VERBOSE] /merge:   - Links [completed/success]: https://github.com/link-foundation/box/actions/runs/51887752239
+[2026-12-26T03:12:45.435Z] [VERBOSE] [VERBOSE] /merge:   - PR #152 · Verify registry recovery, platform coverage and installer failures (issue #151) [completed/success]: https://github.com/link-foundation/box/actions/runs/51887752386
+[2026-12-26T03:12:45.436Z] [VERBOSE] [VERBOSE] /merge:   - Scripts [completed/success]: https://github.com/link-foundation/box/actions/runs/51887752241
+[2026-12-26T03:12:45.440Z] [VERBOSE] [VERBOSE] consensus: CheckRuns=true(success), WorkflowRuns=true(8), AllCommits=skip, RepoActions=skip → AGREE
+[2026-12-26T03:12:45.441Z] [INFO]   ✅ All CI mechanisms agree: CheckRuns=success, WorkflowRuns=complete(8), RepoActions=skipped
+[2026-12-26T03:12:45.442Z] [INFO] ✅ PR IS MERGEABLE!          
+[2026-12-26T03:12:46.490Z] [INFO] 🔗 Ensuring PR #152 links issue #151 before merging...
+[2026-12-26T03:12:50.684Z] [INFO] Issue links verified for 1 issue(s) on PR #152
+[2026-12-26T03:12:50.687Z] [INFO] Requirements report check skipped: it is experimental and off by default (--requirements-report or HIVE_MIND_REQUIREMENTS_REPORT=true enables it)
+[2026-12-26T03:12:50.689Z] [INFO] 🔀 Auto-merging PR...        
+[2026-12-26T03:12:53.452Z] [STDOUT] Issue links verified for 1 issue(s) on PR #152
+[2026-12-26T03:12:53.453Z] [STDOUT] Requirements report check skipped: it is experimental and off by default (--requirements-report or HIVE_MIND_REQUIREMENTS_REPORT=true enables it)
+[2026-12-26T03:12:58.848Z] [STDOUT] 🔒 Closed by GitHub: link-foundation/box#151
+[2026-12-26T03:12:58.850Z] [VERBOSE] [VERBOSE] /merge: Successfully merged PR #152
+[2026-12-26T03:12:58.853Z] [INFO] 🎉 PR MERGED SUCCESSFULLY!   
+[2026-12-26T03:12:58.855Z] [INFO]    Pull request:           #152 has been auto-merged
+[2026-12-26T03:12:58.857Z] [INFO]    Linked issues:          🔒 Closed by GitHub: link-foundation/box#151
+[2026-12-26T03:12:59.859Z] [STDOUT] [HIVE-MIND SOLVE] {"phase":"finished","decision":"success","reason":"auto-merged","check":4,"since":"2026-12-26T03:03:45.094Z","at":"2026-12-26T03:12:59.857Z"}
+[2026-12-26T03:12:59.863Z] [INFO] 
+[2026-12-26T03:12:59.863Z] [INFO] 📁 Keeping directory for resumed session: /tmp/gh-issue-solver-1798235698086
+[2026-12-26T03:12:59.914Z] [INFO] 
+[2026-12-26T03:12:59.914Z] [INFO] 📁 Complete log file: /home/box/solve-2026-12-25T21-54-39-640Z.log
+[2026-12-26T03:12:59.914Z] [INFO] 
+[2026-12-26T03:12:59.914Z] [INFO] 🔍 Active Node.js handles at exit (2 handles, 1 requests):
+[2026-12-26T03:12:59.915Z] [INFO]    Handle: Socket (fd=2)
+[2026-12-26T03:12:59.916Z] [INFO]    Handle: Socket (fd=1)
+[2026-12-26T03:12:59.917Z] [INFO]    Request: FSReqPromise
+[2026-12-26T03:12:59.920Z] [INFO] 📈 Resource usage (solve exit 0):
+[2026-12-26T03:12:59.920Z] [INFO]    CPU load: 0.01 0.10 0.11 (12 CPUs)
+[2026-12-26T03:12:59.920Z] [INFO]    Memory: 6.0 GB available / 7.7 GB total (1.8 GB used)
+[2026-12-26T03:12:59.920Z] [INFO]    Process RSS: 250 MB, V8 heap: 81 MB used of 1.0 GB limit (7.8%)
+[2026-12-26T03:12:59.920Z] [INFO]    Disk (/): 375.7 GB available / 452.1 GB total (11.8% used)
+[2026-12-26T03:12:59.920Z] [INFO]    Container memory (cgroup v2): 586 MB used of 1.9 GB limit, peak 1.1 GB; processes killed by the OOM killer so far: 0
+[2026-12-26T03:12:59.920Z] [INFO] 📈 [RESOURCES] phase=solve_exit ts=2026-12-26T03%3A12%3A59.917Z load1=0.01 load5=0.1 load15=0.11 cpuCount=12 memTotalBytes=8319238144 memAvailableBytes=6421737472 memUsedBytes=1897500672 processRssBytes=261820416 processHeapUsedBytes=85164960 processHeapTotalBytes=89006080 processExternalBytes=6264859 processHeapLimitBytes=1090256896 processHeapUsedPercent=7.811458043737978 diskPath=%2F diskTotalBytes=485473984512 diskAvailableBytes=403400126464 diskUsedBytes=57337901056 diskUsedPercent=11.810705184055587 mem=6.0%20GB%20available%20%2F%207.7%20GB%20total heap=81%20MB%20used%20of%201.0%20GB%20limit%20(7.8%25) disk=375.7%20GB%20available%20%2F%20452.1%20GB%20total cgroupVersion=2 cgroupMemLimitBytes=2079809536 cgroupMemCurrentBytes=614961152 cgroupMemPeakBytes=1152098304 cgroupOomEvents=0 cgroupOomKills=0
+[2026-12-26T03:12:59.921Z] [INFO] 
+[2026-12-26T03:12:59.922Z] [INFO] ✅ Process completed
+[2026-12-26T03:12:59.922Z] [INFO] 📁 Full log file: /home/box/solve-2026-12-25T21-54-39-640Z.log
+[2026-12-26T03:12:59.923Z] [INFO] 🔍 Development log finalize: issue #151, PR #152, branch issue-151-4e91b8d327af, session 01a2af33-e2dd-74a2-a0fb-70c78f7ab5d8, log slice from byte 0
