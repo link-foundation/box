@@ -1,0 +1,20 @@
+435	OPEN	Status gate checker reports false omissions for multiline flow-style needs
+434	OPEN	Changesets zero-count summary sends failed publishes into registry polling
+428	OPEN	Include runner recovery and the JavaScript-first example in terminal status gate coverage
+426	CLOSED	Update all dependencies in all languages to their latest versions
+424	CLOSED	Address all 30 open issues in link-foundation/js-ai-driven-development-pipeline-template
+423	CLOSED	Upgrade js-yaml and glob in the example and artifact action after December 30 advisories
+422	CLOSED	Excluded paths skip secret and changeset checks, and manual changeset writes bypass fast jobs
+421	CLOSED	Require successful fast checks before instant release and cover shared security audit helpers
+420	CLOSED	Fix preview Node engine drift and minimatch advisory, and guard copied npm release identity
+419	CLOSED	Verify tarball integrity before treating an existing npm version as a successful release
+418	CLOSED	Reject changesets with unknown package entries or comment-only descriptions
+417	CLOSED	PR test gate skips changes to the temp cleanup adapter and release badge fixture
+416	CLOSED	Release change detection can skip failed code after a docs-only push to main
+415	CLOSED	Release validation rejects main after the preview writer lands generated screenshots
+414	CLOSED	Check registry visibility before repeating a publish after a lost response
+413	CLOSED	Validate packaged Electron payloads before uploading desktop artifacts
+412	CLOSED	npm audit report accepts an empty findings map even when metadata reports high severity findings
+411	CLOSED	Bind new release tags to the packaged commit when main advances
+410	CLOSED	Require a matching latest run before replaying unacquired jobs
+409	CLOSED	Security scope can skip every scanner when the latest successful push is HEAD

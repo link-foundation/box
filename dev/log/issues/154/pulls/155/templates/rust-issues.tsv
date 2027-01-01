@@ -1,0 +1,20 @@
+363	CLOSED	Address all 11 open issues in link-foundation/rust-ai-driven-development-pipeline-template
+362	CLOSED	Crate availability waiter counts yanked versions as resolvable
+361	CLOSED	Compile the packaged crate before versioning and surface verification errors during publish
+360	CLOSED	Verify Codecov uploader signer trust on fresh Linux runners
+359	CLOSED	Avoid exhausting all hosted macOS test retries on the same congested arm64 pool
+358	CLOSED	Distinguish Rust CodeQL internal consistency counts from extraction failures
+357	CLOSED	Distinguish assigned hosted test runners timing out with no recorded steps
+356	CLOSED	Cargo audit implicitly downloads the pinned toolchain and emits rustup warnings on green runs
+355	CLOSED	CodeQL gate treats an unlevelled internal Rust type-inference counter as an extraction failure
+354	CLOSED	Runner recovery can replay a stale attempt after a manual rerun
+353	CLOSED	CodeQL gate misclassifies Rust internal consistency counts as analysis warnings
+352	CLOSED	Lychee retry removes closing parentheses from autolinks and can turn a 404 green
+345	CLOSED	Update all dependencies in all languages to their latest versions
+343	CLOSED	Address all 12 open issues in link-foundation/rust-ai-driven-development-pipeline-template
+342	CLOSED	Pipeline status accepts an empty needs object as a successful run
+341	CLOSED	Runner recovery reports every job acquired when job pages are missing
+340	CLOSED	Desktop release resolver builds an unrelated latest tag after a CI run
+339	CLOSED	Runner acquisition recovery also retries unrelated failed tests in the same attempt
+338	CLOSED	Check the locked CI credential scanner for new Secretlint releases
+337	CLOSED	Distinguish intentional test omissions from unexpected cargo package warnings in the size check

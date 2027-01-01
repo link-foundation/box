@@ -1,0 +1,12 @@
+js {} exit=1 Node.js v26.15.1
+js {"actionlint":{"result":"skipped"}} exit=1 ::error title=Required checks did not run::actionlint
+js {"actionlint":{"result":"success"}} exit=0 All required jobs succeeded or were legitimately skipped.
+rust {} exit=1 Expected a nonempty needs object
+rust {"actionlint":{"result":"skipped"}} exit=0 All required jobs succeeded or were legitimately skipped.
+rust {"actionlint":{"result":"success"}} exit=0 All required jobs succeeded or were legitimately skipped.
+python {} exit=1 Expected a nonempty needs object with valid job IDs
+python {"actionlint":{"result":"skipped"}} exit=1 ::error title=Pipeline failed::Failed jobs: actionlint
+python {"actionlint":{"result":"success"}} exit=0 Pipeline passed.
+php {} exit=0 All required jobs succeeded or were legitimately skipped.
+php {"actionlint":{"result":"skipped"}} exit=0 All required jobs succeeded or were legitimately skipped.
+php {"actionlint":{"result":"success"}} exit=0 All required jobs succeeded or were legitimately skipped.
