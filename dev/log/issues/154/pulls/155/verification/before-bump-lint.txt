@@ -1,0 +1,7 @@
+
+In /tmp/box154/before-bump.sh line 48:
+echo "source_sha=$source_sha" >> "$GITHUB_OUTPUT"
+^-- SC2129 (style): Consider using { cmd1; cmd2; } >> file instead of individual redirects.
+
+For more information:
+  https://www.shellcheck.net/wiki/SC2129 -- Consider using { cmd1; cmd2; } >>...
