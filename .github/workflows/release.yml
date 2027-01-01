@@ -334,10 +334,11 @@ jobs:
           # (issue #121).
           bash scripts/release/git-push-with-retry.sh origin main "$NEW_VERSION"
           source_sha=$(git rev-parse HEAD)
-          echo "source_sha=$source_sha" >> "$GITHUB_OUTPUT"
-
-          echo "new_version=$NEW_VERSION" >> "$GITHUB_OUTPUT"
-          echo "bumped=true" >> "$GITHUB_OUTPUT"
+          {
+            echo "source_sha=$source_sha"
+            echo "new_version=$NEW_VERSION"
+            echo "bumped=true"
+          } >> "$GITHUB_OUTPUT"
 
   # === RELEASE PREFLIGHT (issue #117) ===
   #
