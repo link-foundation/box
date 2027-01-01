@@ -1,0 +1,102 @@
+  ok   scripts/release/release-version.sh exists
+  ok   and is executable
+
+== Part 1: what this repository calls a version ==
+  ok   '2.9.0' is a version
+  ok   '0.0.0' is a version
+  ok   '10.20.30' is a version
+  ok   '2026.9.10' is a version
+  ok   '' is refused
+  ok   ' ' is refused
+  ok   '2.9' is refused
+  ok   'v2.9.0' is refused
+  ok   '2.9.0.1' is refused
+  ok   '3.0.0-rc.1' is refused
+  ok   'not a version' is refused
+  ok   '2.9.0 ' is refused
+  ok   'latest' is refused
+  ok   '-' is refused
+  ok   '2.9.x' is refused
+
+== Part 2: read_version_file - the file, and only the file ==
+  ok   a sane VERSION file is read
+  ok   an EMPTY VERSION file is an error, not an empty version
+  ok     and nothing is printed on stdout
+  ok     and the annotation says it is empty
+  ok   a whitespace-only VERSION file is the same error
+  ok   a VERSION file that is not a version is an error
+  ok     and the annotation quotes what it found
+  ok   a missing VERSION file is an error
+  ok     and says so, rather than 'is empty'
+  ok   read_version_file ignores PIPELINE_VERSION
+  ok     and its annotation does not mention it
+
+== Part 3: resolve_release_version - the pipeline's answer, cross-checked ==
+  ok   no PIPELINE_VERSION falls back to the file
+  ok   agreement is silent
+  ok     no warning when the two sources agree
+  ok   disagreement is not fatal - the release still has a version
+  ok     and the pipeline's version wins, so one run carries one tag
+  ok     and it is warned about, naming both
+  ok   an unusable file with a usable PIPELINE_VERSION still resolves
+  ok   neither source usable is an error
+  ok     and the annotation reports the state of BOTH sources
+  ok   a PIPELINE_VERSION that is not a version is refused, not tagged with
+  ok     and is quoted back as it was written, spaces and all
+
+== Part 4: the executed form is a workflow step ==
+  ok   it writes the step output
+  ok     under the key a caller can rename
+  ok     --output names the key
+  ok     --no-output writes nothing
+  ok   stdout is exactly the version
+  ok     and the log line a reader looks for is on stderr
+  ok   a step that cannot resolve a version fails
+  ok     and writes no step output for the next step to use
+  ok   an unknown argument is exit 2, not a guess
+  ok   --file reads the file it is given
+
+== Part 5: the verbose switch, and its default ==
+  ok   the trace is off by default
+  ok   BOX_VERBOSE=1 says which source was believed
+  ok     and it does not contaminate stdout
+  ok   RELEASE_VERSION_VERBOSE=1 is the same switch
+
+== Part 6: the wiring - every version step goes through the reader ==
+  ok   release.yml has no hand-rolled VERSION read left
+  ok   release-js.yml has no hand-rolled VERSION read left
+  ok   release-essentials.yml has no hand-rolled VERSION read left
+  ok   release-languages.yml has no hand-rolled VERSION read left
+  ok   release-full.yml has no hand-rolled VERSION read left
+  ok   release-dind.yml has no hand-rolled VERSION read left
+  ok   no release step swallows the result of a pull
+  ok   release-js.yml: every version step is handed the pipeline's answer (3 steps)
+  ok   release-essentials.yml: every version step is handed the pipeline's answer (3 steps)
+  ok   release-languages.yml: every version step is handed the pipeline's answer (3 steps)
+  ok   release-full.yml: every version step is handed the pipeline's answer (3 steps)
+  ok   release-dind.yml: every version step is handed the pipeline's answer (3 steps)
+  ok   detect-changes publishes the version as a job output
+  ok   the release-js call site is handed detect-changes' outputs
+  ok   the release-essentials call site is handed detect-changes' outputs
+  ok   the release-languages call site is handed detect-changes' outputs
+  ok   the release-full call site is handed detect-changes' outputs
+  ok   the release-dind call site is handed detect-changes' outputs
+  ok   create-release is handed it too, so the notes and the images agree
+  ok   apply-changesets.sh sources the reader
+  ok     and reads VERSION through it
+  ok   no tracked file reads the VERSION file by hand
+  ok   the one exemption still exists and still has its fallback
+  ok   the helper names no scripts/ path outside a comment
+  ok     so the jobs that run it are still classified as non-writers
+
+== Part 7: mutations - each one puts the old defect back ==
+  ok   the pre-fix read exits 0 on an empty VERSION file
+  ok     and hands the next step an empty version
+  ok     where the reader refuses
+  ok   the bump arithmetic turns an empty version into 1.0.0
+  ok   the pattern mutation applied
+  ok     loosening the pattern alone does NOT let an empty version through
+  ok   the guard mutation applied
+  ok     removing the emptiness guard publishes the empty version again
+
+== 86 passed, 0 failed ==

@@ -1,0 +1,24 @@
+Missing non-default NVM_DIR
+FAIL ubuntu/24.04/js/install.sh missing
+Missing nvm.sh after installation
+FAIL ubuntu/24.04/js/install.sh foreign
+Missing nvm.sh after installation
+FAIL ubuntu/24.04/js/install.sh xdg
+Missing non-default NVM_DIR
+FAIL ubuntu/24.04/js/install.sh skeleton
+Missing non-default NVM_DIR
+FAIL scripts/ubuntu-24-server-install.sh missing
+Missing nvm.sh after installation
+FAIL scripts/ubuntu-24-server-install.sh foreign
+Missing nvm.sh after installation
+FAIL scripts/ubuntu-24-server-install.sh xdg
+Missing non-default NVM_DIR
+FAIL scripts/ubuntu-24-server-install.sh skeleton
+Missing non-default NVM_DIR
+FAIL scripts/measure-disk-space.sh missing
+Missing nvm.sh after installation
+FAIL scripts/measure-disk-space.sh foreign
+Missing nvm.sh after installation
+FAIL scripts/measure-disk-space.sh xdg
+Missing non-default NVM_DIR
+FAIL scripts/measure-disk-space.sh skeleton

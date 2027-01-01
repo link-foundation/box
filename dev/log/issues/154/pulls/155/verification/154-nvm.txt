@@ -1,0 +1,13 @@
+PASS ubuntu/24.04/js/install.sh missing
+PASS ubuntu/24.04/js/install.sh foreign
+PASS ubuntu/24.04/js/install.sh xdg
+PASS ubuntu/24.04/js/install.sh skeleton
+PASS scripts/ubuntu-24-server-install.sh missing
+PASS scripts/ubuntu-24-server-install.sh foreign
+PASS scripts/ubuntu-24-server-install.sh xdg
+PASS scripts/ubuntu-24-server-install.sh skeleton
+PASS scripts/measure-disk-space.sh missing
+PASS scripts/measure-disk-space.sh foreign
+PASS scripts/measure-disk-space.sh xdg
+PASS scripts/measure-disk-space.sh skeleton
+PASS only the requested Node under the target home is accepted
