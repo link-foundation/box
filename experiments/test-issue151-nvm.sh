@@ -19,7 +19,7 @@ curl() {
 #!/usr/bin/env bash
 echo ran >>"$HOME/executions"
 if [[ $SCENARIO == refused ]]; then exit 7; fi
-mkdir "$HOME/.nvm" && echo installed >"$HOME/.nvm/nvm.sh"
+mkdir -p "$HOME/.nvm" && echo installed >"$HOME/.nvm/nvm.sh"
 INSTALLER
       if [[ $scenario == partial ]]; then return 18; fi
       ;;

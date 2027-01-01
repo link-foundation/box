@@ -36,6 +36,8 @@ on:
       - 'scripts/ci/run-with-budget-warning.sh'
       - 'experiments/test-issue125-budget-state-survives-tmp-cleanup.sh'
       - 'experiments/test-issue135-measure-workflow.sh'
+      - 'experiments/test-issue154-nvm.sh'
+      - 'ubuntu/24.04/js/install.sh'
   # Allow manual trigger
   workflow_dispatch:
     inputs:
@@ -128,6 +130,7 @@ jobs:
         run: |
           bash experiments/test-issue125-budget-state-survives-tmp-cleanup.sh
           bash experiments/test-issue135-measure-workflow.sh
+          bash experiments/test-issue154-nvm.sh
 
       - name: Check the command line interface
         run: |

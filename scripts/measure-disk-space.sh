@@ -655,8 +655,12 @@ bootstrap_nvm() (
       echo "attempt=$attempt curl=$result" >&2
     fi
     if [[ $result == 0 ]] && head -n 1 "$installer" | grep -Eq '^#!.*bash' && bash -n "$installer" 2>/dev/null; then
+      # Login shells can inherit the runner's NVM_DIR. With XDG_CONFIG_HOME
+      # set, nvm requires our non-default destination to exist already.
+      export NVM_DIR="$HOME/.nvm"
+      mkdir -p "$NVM_DIR" || exit 1
       bash <"$installer" || exit $?
-      [[ -s "$HOME/.nvm/nvm.sh" ]] || {
+      [[ -s "$NVM_DIR/nvm.sh" ]] || {
         echo "Missing nvm.sh after installation" >&2
         exit 1
       }
@@ -672,9 +676,11 @@ bootstrap_nvm() (
 install_nvm_node() {
   bootstrap_nvm || return
   export NVM_DIR="$HOME/.nvm"
-  [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+  source "$NVM_DIR/nvm.sh" || return
   nvm install "$NODE_MAJOR" || return
   nvm alias default "$NODE_MAJOR" || return
+  [[ $(command -v node) == "$NVM_DIR/versions/node/v$NODE_MAJOR."*/bin/node ]] || return 1
+  [[ $(node --version) == "v$NODE_MAJOR."* ]] || return 1
   npm install -g npm@latest --no-fund --silent
 }
 measure_install "NVM + Node.js ${NODE_MAJOR}" "Runtime" install_nvm_node
