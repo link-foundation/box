@@ -1,3 +1,6 @@
+.github/workflows/security.yml:codeql/language:actions	4094c34d0012d86d7314444f8d2a97d9d7756186	9001863e-0614-11f2-8ca3-79a360720301			0
+.github/workflows/security.yml:codeql/language:javascript-typescript	4094c34d0012d86d7314444f8d2a97d9d7756186	e12612f6-0613-11f2-98e6-eee887b846d1			0
+.github/workflows/security.yml:codeql/language:python	4094c34d0012d86d7314444f8d2a97d9d7756186	b778c3a4-0613-11f2-99f6-9da7a3abc2e9			0
 .github/workflows/security.yml:codeql/language:actions	48259cf8c68f2868a378830505204c949486d00f	60037390-060d-11f2-8db8-a0ad6b460b30			0
 .github/workflows/security.yml:codeql/language:javascript-typescript	48259cf8c68f2868a378830505204c949486d00f	4f98c884-060d-11f2-80b0-355db304e506			0
 .github/workflows/security.yml:codeql/language:python	48259cf8c68f2868a378830505204c949486d00f	bded2330-060c-11f2-8b02-59f031aba87f			0
