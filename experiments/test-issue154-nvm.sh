@@ -38,8 +38,8 @@ for file in ubuntu/24.04/js/install.sh scripts/{ubuntu-24-server-install,measure
         echo old >"$HOME/.nvm/nvm.sh"
         ;;
     esac
-    if bootstrap_nvm && grep -qx installed "$HOME/.nvm/nvm.sh" &&
-      [[ ! -e "$work/runner/.nvm/nvm.sh" && ! -e "$XDG_CONFIG_HOME/nvm" ]]; then
+    if bootstrap_nvm && grep -qx installed "$HOME/.nvm/nvm.sh" \
+      && [[ ! -e "$work/runner/.nvm/nvm.sh" && ! -e "$XDG_CONFIG_HOME/nvm" ]]; then
       echo "PASS $file $scenario"
     else
       echo "FAIL $file $scenario"
