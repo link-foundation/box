@@ -212,6 +212,7 @@ jobs:
       contents: write
       pull-requests: write
     outputs:
+      source-sha: ${{ steps.apply.outputs.source_sha }}
       version_bumped: ${{ steps.apply.outputs.version_bumped }}
       new_version: ${{ steps.apply.outputs.new_version }}
 
@@ -240,6 +241,8 @@ jobs:
         run: |
           chmod +x scripts/release/apply-changesets.sh
           ./scripts/release/apply-changesets.sh
+          source_sha=$(git rev-parse HEAD)
+          echo "source_sha=$source_sha" >> "$GITHUB_OUTPUT"
 
   # === MANUAL VERSION BUMP (workflow_dispatch with bump-and-release) ===
   version-bump:
@@ -255,6 +258,7 @@ jobs:
       pull-requests: write
     outputs:
       version: ${{ steps.bump.outputs.new_version }}
+      source-sha: ${{ steps.bump.outputs.source_sha }}
       version_bumped: ${{ steps.bump.outputs.bumped }}
 
     steps:
@@ -329,6 +333,8 @@ jobs:
           # Not a bare `git push`: see scripts/release/git-push-with-retry.sh
           # (issue #121).
           bash scripts/release/git-push-with-retry.sh origin main "$NEW_VERSION"
+          source_sha=$(git rev-parse HEAD)
+          echo "source_sha=$source_sha" >> "$GITHUB_OUTPUT"
 
           echo "new_version=$NEW_VERSION" >> "$GITHUB_OUTPUT"
           echo "bumped=true" >> "$GITHUB_OUTPUT"
@@ -453,6 +459,7 @@ jobs:
     # A credential check stops before selecting any build or release work.
     if: ${{ !cancelled() && inputs.release_mode != 'preflight-only' && (needs.apply-changesets.result == 'success' || needs.apply-changesets.result == 'skipped') && (needs.version-bump.result == 'success' || needs.version-bump.result == 'skipped') }}
     outputs:
+      source-sha: ${{ steps.source.outputs.commit }}
       compare-base: ${{ steps.detect.outputs.compare-base }}
       # Legacy change detection
       docker-changed: ${{ steps.detect.outputs.docker }}
@@ -488,22 +495,13 @@ jobs:
 
     steps:
       - uses: actions/checkout@v6
+        id: source
         with:
-          # Full history so detect-changes.sh can resolve the synthetic merge
-          # commit's parents (previous head to HEAD^2 on sync — issue #108).
+          # Keep both parents of a PR merge. On releases use the version
+          # writer's commit after any push retry, even if main advances.
           fetch-depth: 0
-          ref: ${{ github.sha }}
-          # `git fetch origin main` below is an anonymous read of a public
-          # repository; nothing in this job writes to the remote.
+          ref: ${{ needs.apply-changesets.outputs.source-sha || needs.version-bump.outputs.source-sha || github.sha }}
           persist-credentials: false
-
-      # Re-fetch if version was bumped to get latest commit
-      - name: Fetch latest changes
-        if: needs.version-bump.outputs.version_bumped == 'true' || needs.apply-changesets.outputs.version_bumped == 'true'
-        run: |
-          git fetch origin main
-          git checkout main
-          git pull origin main
 
       # This is where the version of a release is decided; every other job is
       # handed this output rather than reading VERSION again (issue #123). An
@@ -728,13 +726,9 @@ jobs:
         uses: actions/checkout@v6
         with:
           persist-credentials: false
-          ref: main
+          ref: ${{ needs.detect-changes.outputs.source-sha }}
 
-      # The release notes and the git tag name the same version the six build
-      # workflows tagged their images with, because all seven are handed the one
-      # detect-changes computed (issue #123). The `git pull origin main || true`
-      # that used to open this step could only pull in a commit pushed *after*
-      # this release started - see scripts/release/release-version.sh.
+      # Read the same source and version as the image jobs.
       - name: Get latest version
         id: version
         env:
@@ -778,6 +772,7 @@ jobs:
 
       - name: Publish GitHub Release
         env:
+          RELEASE_SHA: ${{ needs.detect-changes.outputs.source-sha }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           VERSION="${{ steps.version.outputs.version }}"
@@ -787,7 +782,7 @@ jobs:
             gh release edit "v${VERSION}" --title "v${VERSION}" --notes-file /tmp/release-notes.md
           else
             echo "Creating new release v${VERSION}..."
-            gh release create "v${VERSION}" --title "v${VERSION}" --notes-file /tmp/release-notes.md
+            gh release create "v${VERSION}" --target "$RELEASE_SHA" --title "v${VERSION}" --notes-file /tmp/release-notes.md
           fi
 
           echo "GitHub Release v${VERSION} created/updated successfully"

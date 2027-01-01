@@ -17,7 +17,7 @@
 # unset, `$((MAJOR + 1))` makes it 1, and the release publishes 1.0.0 over a
 # repository that is on 2.9.0.
 #
-# The `|| true` was the other half. Every one of those jobs checks out with
+# The `|| true` was the other half. Every one of those jobs used to check out with
 # `ref: main`, resolved against the remote after apply-changesets has pushed the
 # bump, so the pull could only ever bring in a commit pushed *after* the release
 # started - which makes the late jobs of a release build and tag a different
@@ -262,9 +262,7 @@ for w in "${WORKFLOWS[@]}"; do
     "$(grep -n "tr -d '\[:space:\]' < VERSION" "$REPO_ROOT/.github/workflows/$w")"
 done
 
-# The pull that could only ever bring in somebody else's later commit. The one
-# survivor is release.yml's "Fetch latest changes", which runs *before* the
-# version is read, is guarded by `version_bumped`, and already has no `|| true`.
+# Issue #154 pins all checkouts to the selected release commit.
 # `awk -F: '$3 !~ ...'` drops comment lines: the fix's own explanation in
 # release.yml quotes the line it removed, and a sweep for code that runs must
 # not be satisfiable - in either direction - by prose about it.

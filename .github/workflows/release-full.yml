@@ -149,7 +149,7 @@ jobs:
           # Nothing here pushes; leaving the token in .git/config would only
           # widen what a compromised step could reach.
           persist-credentials: false
-          ref: main  # Always use latest main for releases
+          ref: ${{ fromJSON(inputs.changes)['source-sha'] }}
 
       # Fix for issue #41: Free disk space to prevent "No space left on device" errors
       # This step removes unnecessary pre-installed software from the runner to free ~30 GB
@@ -411,7 +411,7 @@ jobs:
         uses: actions/checkout@v6
         with:
           persist-credentials: false
-          ref: main  # Always use latest main for releases
+          ref: ${{ fromJSON(inputs.changes)['source-sha'] }}
 
       # Fix for issue #41: Free disk space to prevent "No space left on device" errors
       # ARM64 runners have more disk space (~45 GB) but we still clean up for safety
@@ -626,7 +626,7 @@ jobs:
         uses: actions/checkout@v6
         with:
           persist-credentials: false
-          ref: main
+          ref: ${{ fromJSON(inputs.changes)['source-sha'] }}
 
       # One release, one version (issue #123): the pipeline computed it once in
       # release.yml's detect-changes job and handed it over inside `changes`.
