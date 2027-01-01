@@ -25,6 +25,9 @@ def main(argv):
         print(f"Could not read measurements from `{path}`: {exc}")
         return 0
 
+    if data.get("complete", True) is not True:
+        print("**Partial measurement. Check the installation log before using these sizes.**")
+        print()
     print(f"**Generated at:** {data.get('generated_at', 'unknown')}")
     print()
     print(f"**Total Installation Size:** {data.get('total_size_mb', 'unknown')} MB")

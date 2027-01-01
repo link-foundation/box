@@ -218,6 +218,7 @@ init_json_output() {
   cat >"$JSON_OUTPUT_FILE" <<'EOF'
 {
   "generated_at": "",
+  "complete": false,
   "total_size_mb": 0,
   "components": []
 }
@@ -255,7 +256,7 @@ with open('$JSON_OUTPUT_FILE', 'w') as f:
 # Finalize JSON output with timestamp and total
 # Uses Python for reliable JSON manipulation.
 finalize_json_output() {
-  local total_mb="$1"
+  local total_mb="$1" status="$2"
 
   python3 -c "
 import json
@@ -264,6 +265,7 @@ with open('$JSON_OUTPUT_FILE', 'r') as f:
     data = json.load(f)
 data['generated_at'] = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 data['total_size_mb'] = float('$total_mb')
+data['complete'] = int('$status') == 0
 with open('$JSON_OUTPUT_FILE', 'w') as f:
     json.dump(data, f)
 "
@@ -1154,7 +1156,7 @@ cleanup_for_measurement
 FINAL_MB=$(get_disk_usage_mb)
 TOTAL_MB=$(awk "BEGIN {printf \"%.2f\", $FINAL_MB - $BASELINE_MB}")
 
-finalize_json_output "$TOTAL_MB"
+finalize_json_output "$TOTAL_MB" "$measurement_status"
 
 if [ "$measurement_status" -ne 0 ]; then
   log_error "One or more box-user measurements failed. Partial results saved to: $JSON_OUTPUT_FILE"
