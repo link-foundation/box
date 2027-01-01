@@ -33,3 +33,29 @@ report "$run"
 echo ERROR >"$dir/interpreter/test.log"
 reject 'failed CodeQL interpreter'
 grep -qF 'node scripts/ci/check-codeql-results.mjs' .github/workflows/security.yml
+
+# Verify the identity and outcome of the persisted report, including later pages.
+upload=scripts/ci/check-codeql-upload.sh
+cat >"$dir/gh" <<'SH'
+#!/usr/bin/env bash
+[[ "$*" == "api --paginate repos/example/box/code-scanning/analyses?sarif_id=abc-123" ]] || exit 1
+printf '%s\n' "$PAGES"
+exit "${API_STATUS:-0}"
+SH
+chmod +x "$dir/gh"
+export PATH="$dir:$PATH" GITHUB_REPOSITORY=example/box GITHUB_SHA=def SARIF_ID=abc-123
+good='[{"sarif_id":"abc-123","commit_sha":"def","error":"","warning":"","results_count":0}]'
+PAGES="$good" bash "$upload"
+for page in '' '[]' '{}' "${good/abc-123/wrong}" "${good/def/wrong}" \
+  "${good/0/1}" "${good/\"\"/\"error\"}" "$good"$'\n'"${good/warning\":\"\"/warning\":\"partial\"}"; do
+  if PAGES="$page" bash "$upload" >"$dir/output" 2>&1; then
+    echo "Unexpected success for $page" >&2
+    exit 1
+  fi
+done
+if PAGES="$good" API_STATUS=1 bash "$upload" >"$dir/output" 2>&1; then
+  echo "Accepted a failed API call" >&2
+  exit 1
+fi
+grep -qF "bash $upload" .github/workflows/security.yml
+echo "PASS: verified stored CodeQL analysis"

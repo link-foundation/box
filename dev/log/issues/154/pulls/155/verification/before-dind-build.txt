@@ -1,0 +1,1 @@
+[example-sudoers-extension.sh] building a derived image with a separate sudoers extension

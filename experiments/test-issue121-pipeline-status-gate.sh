@@ -148,6 +148,13 @@ says "All required jobs succeeded" "it says so rather than saying nothing"
 
 run_status 0 "a skipped job is not a failure" "$WITH_SKIP"
 
+run_status 1 "empty results are not evidence" '{}'
+run_status 1 "blank job IDs cannot disappear when joined" '{"":{"result":"failure"}}'
+run_status 1 "missing mandatory checks fail" "$ALL_GREEN" REQUIRED_JOBS="build audit"
+says "audit" "the missing job is named"
+run_status 1 "skipped mandatory checks fail" "$WITH_SKIP" REQUIRED_JOBS="build manifest"
+run_status 0 "intentional skips remain valid" "$WITH_SKIP" REQUIRED_JOBS=build
+
 run_status 1 "one failed job fails the gate" "$WITH_FAILURE"
 says "::error title=Pipeline failed" "it annotates the failure"
 says "Failing jobs: build" "it names the job that failed"
@@ -248,6 +255,22 @@ else
   fi
 fi
 
+# Flow sequences may span lines. A quoted or commented job key is still a job.
+sed 's/needs: \[first\]/needs: [first,\n            "second"] # all/' "$MUT" >"$TMP/flow.yml"
+if node "$COVERAGE" "$TMP/flow.yml" >"$TMP/flow.log" 2>&1; then
+  pass "multiline needs with a trailing comment covers both jobs"
+else
+  fail "multiline needs with a trailing comment covers both jobs" "$(cat "$TMP/flow.log")"
+fi
+sed 's/^  second:/  "second": # also required/' "$MUT" >"$TMP/key.yml"
+if node "$COVERAGE" "$TMP/key.yml" >"$TMP/key.log" 2>&1; then
+  fail "a quoted job ID cannot evade coverage"
+elif grep -q "job 'second' is not" "$TMP/key.log"; then
+  pass "a quoted job ID cannot evade coverage"
+else
+  fail "the quoted job is named" "$(cat "$TMP/key.log")"
+fi
+
 # Mutation: an entry-point workflow with no gate at all.
 NOGATE="$TMP/no-gate.yml"
 cat >"$NOGATE" <<'YAML'
@@ -333,6 +356,22 @@ for wf in "${ENTRY_POINTS[@]}"; do
     *"bash scripts/ci/check-pipeline-status.sh"*) pass "$(basename "$wf"): the gate runs the shared script" ;;
     *) fail "$(basename "$wf"): the gate runs the shared script" "$block" ;;
   esac
+
+  # Every unconditional dependency must run. The two mixed workflows
+  # select their mandatory jobs by event and dispatch mode.
+  if ruby -ryaml -e '
+    gate = YAML.safe_load_file(ARGV.first).fetch("jobs").fetch("pipeline-status")
+    required = gate["steps"].last.fetch("env").fetch("REQUIRED_JOBS")
+    if %w[release.yml measure-disk-space.yml].include?(File.basename(ARGV.first))
+      abort unless required.include?("github.event_name")
+    else
+      abort unless required.split.sort == Array(gate["needs"]).sort
+    end
+  ' "$wf"; then
+    pass "$(basename "$wf"): mandatory jobs are declared"
+  else
+    fail "$(basename "$wf"): mandatory jobs are declared" "$block"
+  fi
 
   # Without a checkout there is no script to run and no remote to resolve the
   # branch head from.

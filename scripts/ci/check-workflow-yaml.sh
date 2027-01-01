@@ -23,7 +23,8 @@
 #   check-workflow-path-coverage.mjs       EXIT=0  6 script(s) across 1 workflow(s); every file ... can start a run
 #   check-checkout-credentials.mjs         EXIT=0  3 checkout step(s) across 1 file(s); each one states ...
 #
-# All four read workflows line by line, on purpose - they ask questions about
+# All four originally read workflows line by line. Status coverage now uses
+# Psych too (issue #154). Other checks still ask questions about
 # ordering and indentation that a parsed tree throws away. That is a reasonable
 # design and it is why none of them noticed: a line-oriented reader cannot tell
 # a file it disagrees with from a file no parser accepts. So the guarantee they

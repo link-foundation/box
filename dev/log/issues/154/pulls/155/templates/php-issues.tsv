@@ -1,0 +1,20 @@
+94	CLOSED	Update all dependencies in all languages to their latest versions
+86	CLOSED	Address all 2 open issues in link-foundation/php-ai-driven-development-pipeline-template
+85	CLOSED	A staged GitHub page can suppress stable release recovery
+80	CLOSED	Release preflight emits an error yet exits successfully with one unknown and one verified check
+77	CLOSED	Address all 9 open issues in link-foundation/php-ai-driven-development-pipeline-template
+70	CLOSED	Isolate pull request concurrency from main workflow queues
+69	CLOSED	Generated version commits have no direct pipeline run
+68	CLOSED	Retry incomplete Bun release asset downloads
+67	CLOSED	Packagist read errors authorize automatic same-version release recovery
+66	CLOSED	Isolate pipx storage for the pedantic zizmor audit
+65	CLOSED	Retry transient GitHub artifact lookup failures in CI
+63	CLOSED	Fail release when the exact Packagist version never becomes available
+62	CLOSED	Fail CodeQL coverage checks on interpreter errors outside SARIF
+61	CLOSED	Label archived JavaScript lockfiles as historical evidence
+59	CLOSED	Address all 2 open issues in link-foundation/php-ai-driven-development-pipeline-template
+58	CLOSED	CodeQL upload succeeds without a no-findings or extraction-completeness gate
+57	CLOSED	composer.lock and extensionless build inputs are classified as no code
+54	CLOSED	Address all 5 open issues in link-foundation/php-ai-driven-development-pipeline-template
+45	CLOSED	Prevent parallel jobs from competing for the same Bun cache
+44	CLOSED	A failed dependency audit must block release creation and publication

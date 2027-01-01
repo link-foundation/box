@@ -1,0 +1,4 @@
+160425086837	failure	.github	41	Process completed with exit code 1.
+160425086837	failure	.github	27	docker.io rejected the credential (HTTP 401): personal access token is expired Target: docker.io/***/box. Create a Read & Write Docker Hub personal access token for DOCKERHUB_USERNAME and replace the effective DOCKERHUB_TOKEN Actions secret (repository override or organization secret). Verify with preflight-only on main, then rerun all jobs on the latest applicable release push. See docs/RELEASING.md.
+160425239183	failure	.github	110	Process completed with exit code 1.
+160425239183	failure	.github	109	Failing jobs: preflight

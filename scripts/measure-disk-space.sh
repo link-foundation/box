@@ -218,6 +218,7 @@ init_json_output() {
   cat >"$JSON_OUTPUT_FILE" <<'EOF'
 {
   "generated_at": "",
+  "complete": false,
   "total_size_mb": 0,
   "components": []
 }
@@ -255,7 +256,7 @@ with open('$JSON_OUTPUT_FILE', 'w') as f:
 # Finalize JSON output with timestamp and total
 # Uses Python for reliable JSON manipulation.
 finalize_json_output() {
-  local total_mb="$1"
+  local total_mb="$1" status="$2"
 
   python3 -c "
 import json
@@ -264,6 +265,7 @@ with open('$JSON_OUTPUT_FILE', 'r') as f:
     data = json.load(f)
 data['generated_at'] = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 data['total_size_mb'] = float('$total_mb')
+data['complete'] = int('$status') == 0
 with open('$JSON_OUTPUT_FILE', 'w') as f:
     json.dump(data, f)
 "
@@ -654,9 +656,17 @@ bootstrap_nvm() (
     if [[ ${BOX_VERBOSE:-0} == 1 ]]; then
       echo "attempt=$attempt curl=$result" >&2
     fi
-    if [[ $result == 0 ]] && head -n 1 "$installer" | grep -Eq '^#!.*bash' && bash -n "$installer" 2>/dev/null; then
+    if [[ $result == 0 && $(head -n 1 "$installer") == '#!'*bash* ]] && bash -n "$installer" 2>/dev/null; then
+      # Login shells can inherit the runner's NVM_DIR. With XDG_CONFIG_HOME
+      # set, nvm requires our non-default destination to exist already.
+      export NVM_DIR="$HOME/.nvm"
+      mkdir -p "$NVM_DIR" || exit 1
+      # NVM runs git init even for a tagged checkout.
+      if [[ ${GIT_CONFIG_COUNT:-0} == 0 ]]; then
+        export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=init.defaultBranch GIT_CONFIG_VALUE_0=main
+      fi
       bash <"$installer" || exit $?
-      [[ -s "$HOME/.nvm/nvm.sh" ]] || {
+      [[ -s "$NVM_DIR/nvm.sh" ]] || {
         echo "Missing nvm.sh after installation" >&2
         exit 1
       }
@@ -672,9 +682,11 @@ bootstrap_nvm() (
 install_nvm_node() {
   bootstrap_nvm || return
   export NVM_DIR="$HOME/.nvm"
-  [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+  source "$NVM_DIR/nvm.sh" || return
   nvm install "$NODE_MAJOR" || return
   nvm alias default "$NODE_MAJOR" || return
+  [[ $(command -v node) == "$NVM_DIR/versions/node/v$NODE_MAJOR."*/bin/node ]] || return 1
+  [[ $(node --version) == "v$NODE_MAJOR."* ]] || return 1
   npm install -g npm@latest --no-fund --silent
 }
 measure_install "NVM + Node.js ${NODE_MAJOR}" "Runtime" install_nvm_node
@@ -1148,7 +1160,7 @@ cleanup_for_measurement
 FINAL_MB=$(get_disk_usage_mb)
 TOTAL_MB=$(awk "BEGIN {printf \"%.2f\", $FINAL_MB - $BASELINE_MB}")
 
-finalize_json_output "$TOTAL_MB"
+finalize_json_output "$TOTAL_MB" "$measurement_status"
 
 if [ "$measurement_status" -ne 0 ]; then
   log_error "One or more box-user measurements failed. Partial results saved to: $JSON_OUTPUT_FILE"

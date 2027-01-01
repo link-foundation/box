@@ -1,0 +1,15 @@
+Measurement workflow ordering, output isolation, and publication guard passed.
+All Rocq installers use the published opam package.
+Measurement validator accepts finite data and rejects non-finite or all-zero results.
+Rocq installers reject missing provers and accept a working Coq fallback.
+A failed PHP installation leaves a partial result and sets the failure status.
+Swift uses the parent candidates and fails if a matching tarball is missing.
+Lean installs the toolchain before reading its version.
+A failed Rust installation leaves partial data and fails measurement.
+An existing rustup installation is refreshed and verified.
+/tmp/tmp.NtEhgp3hAi/partial.json: OK — 12899.0 MB total across 27 components (generated at 2027-01-01T18:42:32Z)
+Reading measurements from: /tmp/tmp.NtEhgp3hAi/partial.json
+Updating README at: /tmp/tmp.NtEhgp3hAi/README.md
+Appended the component sizes section in /tmp/tmp.NtEhgp3hAi/README.md
+README update complete!
+Only completed measurements can be published, including legitimate zero deltas.

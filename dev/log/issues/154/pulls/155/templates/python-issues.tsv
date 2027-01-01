@@ -1,0 +1,20 @@
+238	CLOSED	Runner recovery can ignore an independent Pipeline Status step failure
+237	CLOSED	Release change detection can skip failed code after a docs-only push to main
+236	CLOSED	PyPI release gate accepts unrelated HTTP 200 metadata as the requested version
+235	CLOSED	Verify Codecov uploader signer trust on fresh Linux runners
+234	CLOSED	Bind new release tags to the packaged commit when main advances
+233	CLOSED	Distinguish assigned hosted test runners timing out with no recorded steps
+232	CLOSED	CodeQL probes python2 on a Python 3-only runner despite explicit interpreter settings
+231	CLOSED	Runner recovery accepts fewer jobs than total_count and can miss a mixed failure
+230	CLOSED	Workflows status gate accepts skipped mandatory checks
+229	CLOSED	Lychee retry accepts a truncated report when only one of two errors recovers
+224	CLOSED	Dependabot health can report success on malformed pull state or missing author
+223	CLOSED	Change detection counts generated .gitkeep draft markers as code
+222	CLOSED	Reject invalid PREFLIGHT_MODE values before running release checks
+221	CLOSED	Pipeline status accepts an empty needs object as a successful run
+220	CLOSED	Reject failed stored CodeQL analyses even when the upload and local report checks succeed
+219	CLOSED	Dependency review annotates unchanged dependencies during lock format changes
+218	CLOSED	Reject malformed or mismatched GitHub release receipts before skipping publication
+217	CLOSED	Distinguish retired multi-ecosystem groups in Dependabot health reports
+216	CLOSED	Runner recovery can restart an obsolete release run after a newer push
+215	CLOSED	Check the locked CI credential scanner for new Secretlint releases

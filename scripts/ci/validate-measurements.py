@@ -87,6 +87,11 @@ def main(argv):
         if key not in data:
             errors.append(f"missing required key '{key}'")
 
+    # Older committed measurements have no completion flag. Zero deltas
+    # alone do not indicate failure (e.g. already installed dependencies).
+    if data.get("complete", True) is not True:
+        errors.append("incomplete measurement, check the installer log")
+
     total = data.get("total_size_mb")
     if not is_finite_number(total):
         errors.append(f"total_size_mb must be a finite number, got {total!r}")

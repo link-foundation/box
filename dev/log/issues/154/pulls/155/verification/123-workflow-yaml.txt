@@ -1,0 +1,39 @@
+== Part 1: the break that shipped ==
+  ok   the orphan line under a non-block run: is reported
+  ok     the annotation names the file
+  ok     and the line the parser stopped at
+  ok     and says what was wrong in the parser's own words
+  ok     the parser's ::-bearing class name cannot open an annotation
+  ok     and the summary counts the file
+  ok   removing the orphan is the whole fix
+
+== Part 2: why the gates already there did not catch it ==
+  ok   the file really is unparseable
+  ok   status coverage rejects malformed YAML
+  ok   timeout budgets still returns 0 on it
+  ok   the dedicated syntax gate rejects it
+
+== Part 3: the limits, stated where they are pinned ==
+  ok   a colon-free orphan parses, and this gate says so
+  ok     which is why the header calls YAML validity the floor, not the ceiling
+
+== Part 4: refusing to pass over what it could not read ==
+  ok   an unreadable file is 'could not run' (exit 2), not a pass
+  ok   a repository with no workflows verifies nothing and says so (exit 2)
+  ok     naming the reason rather than exiting quietly
+
+== Part 5: the whole repository, and the wiring ==
+  ok   every tracked workflow and composite action parses
+  ok   it reads all 19 of them, not a subset
+  ok   --list-inputs answers with one path per line
+  ok     and every path is repository-relative
+  ok     and names the composite actions, not workflows alone
+  ok   run from a subdirectory it still reads all 19 files
+  ok   path-coverage can therefore check this gate's paths filter
+  ok   an unknown option exits 2 rather than checking a subset
+  ok   the pre-commit hook runs this gate
+  ok     and a workflow runs it too, so the hook's tolerance is not a hole
+  ok     and that workflow re-runs when the gate itself is edited
+  ok   this suite is discovered and run by scripts/ci/run-experiments.sh
+
+== 28 passed, 0 failed ==

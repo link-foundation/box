@@ -70,6 +70,9 @@ json_file = os.environ['JSON_FILE']
 with open(json_file, 'r') as f:
     data = json.load(f)
 
+if data.get("complete", True) is not True:
+    sys.exit("Refusing to publish an incomplete measurement")
+
 # Group components by category
 categories = {}
 for comp in data['components']:

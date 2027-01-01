@@ -156,3 +156,34 @@ grep -qF 'run stable rustc --version' "$work/rustup.log"
 echo 'An existing rustup installation is refreshed and verified.'
 
 grep -qF 'run-with-commands-stopped.sh git pull --rebase origin main' .github/workflows/measure-disk-space.yml
+
+# A failed run can have a plausible total and 26 successful components (#154).
+# Exercise the writer and every consumer, keeping legacy data readable.
+sed -n '/^init_json_output() {/,/^# Add component/p; /^finalize_json_output() {/,/^}/p' scripts/measure-disk-space.sh >"$work/writer"
+# shellcheck source=/dev/null
+source "$work/writer"
+log_success() { :; }
+JSON_OUTPUT_FILE="$work/partial.json"
+init_json_output
+python3 - "$JSON_OUTPUT_FILE" <<'PYTHON'
+import json, sys
+from pathlib import Path
+path = Path(sys.argv[1])
+data = json.loads(path.read_text())
+assert data.get("complete") is False, data
+data["components"] = json.loads(Path("data/disk-space-measurements.json").read_text())["components"]
+path.write_text(json.dumps(data))
+PYTHON
+echo unchanged >"$work/README.md"
+finalize_json_output 12899 1
+if python3 scripts/ci/validate-measurements.py "$JSON_OUTPUT_FILE" >"$work/validation"; then exit 1; fi
+grep -q 'incomplete' "$work/validation"
+python3 scripts/ci/summarize-measurements.py "$JSON_OUTPUT_FILE" >"$work/summary"
+grep -q 'Partial' "$work/summary"
+if bash scripts/update-readme-sizes.sh --json-file "$JSON_OUTPUT_FILE" --readme-file "$work/README.md" >"$work/renderer" 2>&1; then exit 1; fi
+[[ $(cat "$work/README.md") == unchanged ]]
+finalize_json_output 12899 0
+python3 scripts/ci/validate-measurements.py "$JSON_OUTPUT_FILE"
+bash scripts/update-readme-sizes.sh --json-file "$JSON_OUTPUT_FILE" --readme-file "$work/README.md"
+grep -q '12899' "$work/README.md"
+echo 'Only completed measurements can be published, including legitimate zero deltas.'

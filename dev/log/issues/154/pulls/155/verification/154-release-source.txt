@@ -1,0 +1,1 @@
+All release checkouts and new tags use the selected commit.

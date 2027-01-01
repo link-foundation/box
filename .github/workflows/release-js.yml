@@ -125,7 +125,7 @@ jobs:
           # Nothing here pushes; leaving the token in .git/config would only
           # widen what a compromised step could reach.
           persist-credentials: false
-          ref: main
+          ref: ${{ fromJSON(inputs.changes)['source-sha'] }}
 
       # Issue #82: free disk space on every build job's runner before pulling
       # base images / running buildx so that COPY --from=*-stage and large
@@ -263,7 +263,7 @@ jobs:
         uses: actions/checkout@v6
         with:
           persist-credentials: false
-          ref: main
+          ref: ${{ fromJSON(inputs.changes)['source-sha'] }}
 
       # Issue #82: free disk space on every build job's runner before pulling
       # base images / running buildx so that COPY --from=*-stage and large
@@ -384,7 +384,7 @@ jobs:
         uses: actions/checkout@v6
         with:
           persist-credentials: false
-          ref: main
+          ref: ${{ fromJSON(inputs.changes)['source-sha'] }}
 
       # One release, one version (issue #123): the pipeline computed it once in
       # release.yml's detect-changes job and handed it over inside `changes`.

@@ -36,6 +36,8 @@ on:
       - 'scripts/ci/run-with-budget-warning.sh'
       - 'experiments/test-issue125-budget-state-survives-tmp-cleanup.sh'
       - 'experiments/test-issue135-measure-workflow.sh'
+      - 'experiments/test-issue154-nvm.sh'
+      - 'ubuntu/24.04/js/install.sh'
   # Allow manual trigger
   workflow_dispatch:
     inputs:
@@ -128,6 +130,7 @@ jobs:
         run: |
           bash experiments/test-issue125-budget-state-survives-tmp-cleanup.sh
           bash experiments/test-issue135-measure-workflow.sh
+          bash experiments/test-issue154-nvm.sh
 
       - name: Check the command line interface
         run: |
@@ -394,6 +397,7 @@ jobs:
       - name: Check pipeline status
         env:
           NEEDS_JSON: ${{ toJSON(needs) }}
+          REQUIRED_JOBS: ${{ github.event_name == 'pull_request' && 'validate' || 'validate measure-disk-space' }}
           RUN_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           BRANCH_NAME: ${{ github.head_ref || github.ref_name }}
         run: bash scripts/ci/check-pipeline-status.sh

@@ -70,6 +70,7 @@
 #
 # Environment:
 #   NEEDS_JSON       required; `toJSON(needs)` from the calling job
+#   REQUIRED_JOBS    space-separated job IDs that may not be skipped or absent
 #   RUN_SHA          commit this run tests; empty means "assume current"
 #   BRANCH_NAME      branch to compare against    (default: main)
 #   BRANCH_HEAD_SHA  skips the `git ls-remote` when already known
@@ -127,19 +128,30 @@ run_is_superseded() {
 # "nothing wrong".
 select_by_result() {
   NEEDS_JSON="$NEEDS_JSON" WANT_RESULT="$1" python3 -c '
-import json, os
+import json, os, re
 needs = json.loads(os.environ["NEEDS_JSON"])
 want = os.environ["WANT_RESULT"]
+required = set(os.environ.get("REQUIRED_JOBS", "").split())
+if not isinstance(needs, dict) or not needs:
+    raise SystemExit("Expected a nonempty needs object")
+if any(not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_-]*", name) for name in required.union(needs)):
+    raise SystemExit("Invalid job ID in needs or REQUIRED_JOBS")
 
 
-def matches(result):
+def matches(name, result):
+    if want == "missing":
+        return result == "skipped" and name in required
     if want == "cancelled":
         return result == "cancelled"
     return result not in ("success", "skipped", "cancelled")
 
 
 for name, value in needs.items():
-    if matches((value or {}).get("result")):
+    result = value.get("result") if isinstance(value, dict) else None
+    if matches(name, result):
+        print(name)
+if want == "missing":
+    for name in sorted(required.difference(needs)):
         print(name)
 '
 }
@@ -250,6 +262,8 @@ fi
 failed_lines="$(select_by_result not-success)"
 cancelled_lines="$(select_by_result cancelled)"
 
+missing_lines="$(select_by_result missing)"
+missing="$(join_names "$missing_lines")"
 failed="$(join_names "$failed_lines")"
 cancelled="$(join_names "$cancelled_lines")"
 
@@ -257,6 +271,11 @@ echo "Failed jobs:    ${failed:-<none>}"
 echo "Cancelled jobs: ${cancelled:-<none>}"
 
 status=0
+
+if [ -n "$missing" ]; then
+  echo "::error title=Required jobs did not run::${missing}"
+  status=1
+fi
 
 if [ -n "$failed" ]; then
   echo "::error title=Pipeline failed::Failing jobs: ${failed}"

@@ -39,16 +39,10 @@
 #
 #   git pull origin main || true
 #
-# in sixteen of the eighteen - every one except release.yml's version-bump read
-# and the read in its "Fetch latest changes" step, which pulls without `|| true`
-# before it. It is not needed and it is not safe. Not needed,
-# because every one of those jobs checks out with `ref: main`, which actions/
-# checkout resolves against the remote when the job starts - after
-# apply-changesets has pushed the bump, since every build job `needs` it. Not
-# safe, because the only thing the pull can still bring in is a commit somebody
-# pushed to main *after* this release started: the late jobs of a release then
-# build and tag a different tree from the early ones, and `|| true` means no
-# log says which. The release is one release; the version has to be one version.
+# in sixteen of the eighteen steps. Both a pull and a fresh checkout of
+# main can pick up a newer commit midway through the release. As of issue
+# #154, detect-changes records the commit selected after versioning. Every
+# release checkout and new tag uses that SHA alongside the version.
 #
 # This is the same shape as issue #119b's image-tags.sh - "One job computes this
 # list and hands it to the others, so 'which tags does this release write?' has
