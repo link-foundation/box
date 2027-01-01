@@ -116,6 +116,12 @@ jobs:
           mv "$RUNNER_TEMP/interpreter" "$RUNNER_TEMP/codeql-results/"
           node scripts/ci/check-codeql-results.mjs "$RUNNER_TEMP/codeql-results"
 
+      - name: Verify stored CodeQL analysis
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SARIF_ID: ${{ steps.analyze.outputs.sarif-id }}
+        run: bash scripts/ci/check-codeql-upload.sh
+
       - name: Preserve CodeQL evidence
         if: ${{ !cancelled() && (steps.analyze.outcome == 'success' || steps.analyze.outcome == 'failure') }}
         uses: actions/upload-artifact@v7
