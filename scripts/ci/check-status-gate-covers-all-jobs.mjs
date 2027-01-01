@@ -4,7 +4,7 @@
  * Fails when a job in a workflow is missing from that workflow's terminal
  * status gate, i.e. when its failure or cancellation cannot turn the run red.
  *
- * A gate job runs `if: always()`, `needs:` every other job in the workflow, and
+ * A gate job runs `if: !cancelled()`, `needs:` every other job in the workflow, and
  * runs scripts/ci/check-pipeline-status.sh over `toJSON(needs)`. Its `needs`
  * list is hand-maintained, so a job added later and left out of it can fail
  * while the gate reports success — the gate would then be a check that cannot
@@ -13,7 +13,7 @@
  * job list it is supposed to cover.
  *
  * Ported from the reference pipeline template's
- * scripts/check-status-gate-covers-all-jobs.mjs, with one addition: several
+ * scripts/check-status-gate-covers-all-jobs.mjs, using Psych to parse YAML. Several
  * gate names are accepted, because this repository's five reusable release
  * workflows already named their terminal job `status` and it is referenced by
  * `jobs.status.outputs.*` in the calling workflow.
@@ -29,101 +29,37 @@
  */
 
 import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 
-const DEFAULT_GATE_NAMES = ['pipeline-status', 'status'];
+const DEFAULT_GATE_NAMES = ['pipeline-status', 'status', 'docker-build-test'];
 
-// A `workflow_call`-only file never starts a run of its own: its conclusion is
-// the conclusion of the job that called it, in a workflow that does have a
-// gate. Requiring a second gate inside it would add a job per call without
-// making any result reachable that was not already. Coverage is still checked
-// when such a file does have one.
-function isCalledOnly(workflowText) {
-  const onStart = workflowText.search(/^on:\s*$/m);
-
-  if (onStart === -1) {
-    return false;
-  }
-
-  const body = workflowText.slice(onStart).split('\n').slice(1);
-  const triggers = [];
-
-  for (const line of body) {
-    if (/^[a-zA-Z]/.test(line)) {
-      break;
-    }
-
-    const trigger = line.match(/^ {2}([a-z_]+):/);
-
-    if (trigger) {
-      triggers.push(trigger[1]);
-    }
-  }
-
-  return triggers.length > 0 && triggers.every((name) => name === 'workflow_call');
-}
-
-function listJobs(workflowText) {
-  const jobsStart = workflowText.indexOf('\njobs:\n');
-
-  if (jobsStart === -1) {
-    return [];
-  }
-
-  const jobsBody = workflowText.slice(jobsStart);
-
-  return Array.from(
-    jobsBody.matchAll(/^ {2}([a-zA-Z0-9_-]+):\s*$/gm),
-    (match) => match[1]
-  );
-}
-
-function getJobBlock(workflowText, jobName) {
-  const lines = workflowText.split('\n');
-  const start = lines.findIndex((line) => line === `  ${jobName}:`);
-
-  if (start === -1) {
-    return '';
-  }
-
-  const end = lines.findIndex(
-    (line, index) => index > start && /^ {2}[a-zA-Z0-9_-]+:\s*$/.test(line)
-  );
-
-  return lines.slice(start, end === -1 ? lines.length : end).join('\n');
-}
-
-// `needs` accepts both the flow form (`needs: [a, b]`) and the block form (one
-// `- name` list item per line); this repository's workflows use both.
-function listNeededJobs(jobBlock) {
-  const flow = jobBlock.match(/^ {4}needs:\s*\[(.+)\]\s*$/m);
-
-  if (flow) {
-    return flow[1]
-      .split(',')
-      .map((job) => job.trim().replace(/^['"]|['"]$/g, ''))
-      .filter(Boolean);
-  }
-
-  const lines = jobBlock.split('\n');
-  const needsStart = lines.findIndex((line) => line === '    needs:');
-
-  if (needsStart === -1) {
-    return [];
-  }
-
-  const neededJobs = [];
-
-  for (const line of lines.slice(needsStart + 1)) {
-    const item = line.match(/^ {6}- ([a-zA-Z0-9_-]+)\s*$/);
-
-    if (!item) {
-      break;
-    }
-
-    neededJobs.push(item[1]);
-  }
-
-  return neededJobs;
+// Use the same offline YAML parser as check-workflow-yaml.sh. Walk syntax
+// nodes so plain job IDs such as "on" retain their spelling under YAML 1.1.
+// Do not evaluate object tags or expand aliases in untrusted workflows.
+function readWorkflow(file) {
+  const parser = `
+    def mapping(node)
+      raise "expected YAML mapping" unless node.is_a?(Psych::Nodes::Mapping)
+      node.children.each_slice(2).to_h { |key, value| [key.value, value] }
+    end
+    def names(node)
+      case node
+      when nil then []
+      when Psych::Nodes::Sequence then node.children.map(&:value)
+      when Psych::Nodes::Scalar then [node.value]
+      else raise "expected scalar or sequence"
+      end
+    end
+    workflow = mapping(Psych.parse(STDIN.read).root)
+    event = workflow["on"]
+    triggers = event.is_a?(Psych::Nodes::Mapping) ? mapping(event).keys : names(event)
+    jobs = mapping(workflow.fetch("jobs")).transform_values { |job| names(mapping(job)["needs"]) }
+    puts JSON.generate([triggers, jobs])
+  `;
+  return JSON.parse(execFileSync('ruby', ['-rpsych', '-rjson', '-e', parser], {
+    input: readFileSync(file),
+    stdio: ['pipe', 'pipe', 'pipe'],
+  }));
 }
 
 function main() {
@@ -160,21 +96,18 @@ function main() {
   let broken = false;
 
   for (const file of files) {
-    let workflowText;
-
+    let triggers, dependencies;
     try {
-      // Normalise line endings: a Windows checkout stores CRLF, and the
-      // job-block matcher below compares whole lines.
-      workflowText = readFileSync(file, 'utf8').replaceAll('\r\n', '\n');
+      [triggers, dependencies] = readWorkflow(file);
     } catch (error) {
       console.error(
-        `::error file=${file}::cannot read workflow: ${error.message}`
+        `::error file=${file}::cannot read workflow: ${error.code || 'invalid YAML or job structure'}`
       );
       broken = true;
       continue;
     }
 
-    const jobs = listJobs(workflowText);
+    const jobs = Object.keys(dependencies);
 
     if (jobs.length === 0) {
       console.error(`::error file=${file}::no jobs found`);
@@ -185,7 +118,7 @@ function main() {
     const gateName = gates.find((name) => jobs.includes(name));
 
     if (!gateName) {
-      if (isCalledOnly(workflowText)) {
+      if (triggers.length === 1 && triggers[0] === 'workflow_call') {
         console.log(
           `${file}: no gate needed; a workflow_call file reports through the job that calls it.`
         );
@@ -201,7 +134,7 @@ function main() {
       continue;
     }
 
-    const neededJobs = listNeededJobs(getJobBlock(workflowText, gateName));
+    const neededJobs = dependencies[gateName];
     const missingJobs = jobs.filter(
       (job) => job !== gateName && !neededJobs.includes(job)
     );

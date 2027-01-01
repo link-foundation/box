@@ -10,7 +10,7 @@
 #
 # The file was not YAML. Eleven pre-commit gates passed it, including the four
 # that read workflows, and each of those four printed a verdict about it. Part 2
-# below reproduces that: the same four checkers, the same broken file, exit 0.
+# below tracks the same broken file as the checkers evolve.
 #
 # Offline. Needs ruby (stdlib psych) and reports "could not run" without it.
 
@@ -93,9 +93,7 @@ echo
 echo "== Part 2: why the gates already there did not catch it =="
 
 # The same broken file, handed to each checker the way run-precommit-checks.sh
-# hands it to them. Every one of these exiting 0 is the reason this gate exists;
-# they are not defective - a line-oriented reader cannot ask this question - but
-# the assumption has to be established somewhere.
+# hands it to them. Status coverage now parses YAML too (issue #154).
 BROKEN2="$(
   fixture broken2 <<'YAML'
 name: Release
@@ -126,15 +124,16 @@ YAML
 check "the file really is unparseable" \
   "$(bool bash -c '! ruby -ryaml -e "YAML.load_file(ARGV[0])" "$1" 2>/dev/null' _ "$BROKEN2")"
 
-for checker in check-status-gate-covers-all-jobs.mjs check-timeout-budgets.mjs; do
-  if command -v node >/dev/null 2>&1; then
-    (cd "$REPO_ROOT" && node "scripts/ci/$checker" "$BROKEN2" >/dev/null 2>&1)
-    RC=$?
-    check "  $checker returns 0 on it, as measured" "$(bool test "$RC" -eq 0)" "exit=$RC"
-  fi
-done
+if command -v node >/dev/null 2>&1; then
+  node "$REPO_ROOT/scripts/ci/check-status-gate-covers-all-jobs.mjs" "$BROKEN2" >/dev/null 2>&1
+  RC=$?
+  check "status coverage rejects malformed YAML" "$(bool test "$RC" -eq 2)" "exit=$RC"
+  node "$REPO_ROOT/scripts/ci/check-timeout-budgets.mjs" "$BROKEN2" >/dev/null 2>&1
+  RC=$?
+  check "timeout budgets still returns 0 on it" "$(bool test "$RC" -eq 0)" "exit=$RC"
+fi
 
-check "  and this gate is the one that returns non-zero" \
+check "the dedicated syntax gate rejects it" \
   "$(bool bash -c '! bash "$1" "$2" >/dev/null 2>&1' _ "$GATE" "$BROKEN2")"
 
 echo

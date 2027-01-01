@@ -207,6 +207,7 @@ jobs:
       - name: Check pipeline status
         env:
           NEEDS_JSON: ${{ toJSON(needs) }}
+          REQUIRED_JOBS: codeql secretlint
           RUN_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           BRANCH_NAME: ${{ github.head_ref || github.ref_name }}
         run: bash scripts/ci/check-pipeline-status.sh
