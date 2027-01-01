@@ -14,7 +14,7 @@ register_temp_dir "$tmp_dir"
 register_image "$derived_image"
 
 cat >"$tmp_dir/Dockerfile" <<'DOCKERFILE'
-ARG BASE_IMAGE
+ARG BASE_IMAGE=konard/box-dind:latest
 FROM ${BASE_IMAGE}
 
 USER root
