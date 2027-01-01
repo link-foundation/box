@@ -96,3 +96,9 @@ The branch moved from 75b7ddf to 6483d10 at 18:43. [The older matrix](https://gi
 [Scripts](pr-checks/53182451636.log.gz) line 1211 reports all 115 suites passing, including [the new Dockerfile and NVM checks](18418519056.zip). [CodeQL](pr-checks/53182451692.log.gz) stored all three clean reports on merge commit 4094c34. Dockerfiles, file sizes, docs, links, workflow lint and measurement validation all passed. No warning or error annotations appeared in any of those eight job archives.
 
 [Repeat measurement 53182459573](https://github.com/link-foundation/box/actions/runs/53182459573) passed at 19:19:39, including the final gate. [The archive](18420697326.zip) shows /home/box/.nvm at line 1203 of measurement.log, Node v26.15.1 at 1247 and 320.77 MB at 1250. The final line reports 1,339 seconds and exit 0. The JSON again has complete=true, 27 components and 13,168 MB total. All [18 artifact digests](verification/artifacts.txt) matched. The inherited Docker Hub token metadata still showed September 6.
+
+## Image verification on 6483d10
+
+The [image matrix](https://github.com/link-foundation/box/actions/runs/53182451852) finished on January 1 at 20:08:06 UTC. [Job results](pr-checks/53182451852.tsv) show 39 successes and nine skipped release jobs. All [39 transcripts](pr-checks/53182451852.tar.xz) were checked for warning and error annotations, InvalidDefaultArgInFrom and the initial Git branch advice. None appeared. The dind-js log at line 4629 confirms the derived image successfully ran the sudoers test. The dind-rocq log at line 5560 reports 779 seconds out of 1,350 with exit 0.
+
+[Branch history](verification/branch.json) covers all 49 runs through the last code change, including both successful measurements, three intermediate failures and two superseded runs. The remaining commits only archive evidence. Live Docker Hub recovery and publication are still blocked as described above.
