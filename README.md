@@ -390,37 +390,37 @@ The container runs as the `box` user with home directory at `/home/box`. All lan
 <!-- COMPONENT_SIZES_START -->
 ## Component Sizes
 
-_Last updated: 2026-12-19T12:53:27Z_
+_Last updated: 2027-01-01T21:28:42Z_
 
-**Total installation size: 13209.0 MB**
+**Total installation size: 13166.0 MB**
 
 | Component | Category | Size (MB) |
 |-----------|----------|-----------|
-| Swift 6.x | Runtime | 3717.91 |
-| Lean (via elan) | Runtime | 3547.91 |
-| Opam + Rocq/Coq | Runtime | 1030.98 |
-| PHP (via Homebrew) | Runtime | 965.48 |
-| Rust (via rustup) | Runtime | 674.35 |
+| Swift 6.x | Runtime | 3717.92 |
+| Lean (via elan) | Runtime | 3547.93 |
+| Opam + Rocq/Coq | Runtime | 1029.95 |
+| PHP (via Homebrew) | Runtime | 926.25 |
+| Rust (via rustup) | Runtime | 655.2 |
 | .NET SDK 10.0 | Runtime | 636.81 |
-| SDKMAN + Java 25 | Runtime | 465.37 |
-| Pyenv + Python (latest) | Runtime | 437.81 |
+| SDKMAN + Java 25 | Runtime | 465.38 |
+| Pyenv + Python (latest) | Runtime | 438.34 |
 | Perlbrew + Perl (latest) | Runtime | 372.03 |
-| NVM + Node.js 26 | Runtime | 314.0 |
-| Go (latest) | Runtime | 296.26 |
-| Kotlin (via SDKMAN) | Runtime | 191.1 |
-| rbenv + Ruby (latest) | Runtime | 175.43 |
+| NVM + Node.js 26 | Runtime | 320.77 |
+| Go (latest) | Runtime | 296.28 |
+| Kotlin (via SDKMAN) | Runtime | 191.09 |
+| rbenv + Ruby (latest) | Runtime | 174.66 |
 | Bun | Runtime | 159.22 |
-| R Language | Runtime | 131.67 |
-| Deno | Runtime | 100.51 |
-| C/C++ Tools (CMake, Clang, LLVM, LLD) | Build Tools | 58.81 |
+| R Language | Runtime | 131.68 |
+| Deno | Runtime | 100.26 |
+| C/C++ Tools (CMake, Clang, LLVM, LLD) | Build Tools | 58.83 |
 | Assembly Tools (NASM, FASM) | Build Tools | 3.92 |
-| GitLab CLI | Development Tools | 29.19 |
-| gh-setup-git-identity | Development Tools | 6.23 |
+| GitLab CLI | Development Tools | 29.2 |
+| gh-setup-git-identity | Development Tools | 6.36 |
 | glab-setup-git-identity | Development Tools | 4.42 |
-| GitHub CLI | Development Tools | 0.41 |
-| Homebrew | Package Manager | 222.16 |
-| Python Build Dependencies | Dependencies | 48.61 |
-| Bubblewrap | Dependencies | 0.2 |
+| GitHub CLI | Development Tools | 0.4 |
+| Homebrew | Package Manager | 231.31 |
+| Python Build Dependencies | Dependencies | 48.62 |
+| Bubblewrap | Dependencies | 0.19 |
 | Ruby Build Dependencies | Dependencies | 0.0 |
 | Essential Tools | System | 1.79 |
 
