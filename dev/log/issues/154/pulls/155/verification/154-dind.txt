@@ -1,0 +1,2 @@
+[example-sudoers-extension.sh] building a derived image with a separate sudoers extension
+[example-sudoers-extension.sh] separate sudoers extension allows only the added binary

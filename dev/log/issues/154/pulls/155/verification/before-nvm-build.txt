@@ -1,0 +1,12 @@
+FAIL ubuntu/24.04/js/install.sh missing
+FAIL ubuntu/24.04/js/install.sh foreign
+FAIL ubuntu/24.04/js/install.sh xdg
+FAIL ubuntu/24.04/js/install.sh skeleton
+FAIL scripts/ubuntu-24-server-install.sh missing
+FAIL scripts/ubuntu-24-server-install.sh foreign
+FAIL scripts/ubuntu-24-server-install.sh xdg
+FAIL scripts/ubuntu-24-server-install.sh skeleton
+FAIL scripts/measure-disk-space.sh missing
+FAIL scripts/measure-disk-space.sh foreign
+FAIL scripts/measure-disk-space.sh xdg
+FAIL scripts/measure-disk-space.sh skeleton
