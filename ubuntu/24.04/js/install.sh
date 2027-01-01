@@ -122,11 +122,15 @@ bootstrap_nvm() (
     if [[ ${BOX_VERBOSE:-0} == 1 ]]; then
       echo "attempt=$attempt curl=$result" >&2
     fi
-    if [[ $result == 0 ]] && head -n 1 "$installer" | grep -Eq '^#!.*bash' && bash -n "$installer" 2>/dev/null; then
+    if [[ $result == 0 && $(head -n 1 "$installer") == '#!'*bash* ]] && bash -n "$installer" 2>/dev/null; then
       # Login shells can inherit the runner's NVM_DIR. With XDG_CONFIG_HOME
       # set, nvm requires our non-default destination to exist already.
       export NVM_DIR="$HOME/.nvm"
       mkdir -p "$NVM_DIR" || exit 1
+      # NVM runs git init even for a tagged checkout.
+      if [[ ${GIT_CONFIG_COUNT:-0} == 0 ]]; then
+        export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=init.defaultBranch GIT_CONFIG_VALUE_0=main
+      fi
       bash <"$installer" || exit $?
       [[ -s "$NVM_DIR/nvm.sh" ]] || {
         echo "Missing nvm.sh after installation" >&2

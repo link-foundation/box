@@ -5,6 +5,8 @@ cd "$(dirname "$0")/.."
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 export HOME="$work/box" NVM_INSTALL_VERSION=v0.42.0 BOX_VERBOSE=0
+unset GIT_CONFIG_COUNT GIT_CONFIG_PARAMETERS
+export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
 export XDG_CONFIG_HOME="$HOME/.config"
 mkdir -p "$HOME" "$work/runner"
 
@@ -16,8 +18,9 @@ if [[ -n ${NVM_DIR:-} && $NVM_DIR != "$default" && ! -d $NVM_DIR ]]; then
   echo "Missing non-default NVM_DIR" >&2
   exit 1
 fi
+[[ $(git config --get init.defaultBranch) == "${EXPECTED_BRANCH:-main}" ]] || exit 1
 dest=${NVM_DIR:-$default}
-mkdir -p "$dest" && echo installed >"$dest/nvm.sh"
+mkdir -p "$dest" && echo 'nvm() { :; }' >"$dest/nvm.sh"
 INSTALLER
 }
 
@@ -38,7 +41,7 @@ for file in ubuntu/24.04/js/install.sh scripts/{ubuntu-24-server-install,measure
         echo old >"$HOME/.nvm/nvm.sh"
         ;;
     esac
-    if bootstrap_nvm && grep -qx installed "$HOME/.nvm/nvm.sh" \
+    if bootstrap_nvm && grep -Fxq 'nvm() { :; }' "$HOME/.nvm/nvm.sh" \
       && [[ ! -e "$work/runner/.nvm/nvm.sh" && ! -e "$XDG_CONFIG_HOME/nvm" ]]; then
       echo "PASS $file $scenario"
     else
@@ -46,6 +49,9 @@ for file in ubuntu/24.04/js/install.sh scripts/{ubuntu-24-server-install,measure
       failures=$((failures + 1))
     fi
   done
+  # The bootstrap runs in a subshell and keeps caller-supplied Git settings.
+  [[ -z ${GIT_CONFIG_COUNT:-} ]]
+  GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=init.defaultBranch GIT_CONFIG_VALUE_0=custom EXPECTED_BRANCH=custom bootstrap_nvm
 done
 [[ $failures == 0 ]]
 
@@ -54,7 +60,6 @@ sed -n '/^install_nvm_node() {/,/^}/p' scripts/measure-disk-space.sh >"$work/nod
 # shellcheck source=/dev/null
 source "$work/node"
 export NODE_MAJOR=26
-bootstrap_nvm() { echo 'nvm() { :; }' >"$HOME/.nvm/nvm.sh"; }
 npm() { :; }
 make_node() {
   mkdir -p "$1"
