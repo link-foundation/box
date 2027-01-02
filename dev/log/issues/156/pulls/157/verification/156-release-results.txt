@@ -1,0 +1,31 @@
+PASS: original downstream skips
+PASS: only the preflight failed
+PASS: preflight dispatch stops here
+PASS: push needs changeset processing
+PASS: missing build decision
+PASS: no selected images
+PASS: only unselected base families skipped
+PASS: scripts select essentials
+PASS: all selected builds and manifests succeeded
+PASS: reject skipped js amd64-result
+PASS: reject skipped js arm64-result
+PASS: reject skipped js manifest-result
+PASS: reject skipped essentials amd64-result
+PASS: reject skipped essentials arm64-result
+PASS: reject skipped essentials manifest-result
+PASS: reject skipped languages amd64-result
+PASS: reject skipped languages arm64-result
+PASS: reject skipped languages manifest-result
+PASS: reject skipped full amd64-result
+PASS: reject skipped full arm64-result
+PASS: reject skipped full manifest-result
+PASS: reject skipped dind amd64-result
+PASS: reject skipped dind arm64-result
+PASS: reject skipped dind manifest-result
+PASS: missing manifest evidence
+PASS: manual release
+PASS: missing manual bump
+PASS: missing PR build aggregate
+PASS: manual build
+PASS: missing draft policy
+PASS: draft skips image jobs

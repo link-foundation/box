@@ -1,0 +1,8 @@
+.github/workflows/rerun-infrastructure-failures.yml:97:          HEAD_REF: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/head', github.event.pull_request.number) || github.ref }}
+.github/workflows/links.yml:204:          HEAD_REF: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/head', github.event.pull_request.number) || github.ref }}
+scripts/check-pipeline-status.sh:19:    head="$(git ls-remote "$GIT_REMOTE" "$lookup_ref" 2>/dev/null | awk 'NR == 1 { print $1 }')"
+.github/workflows/workflows.yml:263:          HEAD_REF: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/head', github.event.pull_request.number) || github.ref }}
+.github/workflows/security.yml:271:          HEAD_REF: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/head', github.event.pull_request.number) || github.ref }}
+.github/workflows/desktop-release.yml:308:          HEAD_REF: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/head', github.event.pull_request.number) || github.ref }}
+.github/workflows/javascript-first-example.yml:102:          HEAD_REF: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/head', github.event.pull_request.number) || github.ref }}
+.github/workflows/release.yml:1697:          HEAD_REF: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/head', github.event.pull_request.number) || github.ref }}

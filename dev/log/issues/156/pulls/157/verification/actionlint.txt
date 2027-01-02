@@ -1,0 +1,1 @@
+actionlint v1.7.12 and ShellCheck v0.11.0 passed on all three modified workflows.

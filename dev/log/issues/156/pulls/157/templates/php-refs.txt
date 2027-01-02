@@ -1,0 +1,6 @@
+scripts/check-pipeline-status.sh:65:    if ! head_sha="$(git ls-remote "$GIT_REMOTE" "refs/heads/${BRANCH_REF}" 2>/dev/null | awk 'NR == 1 { print $1 }')"; then
+.github/workflows/links.yml:143:          BRANCH_REF: ${{ github.head_ref || github.ref_name }}
+.github/workflows/security.yml:136:          BRANCH_REF: ${{ github.head_ref || github.ref_name }}
+.github/workflows/docs.yml:136:          BRANCH_REF: ${{ github.head_ref || github.ref_name }}
+.github/workflows/workflows.yml:172:          BRANCH_REF: ${{ github.head_ref || github.ref_name }}
+.github/workflows/release.yml:511:          BRANCH_REF: ${{ github.head_ref || github.ref_name }}

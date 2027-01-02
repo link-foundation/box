@@ -1,0 +1,7 @@
+Failed jobs:    <none>
+Cancelled jobs: build
+This run tests e13e3749c4bfd6bd7eb8e9220256413b556ea13c; main is at 24463c3f3cfef6058645e9921361b5aef25a29c6.
+  build: it sets cancel-in-progress: true, so a supersede can cancel it
+::warning title=Cancelled jobs in a superseded run::build. This run is no longer the head of main and these jobs cancel in progress, so the cancellation reads as a supersede rather than an overrun.
+All required jobs succeeded or were legitimately skipped.
+FAIL: a different main on origin excused a current fork cancellation

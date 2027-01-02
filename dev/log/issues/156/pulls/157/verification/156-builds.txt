@@ -1,0 +1,9 @@
+PASS: fresh and existing switches select Rocq without a preliminary compiler build
+PASS: scripts/measure-disk-space.sh leaves compiler selection to the Rocq solver
+PASS: scripts/ubuntu-24-server-install.sh leaves compiler selection to the Rocq solver
+PASS: ubuntu/24.04/rocq/install.sh leaves compiler selection to the Rocq solver
+PASS: ubuntu/24.04/full-box/install.sh leaves compiler selection to the Rocq solver
+PASS: scripts/measure-disk-space.sh bounds parallel Perl compilation
+PASS: scripts/ubuntu-24-server-install.sh bounds parallel Perl compilation
+PASS: ubuntu/24.04/perl/install.sh bounds parallel Perl compilation
+PASS: ubuntu/24.04/full-box/install.sh bounds parallel Perl compilation

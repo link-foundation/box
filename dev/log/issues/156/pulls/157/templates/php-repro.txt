@@ -1,0 +1,6 @@
+Failed jobs:    <none>
+Cancelled jobs: build
+  build: it sets cancel-in-progress: true, so a supersede can cancel it
+::warning title=Cancelled jobs in a superseded run::build. The branch moved on and these jobs cancel in progress.
+All required jobs succeeded or were legitimately skipped.
+FAIL: a different main on origin excused a current fork cancellation

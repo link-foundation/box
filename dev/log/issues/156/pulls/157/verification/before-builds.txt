@@ -1,0 +1,63 @@
++ set -euo pipefail
+++ dirname experiments/test-issue156-builds.sh
++ cd experiments/..
+++ mktemp -d
++ work=/tmp/tmp.Nj3pnC1RGa
++ trap 'rm -rf "$work"' EXIT
++ export HOME=/tmp/tmp.Nj3pnC1RGa OPAMROOT=/tmp/tmp.Nj3pnC1RGa/.opam
++ HOME=/tmp/tmp.Nj3pnC1RGa
++ OPAMROOT=/tmp/tmp.Nj3pnC1RGa/.opam
++ sed -n '/^install_opam_rocq() {/,/^}/p' scripts/measure-disk-space.sh
++ source /tmp/tmp.Nj3pnC1RGa/rocq
++ unset OPAMSWITCH
++ install_opam_rocq
++ sudo apt-get install -y bubblewrap
++ bash -c 'sh <(curl -fsSL https://opam.ocaml.org/install.sh) --no-backup'
++ :
++ command -v opam
++ opam init --disable-sandboxing --auto-setup -y
++ echo 'init --disable-sandboxing --auto-setup -y'
++ case "$1 ${2:-}" in
+++ opam env --switch=default
++ eval 'export OPAMSWITCH=default'
+++ export OPAMSWITCH=default
+++ OPAMSWITCH=default
++ opam repo add rocq-released https://rocq-prover.org/opam/released
++ opam update
++ local OPAMJOBS=2
++ export OPAMJOBS
++ opam install rocq-prover -y
++ echo 'install rocq-prover -y'
++ case "$1 ${2:-}" in
++ [[ default == default ]]
++ command_exists rocq
++ [[ rocq == rocq ]]
++ rocq -v
++ [[ -v == -v ]]
++ install_opam_rocq
++ sudo apt-get install -y bubblewrap
++ bash -c 'sh <(curl -fsSL https://opam.ocaml.org/install.sh) --no-backup'
++ :
++ command -v opam
++ opam init --disable-sandboxing --auto-setup -y
++ echo 'init --disable-sandboxing --auto-setup -y'
++ case "$1 ${2:-}" in
+++ opam env --switch=default
++ eval 'export OPAMSWITCH=default'
+++ export OPAMSWITCH=default
+++ OPAMSWITCH=default
++ opam repo add rocq-released https://rocq-prover.org/opam/released
++ opam update
++ local OPAMJOBS=2
++ export OPAMJOBS
++ opam install rocq-prover -y
++ echo 'install rocq-prover -y'
++ case "$1 ${2:-}" in
++ [[ default == default ]]
++ command_exists rocq
++ [[ rocq == rocq ]]
++ rocq -v
++ [[ -v == -v ]]
+++ grep -c '^switch create default --empty' /tmp/tmp.Nj3pnC1RGa/commands
++ [[ 0 == 1 ]]
++ rm -rf /tmp/tmp.Nj3pnC1RGa

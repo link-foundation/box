@@ -1,0 +1,101 @@
+=== Part 1: what the gate calls a failure ===
+
+PASS: all jobs green is not a failure (exit 0)
+PASS: it says so rather than saying nothing
+PASS: a skipped job is not a failure (exit 0)
+PASS: empty results are not evidence (exit 1)
+PASS: blank job IDs cannot disappear when joined (exit 1)
+PASS: missing mandatory checks fail (exit 1)
+PASS: the missing job is named
+PASS: skipped mandatory checks fail (exit 1)
+PASS: intentional skips remain valid (exit 0)
+PASS: one failed job fails the gate (exit 1)
+PASS: it annotates the failure
+PASS: it names the job that failed
+PASS: a cancellation in a current run fails the gate (exit 1)
+PASS: it says the cancellation is not a supersede
+PASS: a cancellation in a superseded run only warns (exit 0)
+PASS: it says the run was superseded
+PASS: an unresolvable branch head is treated as current (exit 1)
+PASS: it says why it assumed the run is current
+PASS: an unset RUN_SHA is treated as current (exit 1)
+PASS: it says which input was missing
+PASS: the shape of run 34259552358 fails the gate (exit 1)
+PASS: it names the job that actually failed
+PASS: the supersede stays a warning next to it
+PASS: an unrecognised result is treated as a failure (exit 1)
+PASS: it names the job whose result it could not vouch for
+PASS: a null result is treated as a failure (exit 1)
+PASS: it names the job with no result at all
+PASS: an empty NEEDS_JSON is refused rather than read as 'nothing failed'
+
+=== Part 2: every workflow's gate covers every job in it ===
+
+PASS: the shipped workflows all pass the coverage check
+PASS: a job missing from the gate's needs is reported by name
+PASS: multiline needs with a trailing comment covers both jobs
+PASS: a quoted job ID cannot evade coverage
+PASS: an entry-point workflow with no gate exits 2
+PASS: a workflow_call-only file is not required to carry its own gate
+
+=== Part 3: the gate jobs are wired the way the script needs ===
+
+PASS: found 9 workflows that start runs of their own
+PASS: dockerfiles.yml: the gate runs with if: !cancelled()
+PASS: dockerfiles.yml: the gate is handed toJSON(needs)
+PASS: dockerfiles.yml: the gate runs the shared script
+PASS: dockerfiles.yml: mandatory jobs are declared
+PASS: dockerfiles.yml: the gate checks the repository out
+PASS: dockerfiles.yml: the gate compares the branch head, not the merge preview
+PASS: docs.yml: the gate runs with if: !cancelled()
+PASS: docs.yml: the gate is handed toJSON(needs)
+PASS: docs.yml: the gate runs the shared script
+PASS: docs.yml: mandatory jobs are declared
+PASS: docs.yml: the gate checks the repository out
+PASS: docs.yml: the gate compares the branch head, not the merge preview
+PASS: file-sizes.yml: the gate runs with if: !cancelled()
+PASS: file-sizes.yml: the gate is handed toJSON(needs)
+PASS: file-sizes.yml: the gate runs the shared script
+PASS: file-sizes.yml: mandatory jobs are declared
+PASS: file-sizes.yml: the gate checks the repository out
+PASS: file-sizes.yml: the gate compares the branch head, not the merge preview
+PASS: links.yml: the gate runs with if: !cancelled()
+PASS: links.yml: the gate is handed toJSON(needs)
+PASS: links.yml: the gate runs the shared script
+PASS: links.yml: mandatory jobs are declared
+PASS: links.yml: the gate checks the repository out
+PASS: links.yml: the gate compares the branch head, not the merge preview
+PASS: measure-disk-space.yml: the gate runs with if: !cancelled()
+PASS: measure-disk-space.yml: the gate is handed toJSON(needs)
+PASS: measure-disk-space.yml: the gate runs the shared script
+PASS: measure-disk-space.yml: mandatory jobs are declared
+PASS: measure-disk-space.yml: the gate checks the repository out
+PASS: measure-disk-space.yml: the gate compares the branch head, not the merge preview
+PASS: release.yml: the gate runs with if: !cancelled()
+PASS: release.yml: the gate is handed toJSON(needs)
+PASS: release.yml: the gate runs the shared script
+PASS: release.yml: mandatory jobs are declared
+PASS: release.yml: the gate checks the repository out
+PASS: release.yml: the gate compares the branch head, not the merge preview
+PASS: scripts.yml: the gate runs with if: !cancelled()
+PASS: scripts.yml: the gate is handed toJSON(needs)
+PASS: scripts.yml: the gate runs the shared script
+PASS: scripts.yml: mandatory jobs are declared
+PASS: scripts.yml: the gate checks the repository out
+PASS: scripts.yml: the gate compares the branch head, not the merge preview
+PASS: security.yml: the gate runs with if: !cancelled()
+PASS: security.yml: the gate is handed toJSON(needs)
+PASS: security.yml: the gate runs the shared script
+PASS: security.yml: mandatory jobs are declared
+PASS: security.yml: the gate checks the repository out
+PASS: security.yml: the gate compares the branch head, not the merge preview
+PASS: workflows.yml: the gate runs with if: !cancelled()
+PASS: workflows.yml: the gate is handed toJSON(needs)
+PASS: workflows.yml: the gate runs the shared script
+PASS: workflows.yml: mandatory jobs are declared
+PASS: workflows.yml: the gate checks the repository out
+PASS: workflows.yml: the gate compares the branch head, not the merge preview
+
+=== Summary ===
+Passed: 89
+Failed: 0
