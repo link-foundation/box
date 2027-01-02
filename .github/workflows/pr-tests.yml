@@ -12,6 +12,13 @@ name: PR Tests
 
 on:
   workflow_call:
+    outputs:
+      policy-result:
+        description: Version policy check result, including on draft PRs
+        value: ${{ jobs.pr-test-version-policy.outputs.result }}
+      build-result:
+        description: Aggregate result for the selected PR image tests
+        value: ${{ jobs.docker-build-test.outputs.result }}
     inputs:
       changes:
         description: 'JSON object of the detect-changes job outputs'
@@ -105,6 +112,8 @@ jobs:
   # easy to regress. Both are covered without building an image, so this job
   # gates the expensive tiers below.
   pr-test-version-policy:
+    outputs:
+      result: ${{ steps.resolvers.outcome }}
     name: pr-test / version-policy
     runs-on: ubuntu-24.04
     # Caps are sized from what the jobs actually take, measured over the last
@@ -169,6 +178,7 @@ jobs:
         run: bash experiments/test-issue112-supersede.sh
 
       - name: Resolvers agree with the live upstream feeds
+        id: resolvers
         # Not an assertion on a specific version — it fails only if a feed
         # changed shape and every resolver silently fell back to its pin.
         run: |
@@ -735,6 +745,8 @@ jobs:
   # GitHub branch protection rules can require this one job to pass instead of
   # listing every parallel pr-test-* job individually.
   docker-build-test:
+    outputs:
+      result: ${{ steps.aggregate.outcome }}
     name: docker-build-test
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -744,6 +756,7 @@ jobs:
       fromJSON(inputs.changes)['should-build'] == 'true'
     steps:
       - name: Aggregate pr-test results
+        id: aggregate
         run: |
           set -e
           echo "pr-test-version-policy: ${{ needs.pr-test-version-policy.result }}"
