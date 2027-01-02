@@ -70,7 +70,7 @@ if [ ! -d "$HOME/.perl5" ]; then
     if [ -n "$LATEST_PERL" ]; then
       log_info "Installing $LATEST_PERL..."
       if ! perlbrew list | grep -q "$LATEST_PERL"; then
-        perlbrew install "$LATEST_PERL" --notest || true
+        perlbrew install -j 2 "$LATEST_PERL" --notest || exit 1
       fi
 
       if perlbrew list | grep -q "$LATEST_PERL"; then
