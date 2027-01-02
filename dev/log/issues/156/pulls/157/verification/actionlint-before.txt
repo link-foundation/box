@@ -1,0 +1,8 @@
+.github/workflows/pr-tests.yml:18:20: property "result" is not defined in object type {outputs: {}} [expression]
+   |
+18 |         value: ${{ jobs.pr-test-version-policy.result }}
+   |                    ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.github/workflows/pr-tests.yml:21:20: property "result" is not defined in object type {outputs: {}} [expression]
+   |
+21 |         value: ${{ jobs.docker-build-test.result }}
+   |                    ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~

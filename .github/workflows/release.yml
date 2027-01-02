@@ -456,9 +456,17 @@ jobs:
     permissions:
       contents: read
       actions: read
-    needs: [apply-changesets, version-bump]
-    # A credential check stops before selecting any build or release work.
-    if: ${{ !cancelled() && inputs.release_mode != 'preflight-only' && (needs.apply-changesets.result == 'success' || needs.apply-changesets.result == 'skipped') && (needs.version-bump.result == 'success' || needs.version-bump.result == 'skipped') }}
+    needs: [preflight, apply-changesets, version-bump]
+    # Do not spend a runner on change detection after a blocked release.
+    if: |
+      !cancelled() && inputs.release_mode != 'preflight-only' && (
+        github.event_name == 'pull_request' || inputs.release_mode == 'build-only' ||
+        (needs.preflight.result == 'success' && (
+          (github.event_name == 'push' && needs.apply-changesets.result == 'success') ||
+          (inputs.release_mode == 'bump-and-release' && needs.version-bump.result == 'success') ||
+          inputs.release_mode == 'release-only'
+        ))
+      )
     outputs:
       source-sha: ${{ steps.source.outputs.commit }}
       compare-base: ${{ steps.detect.outputs.compare-base }}
@@ -866,14 +874,14 @@ jobs:
       - name: Check pipeline status
         env:
           NEEDS_JSON: ${{ toJSON(needs) }}
+          # First check failures, cancellations and unconditional jobs. Only
+          # then require downstream jobs and their reusable workflow outputs.
+          RELEASE_MODE: ${{ inputs.release_mode }}
           REQUIRED_JOBS: >-
             ${{ github.event_name == 'pull_request' && 'cancel-superseded version-check changeset-check detect-changes pr-tests' ||
-                inputs.release_mode == 'build-only' && 'detect-changes pr-tests' ||
-                inputs.release_mode == 'preflight-only' && 'preflight' ||
-                'preflight detect-changes create-release' }}
-            ${{ github.event_name == 'push' && 'apply-changesets' || inputs.release_mode == 'bump-and-release' && 'version-bump' || '' }}
-            ${{ (github.event_name == 'push' && needs.detect-changes.outputs.should-build == 'true' ||
-                inputs.release_mode == 'bump-and-release' || inputs.release_mode == 'release-only') && 'js essentials languages full dind' || '' }}
+                inputs.release_mode == 'build-only' && 'detect-changes pr-tests' || 'preflight' }}
           RUN_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           BRANCH_NAME: ${{ github.head_ref || github.ref_name }}
-        run: bash scripts/ci/check-pipeline-status.sh
+        run: |
+          bash scripts/ci/check-pipeline-status.sh
+          python3 scripts/ci/check-release-results.py

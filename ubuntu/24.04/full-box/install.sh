@@ -287,9 +287,15 @@ fi
 
 if command_exists opam; then
   if [ ! -d "$HOME/.opam" ]; then
-    opam init --disable-sandboxing --auto-setup -y || true
+    opam init --bare --disable-sandboxing --auto-setup -y || exit 1
   fi
-  eval "$(opam env --switch=default 2>/dev/null)" || true
+  # Solve OCaml and Rocq together. A normal init can build a newer
+  # compiler only to replace it when installing the prover (issue #156).
+  if ! opam switch list --short | grep -Fx default >/dev/null; then
+    opam switch create default --empty -y || exit 1
+  fi
+  opam_env=$(opam env --switch=default --set-switch) || exit 1
+  eval "$opam_env" || exit 1
 
   ROCQ_ACCESSIBLE=false
   if command -v rocq &>/dev/null && rocq -v &>/dev/null; then ROCQ_ACCESSIBLE=true; fi
@@ -300,7 +306,7 @@ if command_exists opam; then
     opam repo add rocq-released https://rocq-prover.org/opam/released 2>/dev/null || true
     opam update 2>/dev/null || true
     opam install rocq-prover -y || opam install coq -y || true
-    eval "$(opam env --switch=default 2>/dev/null)" || true
+    eval "$(opam env --switch=default --set-switch)"
   fi
 
   if ! grep -q 'opam env' "$HOME/.bashrc" 2>/dev/null; then
@@ -440,7 +446,7 @@ if [ ! -d "$HOME/.perl5" ]; then
     LATEST_PERL=$(echo "$PERLBREW_OUTPUT" | grep -oE 'perl-5\.[0-9]+\.[0-9]+' | head -1 || true)
     if [ -n "$LATEST_PERL" ]; then
       if ! perlbrew list | grep -q "$LATEST_PERL"; then
-        perlbrew install "$LATEST_PERL" --notest || true
+        perlbrew install -j 2 "$LATEST_PERL" --notest || exit 1
       fi
       if perlbrew list | grep -q "$LATEST_PERL"; then
         perlbrew switch "$LATEST_PERL"

@@ -95,7 +95,16 @@ trace() { [ "$VERBOSE" = "1" ] && echo "[pipeline-status] $*" >&2 || true; }
 # that cancel superseded runs cancel their jobs by design; that must not read
 # as an overrun.
 run_is_superseded() {
-  local head="${BRANCH_HEAD_SHA:-}"
+  local head="${BRANCH_HEAD_SHA:-}" ref="refs/heads/${BRANCH_NAME}"
+  # The base repository may have a different branch of the same name as
+  # a fork. GitHub advertises the contributor's commit under the PR ref.
+  if [[ -z $head && ${GITHUB_EVENT_NAME:-} == pull_request ]]; then
+    if [[ ! ${GITHUB_REF:-} =~ ^refs/pull/([0-9]+)/merge$ ]]; then
+      echo "Could not resolve the head of ${BRANCH_NAME} without a PR ref." >&2
+      return 1
+    fi
+    ref="refs/pull/${BASH_REMATCH[1]}/head"
+  fi
 
   if [ -z "${RUN_SHA:-}" ]; then
     echo "RUN_SHA is unset; cannot compare this run with the head of ${BRANCH_NAME}; assuming it is current." >&2
@@ -103,7 +112,8 @@ run_is_superseded() {
   fi
 
   if [ -z "$head" ]; then
-    head="$(git ls-remote "$GIT_REMOTE" "refs/heads/${BRANCH_NAME}" 2>/dev/null | awk 'NR == 1 { print $1 }')"
+    trace "resolving $ref"
+    head="$(git ls-remote "$GIT_REMOTE" "$ref" 2>/dev/null | awk -v ref="$ref" '$2 == ref { print $1 }')" || head=""
   fi
 
   if [ -z "$head" ]; then

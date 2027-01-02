@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 3,
+  "collectedAt": "2027-01-02T10:12:28.228Z",
+  "issueNumber": 156,
+  "prNumber": "157",
+  "branchName": "issue-156-c4bca10728a3",
+  "tool": "codex",
+  "sessionId": "01a2d588-0d96-7e10-8cbf-77455ff9f6df",
+  "rawCommand": "/home/box/.nvm/versions/node/v26.15.1/bin/node /home/box/.bun/install/global/node_modules/@link-assistant/hive-mind/src/cli/solve.mjs https://github.com/link-foundation/box/issues/156 --development-log --deep-analysis --think high --auto-merge --attach-logs --verbose --no-tool-check --disable-report-issue --language en",
+  "developmentLogDirectory": "./dev/log/issues/156/pulls/157",
+  "caseStudyDirectory": "./docs/case-studies/issue-156",
+  "artifacts": {
+    "solveLog": "./dev/log/issues/156/pulls/157/sessions/01a2d588-0d96-7e10-8cbf-77455ff9f6df/solve.log",
+    "solveLogRange": {
+      "startByte": 0,
+      "endByte": 1118764
+    },
+    "sessionFiles": [
+      "./dev/log/issues/156/pulls/157/sessions/01a2d588-0d96-7e10-8cbf-77455ff9f6df/codex-01a2d588-0d96-7e10-8cbf-77455ff9f6df.jsonl"
+    ]
+  }
+}

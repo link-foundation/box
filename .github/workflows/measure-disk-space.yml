@@ -397,7 +397,7 @@ jobs:
       - name: Check pipeline status
         env:
           NEEDS_JSON: ${{ toJSON(needs) }}
-          REQUIRED_JOBS: ${{ github.event_name == 'pull_request' && 'validate' || 'validate measure-disk-space' }}
+          REQUIRED_JOBS: ${{ (github.event_name == 'pull_request' || needs.validate.result != 'success') && 'validate' || 'validate measure-disk-space' }}
           RUN_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           BRANCH_NAME: ${{ github.head_ref || github.ref_name }}
         run: bash scripts/ci/check-pipeline-status.sh

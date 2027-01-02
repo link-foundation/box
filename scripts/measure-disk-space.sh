@@ -886,8 +886,15 @@ install_opam_rocq() {
   bash -c "sh <(curl -fsSL https://opam.ocaml.org/install.sh) --no-backup" <<< "" || sudo apt-get install -y opam || return
 
   if command -v opam &>/dev/null; then
-    opam init --disable-sandboxing --auto-setup -y || true
-    eval "$(opam env --switch=default 2>/dev/null)" || true
+    local opam_env
+    opam init --bare --disable-sandboxing --auto-setup -y || return
+    # Solve OCaml and Rocq together. A normal init can build a newer
+    # compiler only to replace it when installing the prover (issue #156).
+    if ! opam switch list --short | grep -Fx default >/dev/null; then
+      opam switch create default --empty -y || return
+    fi
+    opam_env=$(opam env --switch=default --set-switch) || return
+    eval "$opam_env" || return
     opam repo add rocq-released https://rocq-prover.org/opam/released 2>/dev/null || true
     opam update 2>/dev/null || true
     # Keep compiler failures visible and bound parallel builds on CI runners.
@@ -1028,7 +1035,7 @@ install_perlbrew_perl() {
     LATEST_PERL=$(perlbrew available 2>&1 | grep -oE 'perl-5\.[0-9]+\.[0-9]+' | head -1 || true)
     if [ -n "$LATEST_PERL" ]; then
       local perl="$PERLBREW_ROOT/perls/$LATEST_PERL/bin/perl"
-      [[ -x "$perl" ]] || perlbrew install "$LATEST_PERL" --notest || return
+      [[ -x "$perl" ]] || perlbrew install -j 4 "$LATEST_PERL" --notest || return
       perlbrew switch "$LATEST_PERL" || return
       "$perl" -v
     else

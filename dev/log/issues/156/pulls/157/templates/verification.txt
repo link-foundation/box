@@ -1,0 +1,4 @@
+js 597 verified blobs, 0 removed since PR 155
+rust 398 verified blobs, 0 removed since PR 155
+python 359 verified blobs, 0 removed since PR 155
+php 641 verified blobs, 0 removed since PR 155

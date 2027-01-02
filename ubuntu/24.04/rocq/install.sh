@@ -60,11 +60,17 @@ fi
 if command_exists opam; then
   if [ ! -d "$HOME/.opam" ]; then
     log_info "Initializing Opam..."
-    opam init --disable-sandboxing --auto-setup -y || true
+    opam init --bare --disable-sandboxing --auto-setup -y || exit 1
     log_success "Opam initialized"
   fi
 
-  eval "$(opam env --switch=default 2>/dev/null)" || true
+  # Solve OCaml and Rocq together. A normal init can build a newer
+  # compiler only to replace it when installing the prover (issue #156).
+  if ! opam switch list --short | grep -Fx default >/dev/null; then
+    opam switch create default --empty -y || exit 1
+  fi
+  opam_env=$(opam env --switch=default --set-switch) || exit 1
+  eval "$opam_env" || exit 1
 
   ROCQ_ACCESSIBLE=false
   if command -v rocq &>/dev/null && rocq -v &>/dev/null; then
@@ -82,7 +88,7 @@ if command_exists opam; then
 
     opam install rocq-prover -y || opam install coq -y || true
 
-    eval "$(opam env --switch=default 2>/dev/null)" || true
+    eval "$(opam env --switch=default --set-switch)"
   else
     log_info "Rocq Prover already installed."
   fi

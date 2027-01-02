@@ -1,0 +1,3 @@
+2528103835	.github/workflows/security.yml:codeql/language:actions	0	-	-
+2528096758	.github/workflows/security.yml:codeql/language:javascript-typescript	0	-	-
+2528095233	.github/workflows/security.yml:codeql/language:python	0	-	-

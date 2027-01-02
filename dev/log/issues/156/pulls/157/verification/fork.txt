@@ -1,0 +1,12 @@
+Failed jobs:    <none>
+Cancelled jobs: build
+This run tests db2fd484aa9794f0b184c2d49294d442284cf116; main is at db2fd484aa9794f0b184c2d49294d442284cf116.
+  build: the run is still the head of main, so nothing overtook it
+::error title=Pipeline has cancelled jobs::build. No supersede accounts for these cancellations (see the reasons above). A job killed by 'timeout-minutes' is reported as cancelled, which would otherwise leave the run grey instead of red.
+Failed jobs:    <none>
+Cancelled jobs: build
+This run tests db2fd484aa9794f0b184c2d49294d442284cf116; topic is at 7546eec40bc6408a62db3f52c70ae6abeeb24b44.
+  build: it sets cancel-in-progress: true, so a supersede can cancel it
+::warning title=Cancelled jobs in a superseded run::build. This run is no longer the head of topic and these jobs cancel in progress, so the cancellation reads as a supersede rather than an overrun.
+All required jobs succeeded or were legitimately skipped.
+PASS: only movement of the PR head explains a cancellation
